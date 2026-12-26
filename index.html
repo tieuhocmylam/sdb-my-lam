@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sổ Ghi Đầu Bài Điện Tử - Trường Tiểu học Mỹ Lâm (Khổ Ngang A4)</title>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --bg-app: #eef2f6;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg-app);
+      color: #111827;
+    }
+
+    /* --- MÀN HÌNH ĐĂNG NHẬP --- */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .login-card {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 14px;
+      padding: 28px 26px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+    }
+    .login-brand { text-align: center; margin-bottom: 20px; }
+    .login-brand .badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e3a8a;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .login-brand h2 { margin: 0; font-size: 19px; color: #0f172a; font-weight: 800; }
+    .login-brand p { margin: 5px 0 0; font-size: 13px; color: #64748b; }
+    .login-error {
+      display: none;
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+
+    /* --- THANH CÔNG CỤ ĐIỀU KHIỂN --- */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-badge {
+      background: #2563eb;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+    .brand-title { font-weight: 700; font-size: 14.5px; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: #94a3b8; }
+
+    .controls-group { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .control-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #1e293b;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      border: 1px solid #334155;
+    }
+    .control-item label { color: #cbd5e1; font-weight: 600; }
+    .control-item select {
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 3px 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+      color: #fff;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn:active { transform: scale(0.98); }
+    .btn-home { background: #334155; border: 1px solid #475569; }
+    .btn-home.active-home { background: #2563eb; border-color: #3b82f6; }
+    .btn-primary { background: #2563eb; }
+    .btn-success { background: #059669; }
+    .btn-download { background: #0284c7; }
+    .btn-print { background: #7c3aed; }
+    .btn-settings { background: #475569; }
+    .btn-warning { background: #d97706; }
+    .btn-bgh { background: #be185d; }
+    .btn-sync { background: #0f766e; }
+    .btn-danger { background: #dc2626; }
+    .btn-sm { padding: 4px 8px; font-size: 11.5px; }
+
+    .status-bar {
+      background: #fff;
+      border-bottom: 1px solid #d1d5db;
+      padding: 6px 18px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+      background: #10b981;
+    }
+    .status-dot.online { background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
+    .status-dot.local { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.2); }
+    .status-dot.syncing { background: #3b82f6; animation: pulseDot 1s infinite; }
+    .status-dot.error { background: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,0.2); }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+
+    /* --- GIAO DIỆN TRANG CHỦ --- */
+    .home-container { max-width: 1240px; margin: 18px auto 40px; padding: 0 16px; }
+    .home-hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 65%, #2563eb 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 20px 24px;
+      box-shadow: 0 6px 20px rgba(30, 58, 138, 0.18);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .home-hero h1 { margin: 0 0 6px; font-size: 20px; font-weight: 800; letter-spacing: 0.3px; }
+    .home-hero p { margin: 0; font-size: 13.5px; color: #dbeafe; line-height: 1.45; }
+    .home-search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      min-width: 260px;
+    }
+    .home-search-box input { background: transparent; border: none; color: #fff; font-size: 13.5px; width: 100%; }
+    .home-search-box input::placeholder { color: #cbd5e1; }
+    .home-search-box input:focus { outline: none; }
+
+    .grade-section {
+      background: #fff;
+      border-radius: 10px;
+      padding: 14px 18px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e2e8f0;
+    }
+    .grade-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid #f1f5f9;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .grade-badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14.5px; color: #1e3a8a; }
+    .class-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 11px; }
+    .class-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 12px 13px;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+    .class-card:hover {
+      border-color: #2563eb;
+      background: #eff6ff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.14);
+    }
+    .class-card-top { display: flex; align-items: center; justify-content: space-between; }
+    .class-card-name { font-size: 17px; font-weight: 800; color: #0f172a; }
+    .class-card-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+    .class-card-tag.has-data { background: #dcfce7; color: #166534; }
+    .class-card-gvcn { font-size: 12.5px; color: #334155; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .class-card-action { font-size: 11.5px; font-weight: 600; color: #2563eb; margin-top: 2px; }
+
+    /* --- KHUNG TRANG SỔ ĐẦU BÀI KHỔ NGANG A4 --- */
+    .sheet-wrapper {
+      max-width: 1280px;
+      margin: 14px auto 36px;
+      background: #fff;
+      padding: 16px 22px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+    .ledger-paper { font-family: "Times New Roman", Times, serif; color: #000; width: 100%; min-width: 1060px; }
+    .ledger-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+      font-size: 11.5pt;
+      font-weight: bold;
+    }
+    .ledger-title-block { text-align: center; margin-bottom: 4px; }
+    .ledger-title-main { font-size: 13pt; font-weight: bold; text-transform: uppercase; margin: 0; }
+    .ledger-date-range { font-size: 11pt; font-style: italic; margin: 1px 0 0; }
+    .ledger-date-range input {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 11pt;
+      font-style: italic;
+      border: none;
+      border-bottom: 1px dashed #9ca3af;
+      text-align: center;
+      width: 92px;
+      color: #000;
+      background: transparent;
+    }
+
+    table.sdb-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid #000;
+      font-size: 11pt;
+      table-layout: fixed;
+    }
+    table.sdb-table th, table.sdb-table td {
+      border-left: 1px solid #000;
+      border-right: 1px solid #000;
+      padding: 3px 5px;
+      vertical-align: middle;
+      word-wrap: break-word;
+    }
+    table.sdb-table thead th {
+      border-top: 1.5px solid #000;
+      border-bottom: 1px solid #000;
+      text-align: center;
+      font-weight: bold;
+      background: #fff;
+      line-height: 1.18;
+    }
+    .col-num-row td {
+      border-top: 1px solid #000;
+      border-bottom: 1.5px solid #000;
+      text-align: center;
+      font-style: italic;
+      font-size: 10pt;
+      padding: 1.5px 4px;
+    }
+    tbody.day-group { break-inside: avoid; page-break-inside: avoid; }
+    tr.slot-row td {
+      border-top: 1px dotted #4b5563;
+      border-bottom: 1px dotted #4b5563;
+      height: 24px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    tr.slot-row:hover td { background-color: #eff6ff; }
+    tr.session-divider td {
+      border-top: 1px dotted #4b5563;
+      border-bottom: 1px dotted #4b5563;
+      height: 10px;
+      padding: 0;
+      background: #fafafa;
+    }
+    tbody.day-group tr:last-child td, td.day-cell { border-bottom: 1.5px solid #000 !important; }
+    td.day-cell { border-top: 1.5px solid #000 !important; text-align: center; background: #fff !important; line-height: 1.25; }
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+
+    td.mon-cell { padding: 1px 2px !important; text-align: center; }
+    .mon-inline-select {
+      width: 100%;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 10.5pt;
+      color: #000;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      padding: 1px 2px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .mon-inline-select:hover, .mon-inline-select:focus { border-color: #93c5fd; background: #eff6ff; outline: none; }
+
+    td.gv-col-cell { padding: 2px 3px !important; }
+    .sig-cell { display: flex; align-items: center; gap: 3px; min-height: 18px; overflow: hidden; }
+    .sig-img { max-height: 18px; max-width: 44px; object-fit: contain; flex-shrink: 0; }
+    .sig-ink { font-family: "Brush Script MT", "Segoe Script", cursive; color: #1d4ed8; font-size: 10.5pt; font-style: italic; white-space: nowrap; flex-shrink: 0; }
+    .sig-name { font-size: 9pt; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .ledger-footer { margin-top: 7px; font-size: 11pt; line-height: 1.35; break-inside: avoid; }
+    .summary-title { font-weight: bold; text-transform: uppercase; }
+    .sign-grid { display: grid; grid-template-columns: 1fr 1fr; margin-top: 6px; text-align: center; align-items: start; }
+    .sign-box-title { font-weight: bold; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .sign-box-sub { font-style: italic; font-size: 10.5pt; }
+    .bgh-remark-row { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 2px auto 4px; max-width: 92%; }
+    .bgh-remark-input {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 10.5pt;
+      font-style: italic;
+      border: none;
+      border-bottom: 1px dotted #6b7280;
+      width: 100%;
+      text-align: center;
+      background: transparent;
+      padding: 2px 4px;
+    }
+    .bgh-save-icon-btn { border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 4px; padding: 2px 6px; font-size: 12px; cursor: pointer; }
+    .sign-space { height: 50px; display: flex; align-items: center; justify-content: center; }
+    .sign-img-large { max-height: 46px; max-width: 155px; object-fit: contain; cursor: pointer; }
+    .sig-upload-icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 1px dashed #2563eb; background: #eff6ff; color: #1d4ed8; font-size: 13px; cursor: pointer;
+    }
+    .sign-fullname-line { font-weight: bold; font-size: 11pt; margin-top: 2px; }
+
+    /* --- MODAL --- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+    }
+    .modal-card.wide { max-width: 980px; }
+    .modal-header {
+      padding: 13px 18px;
+      background: #0f766e;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 10px 10px 0 0;
+    }
+    .modal-header.dark { background: #1e293b; }
+    .modal-header h3 { margin: 0; font-size: 15.5px; }
+    .modal-close { background: transparent; border: none; color: #e2e8f0; font-size: 22px; cursor: pointer; }
+    .modal-body { padding: 16px 18px; }
+    .modal-footer {
+      padding: 11px 18px;
+      background: #f9fafb;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-radius: 0 0 10px 10px;
+    }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 12.5px; font-weight: 600; color: #374151; }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 7px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    .tabs { display: flex; border-bottom: 1.5px solid #e5e7eb; margin-bottom: 14px; flex-wrap: wrap; gap: 4px; }
+    .tab-btn {
+      padding: 8px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-bottom: 2px solid transparent;
+      border-radius: 7px 7px 0 0;
+      font-weight: 600;
+      font-size: 12.5px;
+      color: #475569;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { background: #eff6ff; color: #1d4ed8; }
+    .tab-btn.active {
+      color: #1d4ed8;
+      background: #fff;
+      border-color: #bfdbfe;
+      border-bottom-color: #2563eb;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .tab-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .tab-action-hint {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .admin-table th, .admin-table td { border: 1px solid #e5e7eb; padding: 6px 8px; text-align: left; }
+    .admin-table th { background: #f1f5f9; font-weight: 700; }
+    .admin-table input, .admin-table select { padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12.5px; }
+
+    .gv-list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    .gv-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 7px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #fff;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin: 3px;
+    }
+    .pill button {
+      background: none;
+      border: none;
+      color: #dc2626;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 0 3px;
+      line-height: 1;
+    }
+    .pill button:hover { transform: scale(1.2); }
+
+    .gdrive-box {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .gdrive-box-title {
+      font-weight: 800;
+      color: #166534;
+      font-size: 13.5px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.25);
+      z-index: 400;
+      display: none;
+    }
+    .empty-box {
+      padding: 26px;
+      text-align: center;
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      color: #64748b;
+      font-size: 13.5px;
+    }
+
+    @media print {
+      @page { size: A4 landscape; margin: 7mm 9mm; }
+      body { background: #fff !important; font-family: "Times New Roman", Times, serif !important; }
+      .toolbar, .status-bar, .no-print, .sig-upload-icon-btn, .bgh-save-icon-btn, #homeView, #loginOverlay { display: none !important; }
+      .sheet-wrapper { margin: 0 !important; padding: 0 !important; box-shadow: none !important; max-width: 100% !important; overflow: visible !important; }
+      .ledger-paper { min-width: 100% !important; }
+      tbody.day-group.page-break-before { break-before: page; page-break-before: always; }
+      .mon-inline-select { border: none !important; padding: 0 !important; appearance: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MÀN HÌNH ĐĂNG NHẬP -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="badge">🏫 TRƯỜNG TIỂU HỌC MỸ LÂM</div>
+        <h2>SỔ GHI ĐẦU BÀI ĐIỆN TỬ</h2>
+        <p>Phường Mỹ Lâm, Tỉnh Tuyên Quang</p>
+      </div>
+
+      <div class="form-group" style="margin-bottom:12px;">
+        <label for="loginUsername">👤 Tài khoản</label>
+        <input type="text" id="loginUsername" autocomplete="username">
+      </div>
+
+      <div class="form-group" style="margin-bottom:12px;">
+        <label for="loginPassword">🔑 Mật khẩu</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleLoginSubmit()">
+      </div>
+
+      <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#334155; cursor:pointer; margin-bottom:14px;">
+        <input type="checkbox" id="loginRemember">
+        <span>Ghi nhớ đăng nhập tại máy tính cá nhân này</span>
+      </label>
+
+      <div class="login-error" id="loginErrorMsg"></div>
+
+      <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px; font-size:14px;" onclick="handleLoginSubmit()">
+        🔐 Đăng nhập hệ thống
+      </button>
+
+      <div style="display:flex; align-items:center; gap:10px; margin:16px 0 12px; color:#94a3b8; font-size:12px;">
+        <div style="flex:1; height:1px; background:#e2e8f0;"></div>
+        <span>HOẶC</span>
+        <div style="flex:1; height:1px; background:#e2e8f0;"></div>
+      </div>
+
+      <div id="googleSignInBtnWrap" style="display:flex; justify-content:center;"></div>
+    </div>
+  </div>
+
+  <!-- THANH CÔNG CỤ ĐIỀU KHIỂN -->
+  <div class="toolbar no-print">
+    <div class="brand">
+      <div class="brand-badge">SĐB A4</div>
+      <div>
+        <div class="brand-title">SỔ GHI ĐẦU BÀI ĐIỆN TỬ</div>
+        <div class="brand-sub">Trường Tiểu học Mỹ Lâm • Phường Mỹ Lâm, Tỉnh Tuyên Quang</div>
+      </div>
+    </div>
+
+    <div class="controls-group">
+      <button type="button" class="btn btn-home active-home" id="btnNavHome" onclick="goHome()">🏠 Trang chủ</button>
+
+      <div class="control-item">
+        <label for="selectLop">Lớp:</label>
+        <select id="selectLop" onchange="onSelectClassFromToolbar()">
+          <option value="" selected>-- Chọn lớp --</option>
+        </select>
+      </div>
+
+      <div class="control-item">
+        <label for="selectTuan">Tuần:</label>
+        <select id="selectTuan" onchange="onFilterChange()"></select>
+        <button type="button" onclick="jumpToCurrentWeek()" style="background:#2563eb; color:#fff; border:none; border-radius:4px; padding:3px 7px; font-size:11.5px; font-weight:600; cursor:pointer;">📅 Hôm nay</button>
+      </div>
+
+      <button type="button" class="btn btn-sync" id="btnCloudSync" onclick="openGoogleDriveModal()">☁️ Google Drive</button>
+      <button type="button" class="btn btn-bgh" id="btnOpenBghModal" onclick="openBghAdminModal()">📋 Phân công GV (BGH)</button>
+      <button type="button" class="btn btn-success" onclick="saveAllCurrentData()">💾 Lưu & Đồng bộ</button>
+      <button type="button" class="btn btn-download" onclick="downloadPrintPageWord()">📥 Tải Word (.DOC)</button>
+      <button type="button" class="btn btn-download" style="background:#15803d;" onclick="openExcelModal()">📊 Xuất Excel (.XLSX)</button>
+      <button type="button" class="btn btn-print" onclick="openCleanPrintWindow()">🖨️ In / PDF</button>
+      <button type="button" class="btn btn-danger btn-sm" onclick="logoutAccount()" title="Đăng xuất">🚪 Thoát</button>
+    </div>
+  </div>
+
+  <!-- THANH TRẠNG THÁI -->
+  <div class="status-bar no-print">
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <div>
+        <span id="statusDot" class="status-dot local"></span>
+        <span id="statusText">Sẵn sàng</span>
+      </div>
+      <span id="currentUserBadge" style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; padding:2px 8px; border-radius:999px; font-weight:600;"></span>
+      <button type="button" class="btn btn-settings btn-sm" onclick="pullFromGoogleDrive(true)">🔄 Tải từ Drive</button>
+    </div>
+    <div style="color:#374151;">
+      📄 In 2 mặt ngang A4: <strong>Trang 1</strong> (Thứ hai – Thứ tư) | <strong>Trang 2</strong> (Thứ năm – Thứ sáu – Trái buổi – Ký duyệt)
+    </div>
+  </div>
+
+  <!-- TRANG CHỦ -->
+  <div class="home-container no-print" id="homeView">
+    <div class="home-hero">
+      <div>
+        <h1>🏫 SỔ GHI ĐẦU BÀI ĐIỆN TỬ — TRƯỜNG TIỂU HỌC MỸ LÂM</h1>
+        <p>Phường Mỹ Lâm, Tỉnh Tuyên Quang • <strong id="homeWeekBadge">Tuần 14 (Hiện tại)</strong></p>
+      </div>
+      <div class="home-search-box">
+        <span>🔍</span>
+        <input type="text" id="homeClassFilterInput" placeholder="Tìm nhanh tên lớp hoặc giáo viên..." oninput="if(currentHomeRoleTab==='gvbm'){renderGvbmHomeList();}else{renderHomeView();}">
+      </div>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;" id="homeRoleTabs">
+      <button type="button" id="tabHomeGvcn" onclick="switchHomeRoleTab('gvcn')" style="padding:9px 16px; border-radius:8px; border:2px solid #1e3a8a; background:#1e3a8a; color:#fff; font-weight:700; cursor:pointer; font-size:13.5px;">🏫 Sổ GV Chủ nhiệm</button>
+      <button type="button" id="tabHomeGvbm" onclick="switchHomeRoleTab('gvbm')" style="padding:9px 16px; border-radius:8px; border:2px solid #cbd5e1; background:#fff; color:#1e293b; font-weight:700; cursor:pointer; font-size:13.5px;">📘 Sổ Giáo viên Bộ môn</button>
+    </div>
+
+    <div id="homeGradesContainer"></div>
+    <div id="homeGvbmContainer" style="display:none;"></div>
+  </div>
+
+  <!-- SỔ ĐẦU BÀI LỚP (GVCN) -->
+  <div class="sheet-wrapper" id="ledgerView" style="display:none;">
+    <div class="ledger-paper" id="printableLedger">
+      <div class="ledger-header-top">
+        <div id="topLeftClass">LỚP: ...</div>
+        <div style="font-size:10.5pt; font-weight:normal; font-style:italic;" class="no-print">
+          (Nhấp vào từng dòng tiết học để ghi tên bài, nhận xét & chữ ký)
+        </div>
+      </div>
+
+      <div class="ledger-title-block">
+        <div class="ledger-title-main" id="headerTitleMain">TUẦN: 14 - SỔ GHI ĐẦU BÀI</div>
+        <div class="ledger-date-range">
+          Từ ngày: <input type="text" id="inputFromDate" onchange="onDateRangeChange()"> &nbsp;&nbsp;
+          Đến ngày: <input type="text" id="inputToDate" onchange="onDateRangeChange()">
+        </div>
+      </div>
+
+      <table class="sdb-table" id="sdbTable">
+        <thead>
+          <tr>
+            <th style="width: 7.5%;">Thứ, ngày</th>
+            <th style="width: 4.5%;">Tiết<br>theo<br>TKB</th>
+            <th style="width: 9.5%;">Môn/HĐ</th>
+            <th style="width: 4.5%;">Tiết<br>theo<br>KHMH</th>
+            <th style="width: 24%;">Tên bài học, chủ đề/ HĐGD;<br>nội dung công việc</th>
+            <th style="width: 20%;">Nội dung điều chỉnh, bổ sung<br>(nếu có)</th>
+            <th style="width: 5.5%;">HS vắng</th>
+            <th style="width: 12.5%;">Nhận xét giờ học</th>
+            <th style="width: 12%;">Chữ ký, họ tên GV</th>
+          </tr>
+          <tr class="col-num-row">
+            <td>(1)</td><td>(2)</td><td>(3)</td><td>(4)</td><td>(5)</td><td>(6)</td><td>(7)</td><td>(8)</td><td>(9)</td>
+          </tr>
+        </thead>
+      </table>
+
+      <div class="ledger-footer">
+        <div class="summary-title">
+          TỔNG KẾT TUẦN: &nbsp; Tổng số tiết: <span id="sumTotalLessons">0</span> &nbsp;|&nbsp;
+          Số tiết đã ghi bài: <span id="sumFilledLessons">0</span> &nbsp;|&nbsp;
+          Số tiết đã có chữ ký GV: <span id="sumSignedLessons">0</span>
+        </div>
+
+        <div class="sign-grid">
+          <div>
+            <div class="sign-box-title">Giáo viên chủ nhiệm</div><br>
+            <div class="sign-box-sub">(Ký, ghi rõ họ tên)</div>
+            <div class="sign-space" id="gvcnSignSpace"></div>
+            <div class="sign-fullname-line" id="gvcnFullName"></div>
+          </div>
+
+          <div>
+            <div class="sign-box-sub" id="signDateLocation">Mỹ Lâm, ngày ... tháng ... năm ...</div>
+            <div class="sign-box-title">Nhận xét của Ban giám hiệu</div>
+            <div class="bgh-remark-row">
+              <input type="text" class="bgh-remark-input" id="bghRemarkInput" placeholder="Nhập nhận xét của Ban giám hiệu...">
+              <button type="button" class="bgh-save-icon-btn no-print" onclick="saveBghRemark()" title="Lưu nhận xét">💾</button>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:center; gap:6px;">
+              <strong id="bghRoleLabel">HIỆU TRƯỞNG</strong>
+              <select id="selectBghLeader" class="no-print" style="font-size:11px; padding:1px 4px;" onchange="onChangeBghLeader(this.value)"></select>
+            </div>
+            <div class="sign-space" id="bghSignSpace"></div>
+            <div class="sign-fullname-line" id="bghFullName"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN -->
+  <div class="sheet-wrapper" id="gvbmLedgerView" style="display:none;">
+    <div class="no-print" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px 14px; margin-bottom:12px;">
+      <div>
+        <div id="gvbmLedgerTitle" style="font-size:15.5px; font-weight:800; color:#1e3a8a;">📘 SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN</div>
+        <div id="gvbmLedgerSub" style="font-size:12.5px; color:#475569; margin-top:2px;">Dữ liệu đồng bộ trực tiếp với Sổ đầu bài của các lớp</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-download" onclick="downloadGvbmWord()">📥 Tải Word GVBM (.DOC)</button>
+        <button type="button" class="btn btn-download" style="background:#15803d;" onclick="openExcelModal()">📊 Xuất Excel GVBM</button>
+        <button type="button" class="btn btn-print" onclick="printGvbmLedger()">🖨️ In GVBM</button>
+        <button type="button" class="btn btn-settings" onclick="backToGvbmList()">⬅ Danh sách GVBM</button>
+      </div>
+    </div>
+
+    <div class="no-print" id="gvbmClassPicker" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-bottom:10px; font-size:13px;"></div>
+
+    <div class="ledger-paper" id="printableGvbmLedger">
+      <div class="ledger-header-top">
+        <div id="gvbmTopLeftLabel">SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN</div>
+        <div style="font-size:10.5pt; font-weight:normal; font-style:italic;" class="no-print">(Nhấp trực tiếp vào dòng tiết học để ghi bài)</div>
+      </div>
+      <div class="ledger-title-block">
+        <div class="ledger-title-main" id="gvbmHeaderTitleMain">TUẦN: 14 - SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN</div>
+        <div class="ledger-date-range" id="gvbmHeaderDateRange">Từ ngày: ... Đến ngày: ...</div>
+      </div>
+
+      <table class="sdb-table" id="gvbmSdbTable">
+        <thead>
+          <tr>
+            <th style="width: 7%;">Thứ, ngày</th>
+            <th style="width: 5.5%;">Lớp</th>
+            <th style="width: 4%;">Tiết<br>TKB</th>
+            <th style="width: 9%;">Môn/HĐ</th>
+            <th style="width: 4.5%;">Tiết<br>KHMH</th>
+            <th style="width: 23%;">Tên bài học, chủ đề/ HĐGD</th>
+            <th style="width: 19%;">Nội dung điều chỉnh, bổ sung</th>
+            <th style="width: 5%;">HS vắng</th>
+            <th style="width: 11%;">Nhận xét</th>
+            <th style="width: 12%;">Chữ ký, họ tên GV</th>
+          </tr>
+        </thead>
+      </table>
+
+      <div class="ledger-footer">
+        <div class="summary-title">
+          TỔNG KẾT TUẦN: Tổng số tiết: <span id="gvbmSumTotalLessons">0</span> |
+          Đã ghi bài: <span id="gvbmSumFilledLessons">0</span> |
+          Đã ký: <span id="gvbmSumSignedLessons">0</span>
+        </div>
+        <div class="sign-grid">
+          <div>
+            <div class="sign-box-title">Giáo viên bộ môn</div><br>
+            <div class="sign-box-sub">(Ký, ghi rõ họ tên)</div>
+            <div class="sign-space" id="gvbmFooterSignSpace"></div>
+            <div class="sign-fullname-line" id="gvbmFooterFullName"></div>
+          </div>
+          <div>
+            <div class="sign-box-sub" id="gvbmSignDateLocation">Mỹ Lâm, ngày ... tháng ... năm ...</div>
+            <div class="sign-box-title">Xác nhận của Ban giám hiệu</div><br>
+            <div style="display:flex; align-items:center; justify-content:center; gap:6px; margin-top:4px;">
+              <strong id="gvbmBghRoleLabel">HIỆU TRƯỞNG</strong>
+              <select id="selectGvbmBghLeader" class="no-print" style="font-size:11px;" onchange="onChangeGvbmBghLeader(this.value)"></select>
+            </div>
+            <div class="sign-space" id="gvbmBghSignSpace"></div>
+            <div class="sign-fullname-line" id="gvbmBghFullName"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NHẬP/SỬA TIẾT HỌC -->
+  <div class="modal-backdrop" id="slotModal">
+    <div class="modal-card">
+      <div class="modal-header dark">
+        <h3 id="slotModalTitle">📝 Ghi sổ tiết học</h3>
+        <button type="button" class="modal-close" onclick="closeModal('slotModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>📚 Môn / Hoạt động giáo dục</label>
+            <select id="editMon"></select>
+          </div>
+          <div class="form-group">
+            <label>🔢 Tiết theo KHMH</label>
+            <input type="text" id="editTietKHMH" placeholder="VD: 15">
+          </div>
+          <div class="form-group full">
+            <label>📖 Tên bài học, chủ đề / HĐGD; nội dung công việc</label>
+            <textarea id="editTenBai" rows="2"></textarea>
+          </div>
+          <div class="form-group full">
+            <label>🛠️ Nội dung điều chỉnh, bổ sung (nếu có)</label>
+            <textarea id="editDieuChinh" rows="2"></textarea>
+          </div>
+          <div class="form-group">
+            <label>👥 HS vắng</label>
+            <input type="text" id="editHsVang" placeholder="VD: 0">
+          </div>
+          <div class="form-group">
+            <label>✍️ Giáo viên giảng dạy & ký tên</label>
+            <select id="editGiaoVien"></select>
+          </div>
+          <div class="form-group full">
+            <label>💬 Nhận xét giờ học</label>
+            <input type="text" id="editNhanXet">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" onclick="clearCurrentSlot()">🗑️ Xóa tiết</button>
+        <button type="button" class="btn btn-settings" onclick="closeModal('slotModal')">✖️ Hủy</button>
+        <button type="button" class="btn btn-success" onclick="saveCurrentSlot()">💾 Lưu tiết học</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PHÂN CÔNG GV (BGH) -->
+  <div class="modal-backdrop" id="bghAdminModal">
+    <div class="modal-card wide">
+      <div class="modal-header dark">
+        <h3>📋 Phân công Giáo viên & Quản trị Hệ thống (Ban Giám hiệu)</h3>
+        <button type="button" class="modal-close" onclick="closeModal('bghAdminModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" onclick="switchBghTab('classes', this)">🏫 1. Quản lý Lớp</button>
+          <button type="button" class="tab-btn" onclick="switchBghTab('staff', this)">👨‍🏫 2. Giáo viên & Chữ ký</button>
+          <button type="button" class="tab-btn" onclick="switchBghTab('accounts', this)">📧 3. Tài khoản Gmail</button>
+          <button type="button" class="tab-btn" onclick="switchBghTab('gvcn', this)">🗂️ 4. Phân công GVCN</button>
+          <button type="button" class="tab-btn" onclick="switchBghTab('gvbm', this)">📚 5. Phân công GVBM</button>
+          <button type="button" class="tab-btn" onclick="switchBghTab('backup', this)">⚙️ 6. Sao lưu / Tuần nghỉ</button>
+        </div>
+
+        <!-- TAB 1: QUẢN LÝ LỚP -->
+        <div class="tab-panel active" id="bghTab_classes">
+          <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+            <input type="text" id="newClassNameInp" placeholder="Nhập tên lớp (VD: 1A1 hoặc 5A1, 5A2, 5A3)" style="flex:1; min-width:220px; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px;" onkeydown="if(event.key==='Enter') addClassByBgh()">
+            <button type="button" class="btn btn-primary" onclick="addClassByBgh()">➕ Thêm lớp</button>
+          </div>
+          <div id="adminClassesContainer" style="padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; min-height:80px;"></div>
+          <div class="tab-action-bar">
+            <span class="tab-action-hint">💡 Nhấn dấu <strong>×</strong> trên thẻ lớp để xóa ngay.</span>
+            <button type="button" class="btn btn-success" onclick="saveSectionData('classes')">💾 Lưu danh sách lớp</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: GIÁO VIÊN & CHỮ KÝ -->
+        <div class="tab-panel" id="bghTab_staff">
+          <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+            <input type="text" id="newStaffNameInp" placeholder="Nhập họ tên giáo viên / CBQL" style="flex:1; min-width:200px; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px;" onkeydown="if(event.key==='Enter') addStaffMember()">
+            <select id="newStaffRoleSel" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px;">
+              <option value="GV">👨‍🏫 Giáo viên</option>
+              <option value="HIỆU TRƯỞNG">👑 Ban Giám hiệu — Hiệu trưởng</option>
+              <option value="PHÓ HIỆU TRƯỞNG">⭐ Ban Giám hiệu — Phó Hiệu trưởng</option>
+            </select>
+            <button type="button" class="btn btn-primary" onclick="addStaffMember()">➕ Thêm giáo viên</button>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <strong style="font-size:13px; color:#9d174d;">👑 Ban Giám hiệu:</strong>
+            <div id="bghLeadersList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:8px; margin-top:6px;"></div>
+          </div>
+
+          <strong style="font-size:13px; color:#1e3a8a;">👨‍🏫 Danh sách Giáo viên:</strong>
+          <div class="gv-list-grid" id="adminStaffGrid" style="margin-top:6px;"></div>
+          <input type="file" id="adminSigFileInput" accept="image/*" style="display:none;" onchange="handleAdminSigUpload(event)">
+
+          <div class="tab-action-bar">
+            <span class="tab-action-hint">📤 Nhấn nút xanh để tải ảnh chữ ký • 🗑️ Nhấn nút đỏ để xóa.</span>
+            <button type="button" class="btn btn-success" onclick="saveSectionData('staff')">💾 Lưu GV & Chữ ký</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: TÀI KHOẢN GMAIL -->
+        <div class="tab-panel" id="bghTab_accounts">
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:12px;">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>📧 Tài khoản Gmail của giáo viên</label>
+                <input type="email" id="accEmailInp" placeholder="Nhập địa chỉ Gmail (@gmail.com)">
+              </div>
+              <div class="form-group">
+                <label>🔑 Mật khẩu đăng nhập</label>
+                <input type="password" id="accPassInp" autocomplete="new-password" placeholder="Nhập mật khẩu">
+              </div>
+              <div class="form-group">
+                <label>👨‍🏫 Chọn giáo viên</label>
+                <select id="accGvNameSel"></select>
+              </div>
+              <div class="form-group">
+                <label>🏫 Lớp chủ nhiệm (nếu là GVCN)</label>
+                <select id="accHomeroomSel"></select>
+              </div>
+              <div class="form-group">
+                <label>📚 Bộ môn được phân công (cách nhau dấu phẩy)</label>
+                <input type="text" id="accSubjectsInp" placeholder="VD: Tin học, Công nghệ">
+              </div>
+              <div class="form-group">
+                <label>🗂️ Các lớp giảng dạy (cách nhau dấu phẩy)</label>
+                <input type="text" id="accClassesInp" placeholder="VD: 3A1, 4A1, 5A1">
+              </div>
+            </div>
+            <div style="margin-top:10px; display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="createOrUpdateTeacherAccount()">➕ Thêm / Cập nhật Gmail</button>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>📧 Gmail</th>
+                  <th>👨‍🏫 Giáo viên</th>
+                  <th>🏫 Lớp CN</th>
+                  <th>📚 Bộ môn / Lớp dạy</th>
+                  <th style="width:100px;">⚙️ Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="adminAccountsTbody"></tbody>
+            </table>
+          </div>
+
+          <div class="tab-action-bar">
+            <span class="tab-action-hint">🔒 Mật khẩu được băm SHA-256 bảo mật trước khi lưu.</span>
+            <button type="button" class="btn btn-success" onclick="saveSectionData('accounts')">💾 Lưu tài khoản Gmail</button>
+          </div>
+        </div>
+
+        <!-- TAB 4: PHÂN CÔNG GVCN -->
+        <div class="tab-panel" id="bghTab_gvcn">
+          <div style="overflow-x:auto; max-height:330px;">
+            <table class="admin-table">
+              <thead>
+                <tr><th>🏫 Lớp</th><th>👨‍🏫 Giáo viên chủ nhiệm</th></tr>
+              </thead>
+              <tbody id="gvcnAssignmentTbody"></tbody>
+            </table>
+          </div>
+          <div class="tab-action-bar">
+            <span class="tab-action-hint">💡 Chọn giáo viên chủ nhiệm tương ứng cho từng lớp rồi nhấn Lưu.</span>
+            <button type="button" class="btn btn-success" onclick="saveSectionData('gvcn')">💾 Lưu phân công GVCN</button>
+          </div>
+        </div>
+
+        <!-- TAB 5: PHÂN CÔNG GVBM -->
+        <div class="tab-panel" id="bghTab_gvbm">
+          <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; align-items:center;">
+            <select id="ruleClassSel" style="padding:6px; border:1px solid #cbd5e1; border-radius:6px;"></select>
+            <select id="ruleMonSel" style="padding:6px; border:1px solid #cbd5e1; border-radius:6px;"></select>
+            <select id="ruleGvSel" style="padding:6px; border:1px solid #cbd5e1; border-radius:6px;"></select>
+            <button type="button" class="btn btn-primary" onclick="addGvbmRule()">➕ Thêm phân công</button>
+          </div>
+          <div style="overflow-x:auto; max-height:290px;">
+            <table class="admin-table">
+              <thead><tr><th>🏫 Lớp</th><th>📚 Môn học</th><th>👨‍🏫 Giáo viên bộ môn</th><th style="width:80px;">🗑️ Xóa</th></tr></thead>
+              <tbody id="gvbmRulesTbody"></tbody>
+            </table>
+          </div>
+          <div class="tab-action-bar">
+            <span class="tab-action-hint">💡 Sau khi thêm/xóa phân công GVBM, nhấn Lưu để đồng bộ toàn trường.</span>
+            <button type="button" class="btn btn-success" onclick="saveSectionData('gvbm')">💾 Lưu phân công GVBM</button>
+          </div>
+        </div>
+
+        <!-- TAB 6: SAO LƯU & TUẦN NGHỈ -->
+        <div class="tab-panel" id="bghTab_backup">
+          <div style="margin-bottom:14px;">
+            <label style="font-weight:700; font-size:13px;">📅 Ngày Thứ hai các tuần nghỉ (YYYY-MM-DD, cách nhau dấu phẩy):</label>
+            <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">
+              <input type="text" id="breakWeeksInput" style="flex:1; min-width:220px; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px;" placeholder="VD: 2027-02-08, 2027-02-15">
+              <button type="button" class="btn btn-success" onclick="saveBreakWeeks()">💾 Lưu tuần nghỉ</button>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-download" onclick="exportBghConfigJson()">📥 Xuất sao lưu (.JSON)</button>
+            <label class="btn btn-warning" style="cursor:pointer;">
+              📤 Nhập sao lưu (.JSON)
+              <input type="file" accept=".json" style="display:none;" onchange="importBghConfigJson(event)">
+            </label>
+          </div>
+          <div class="tab-action-bar">
+            <span class="tab-action-hint">☁️ Khuyến nghị sao lưu JSON định kỳ hoặc đồng bộ thẳng lên Google Drive.</span>
+            <button type="button" class="btn btn-success" onclick="saveAllCurrentData()">💾 Lưu & Đồng bộ Drive</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-settings" onclick="closeModal('bghAdminModal')">✖️ Đóng</button>
+        <button type="button" class="btn btn-success" onclick="saveAllCurrentData()">💾 Lưu tất cả & Đồng bộ Drive</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CẤU HÌNH ĐỒNG BỘ GOOGLE DRIVE -->
+  <div class="modal-backdrop" id="googleDriveModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>☁️ Cấu hình Đồng bộ Google Drive (Trường Tiểu học Mỹ Lâm)</h3>
+        <button type="button" class="modal-close" onclick="closeModal('googleDriveModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px; color:#374151; margin-top:0; line-height:1.45;">
+          Kết nối dữ liệu dùng chung trực tiếp lên <strong>Google Drive</strong> của nhà trường thông qua <strong>Web App URL</strong> của Google Apps Script (bắt đầu bằng <code>/macros/s/</code> và kết thúc bằng <code>/exec</code>).
+        </p>
+
+        <div class="gdrive-box">
+          <div class="gdrive-box-title">📁 Kết nối Google Drive qua Google Apps Script</div>
+
+          <div class="form-group" style="margin-bottom:10px;">
+            <label for="cfgGasUrl">🔗 Google Apps Script Web App URL (kết thúc bằng /exec)</label>
+            <input type="url" id="cfgGasUrl" placeholder="https://script.google.com/macros/s/.../exec">
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="cfgDriveFolderId">📂 ID thư mục Google Drive</label>
+              <input type="text" id="cfgDriveFolderId" placeholder="1iWPveVdT1nv4SY9XIyYdpJR_rkIK6vEa">
+            </div>
+            <div class="form-group">
+              <label for="cfgDriveFileName">📄 Tên tệp dữ liệu lưu trên Google Drive</label>
+              <input type="text" id="cfgDriveFileName" placeholder="So_Dau_Bai_TH_My_Lam_Master.json">
+            </div>
+          </div>
+
+          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-sync" onclick="testGoogleDriveConnection()">🔗 Kết nối & Kiểm tra ngay</button>
+            <span id="gdriveTestStatus" style="font-size:12.5px; font-weight:600; color:#475569;"></span>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+          <span style="font-size:12.5px; color:#475569;">⚙️ Đồng bộ thủ công:</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="pullFromGoogleDrive(true)">⬇️ Tải dữ liệu từ Google Drive về</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="pushToGoogleDrive(true)">⬆️ Lưu & Đẩy dữ liệu lên Google Drive</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-settings" onclick="closeModal('googleDriveModal')">✖️ Đóng</button>
+        <button type="button" class="btn btn-primary" onclick="saveGoogleDriveConfig()">💾 Lưu cấu hình kết nối</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XUẤT EXCEL -->
+  <div class="modal-backdrop" id="excelModal">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-header dark">
+        <h3>📊 Xuất Sổ Đầu Bài ra Excel (.XLSX)</h3>
+        <button type="button" class="modal-close" onclick="closeModal('excelModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>📅 Chọn nhanh theo tháng:</label>
+          <select id="xlsMonth" onchange="pickExcelMonth(this.value)"></select>
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label>Từ tuần:</label><select id="xlsFrom"></select></div>
+          <div class="form-group"><label>Đến tuần:</label><select id="xlsTo"></select></div>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; margin-top:12px; font-size:13px;">
+          <input type="checkbox" id="xlsSkipEmpty" checked> Bỏ qua tuần chưa ghi bài
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-settings" onclick="closeModal('excelModal')">✖️ Hủy</button>
+        <button type="button" class="btn btn-success" onclick="downloadExcel()">📥 Tải Excel (.XLSX)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    // =========================================================================
+    // CẤU HÌNH MẶC ĐỊNH
+    // =========================================================================
+    const SCHOOL_NAME = 'Trường Tiểu học Mỹ Lâm';
+    const SCHOOL_ADDRESS = 'Phường Mỹ Lâm, Tỉnh Tuyên Quang';
+    const SCHOOL_SIGN_PLACE = 'Mỹ Lâm';
+
+    const DEFAULT_GDRIVE_CONFIG = {
+      gasUrl: 'https://script.google.com/macros/s/AKfycbxzXClVvqsVSDYPc7l9Kt9bwocd9XxwbVpv4ZUGxm1fEvgkoQOSaX4cjcpg3KqNXFeolw/exec',
+      folderId: '1iWPveVdT1nv4SY9XIyYdpJR_rkIK6vEa',
+      fileName: 'So_Dau_Bai_TH_My_Lam_Master.json'
+    };
+
+    const SUBJECTS_GDPT2018 = [
+      'Tiếng Việt', 'Toán', 'Đạo đức', 'Tự nhiên và Xã hội', 'LS&ĐL',
+      'Khoa học', 'Tin học', 'Công nghệ', 'GDTC', 'Âm nhạc',
+      'Mĩ thuật', 'HĐTN', 'Ngoại ngữ', 'Đọc TV', 'Toán TC',
+      'Tiếng Việt TC', 'Xanh sạch khoẻ', 'GDKNS', 'GD Địa phương'
+    ];
+
+    const TKB_BY_GRADE = {
+      '1': [
+        { morning: ['HĐTN', 'Tiếng Việt', 'Tiếng Việt', 'Toán'], afternoon: ['Đọc TV', 'Mĩ thuật', 'GDKNS'] },
+        { morning: ['Tiếng Việt', 'Tiếng Việt', 'Toán', 'Đạo đức'], afternoon: ['Tiếng Việt TC', 'Âm nhạc', 'Xanh sạch khoẻ'] },
+        { morning: ['HĐTN', 'Tiếng Việt', 'Tiếng Việt', 'GDTC'], afternoon: ['Toán TC', 'Tự nhiên và Xã hội', 'Đọc TV'] },
+        { morning: ['Tiếng Việt', 'Tiếng Việt', 'Toán', 'Tự nhiên và Xã hội'], afternoon: ['Tiếng Việt TC', 'GDTC', 'GDKNS'] },
+        { morning: ['Tiếng Việt', 'Tiếng Việt', 'Toán', 'HĐTN'], afternoon: [] }
+      ],
+      '2': [
+        { morning: ['HĐTN', 'Tiếng Việt', 'Tiếng Việt', 'Toán'], afternoon: ['Đọc TV', 'Âm nhạc', 'GDKNS'] },
+        { morning: ['Tiếng Việt', 'Tiếng Việt', 'Toán', 'Đạo đức'], afternoon: ['Tiếng Việt TC', 'Tự nhiên và Xã hội', 'Xanh sạch khoẻ'] },
+        { morning: ['HĐTN', 'Tiếng Việt', 'Tiếng Việt', 'GDTC'], afternoon: ['Toán TC', 'Mĩ thuật', 'Đọc TV'] },
+        { morning: ['Tiếng Việt', 'Tiếng Việt', 'Toán', 'Tự nhiên và Xã hội'], afternoon: ['Tiếng Việt TC', 'GDTC', 'GDKNS'] },
+        { morning: ['Tiếng Việt', 'Tiếng Việt', 'Toán', 'HĐTN'], afternoon: [] }
+      ],
+      '3': [
+        { morning: ['HĐTN', 'Tiếng Việt', 'Tiếng Việt', 'Toán'], afternoon: ['Đọc TV', 'Công nghệ', 'Toán'] },
+        { morning: ['Ngoại ngữ', 'Ngoại ngữ', 'Tự nhiên và Xã hội', 'Đạo đức'], afternoon: ['Tiếng Việt TC', 'Mĩ thuật', 'GDKNS'] },
+        { morning: ['HĐTN', 'Tự nhiên và Xã hội', 'GDTC', 'Âm nhạc'], afternoon: ['Tiếng Việt', 'Tiếng Việt', 'Xanh sạch khoẻ'] },
+        { morning: ['Tin học', 'Tiếng Việt', 'Tiếng Việt', 'Toán'], afternoon: ['Toán TC', 'GDTC', 'Đọc TV'] },
+        { morning: ['Ngoại ngữ', 'Ngoại ngữ', 'Toán', 'HĐTN'], afternoon: [] }
+      ],
+      '4': [
+        { morning: ['HĐTN', 'Tiếng Việt', 'Tiếng Việt', 'Toán'], afternoon: ['Tiếng Việt', 'Công nghệ', 'Toán'] },
+        { morning: ['Ngoại ngữ', 'Ngoại ngữ', 'Khoa học', 'Đạo đức'], afternoon: ['Tiếng Việt TC', 'LS&ĐL', 'Toán'] },
+        { morning: ['HĐTN', 'Khoa học', 'GDTC', 'Mĩ thuật'], afternoon: ['Tiếng Việt', 'Tiếng Việt', 'Âm nhạc'] },
+        { morning: ['Tin học', 'Tiếng Việt', 'Tiếng Việt', 'Toán'], afternoon: ['Toán TC', 'LS&ĐL', 'GDTC'] },
+        { morning: ['Ngoại ngữ', 'Ngoại ngữ', 'Toán', 'HĐTN'], afternoon: [] }
+      ],
+      '5': [
+        { morning: ['HĐTN', 'Tiếng Việt', 'Tiếng Việt', 'Toán'], afternoon: ['Tiếng Việt', 'Công nghệ', 'Toán'] },
+        { morning: ['Ngoại ngữ', 'Ngoại ngữ', 'Khoa học', 'Đạo đức'], afternoon: ['Tiếng Việt TC', 'LS&ĐL', 'GDKNS'] },
+        { morning: ['HĐTN', 'Khoa học', 'GDTC', 'Mĩ thuật'], afternoon: ['Tiếng Việt', 'Tiếng Việt', 'Âm nhạc'] },
+        { morning: ['Tin học', 'Tiếng Việt', 'Tiếng Việt', 'Toán'], afternoon: ['Toán TC', 'LS&ĐL', 'GDTC'] },
+        { morning: ['Ngoại ngữ', 'Ngoại ngữ', 'Toán', 'HĐTN'], afternoon: [] }
+      ]
+    };
+
+    const DAYS_BASE = [
+      { dayIndex: 0, label: 'Thứ hai', dateOffset: 0 },
+      { dayIndex: 1, label: 'Thứ ba', dateOffset: 1 },
+      { dayIndex: 2, label: 'Thứ tư', dateOffset: 2 },
+      { dayIndex: 3, label: 'Thứ năm', dateOffset: 3, breakBeforePrint: true },
+      { dayIndex: 4, label: 'Thứ sáu', dateOffset: 4 },
+      { dayIndex: 5, label: 'Trái buổi<br>Thứ ...', isExtra: true },
+      { dayIndex: 6, label: 'Trái buổi<br>Thứ ...', isExtra: true }
+    ];
+
+    // =========================================================================
+    // TRẠNG THÁI & DỮ LIỆU ĐỘNG
+    // =========================================================================
+    const K = {
+      classes: 'mylam_sdb_classes_v1',
+      gvlist: 'mylam_sdb_gvlist_v1',
+      leaders: 'mylam_sdb_leaders_v1',
+      accounts: 'mylam_sdb_accounts_v1',
+      session: 'mylam_sdb_session_v1',
+      store: 'mylam_sdb_data_v1',
+      sigs: 'mylam_sdb_sigs_v1',
+      bghCfg: 'mylam_sdb_bgh_cfg_v1',
+      breaks: 'mylam_sdb_breaks_v1',
+      gdrive: 'mylam_sdb_gdrive_v1'
+    };
+
+    // Tài khoản BGH: admin / admin123 (lưu mã băm SHA-256)
+    const BGH_ADMIN_USER = 'admin';
+    const BGH_ADMIN_PASS_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
+    const GOOGLE_CLIENT_ID = '220980406362-agq58ontcnouk4mfgog9333kghqpbrlb.apps.googleusercontent.com';
+
+    function decodeGoogleJwt(token) {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(c =>
+          '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+        ).join(''));
+        return JSON.parse(jsonPayload);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function handleGoogleCredentialResponse(response) {
+      const errEl = document.getElementById('loginErrorMsg');
+      errEl.style.display = 'none';
+
+      const payload = decodeGoogleJwt(response.credential);
+      if (!payload || !payload.email) {
+        errEl.textContent = 'Không lấy được thông tin tài khoản Google.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const email = payload.email.trim().toLowerCase();
+      const acc = userAccounts[email];
+      if (!acc) {
+        errEl.textContent = `Tài khoản ${email} chưa được Ban Giám hiệu cấp quyền.`;
+        errEl.style.display = 'block';
+        return;
+      }
+
+      currentUser = {
+        role: 'teacher',
+        email: acc.email,
+        gvName: acc.gvName,
+        homeroomClass: acc.homeroomClass || '',
+        subjects: Array.isArray(acc.subjects) ? acc.subjects : [],
+        classes: Array.isArray(acc.classes) ? acc.classes : []
+      };
+
+      const remember = document.getElementById('loginRemember').checked;
+      const serialized = JSON.stringify(currentUser);
+      if (remember) {
+        localStorage.setItem(K.session, serialized);
+        sessionStorage.removeItem(K.session);
+      } else {
+        sessionStorage.setItem(K.session, serialized);
+        localStorage.removeItem(K.session);
+      }
+
+      document.getElementById('loginOverlay').style.display = 'none';
+      afterLoginSetup();
+      showToast(`Đăng nhập Google thành công: ${currentUser.gvName}`);
+    }
+
+    function initGoogleSignIn() {
+      const wrap = document.getElementById('googleSignInBtnWrap');
+      if (!wrap || !GOOGLE_CLIENT_ID) return;
+      if (window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleCredentialResponse
+        });
+        google.accounts.id.renderButton(wrap, {
+          theme: 'outline',
+          size: 'large',
+          text: 'signin_with',
+          shape: 'rectangular',
+          width: 340
+        });
+      } else {
+        setTimeout(initGoogleSignIn, 300);
+      }
+    }
+
+    function safeJsonParse(raw, fallback) {
+      if (!raw) return fallback;
+      try {
+        const parsed = JSON.parse(raw);
+        return (parsed !== null && typeof parsed === 'object') ? parsed : fallback;
+      } catch (e) { return fallback; }
+    }
+
+    let ALL_CLASSES = safeJsonParse(localStorage.getItem(K.classes), []);
+    if (!Array.isArray(ALL_CLASSES)) ALL_CLASSES = [];
+
+    let gvList = safeJsonParse(localStorage.getItem(K.gvlist), []);
+    if (!Array.isArray(gvList)) gvList = [];
+
+    let bghLeaders = safeJsonParse(localStorage.getItem(K.leaders), []);
+    if (!Array.isArray(bghLeaders)) bghLeaders = [];
+
+    let userAccounts = safeJsonParse(localStorage.getItem(K.accounts), {});
+    let storeData = safeJsonParse(localStorage.getItem(K.store), {});
+    let sigStore = safeJsonParse(localStorage.getItem(K.sigs), {});
+    let bghConfig = safeJsonParse(localStorage.getItem(K.bghCfg), { gvcn: {}, gvbm: [] });
+    if (!bghConfig.gvcn) bghConfig.gvcn = {};
+    if (!Array.isArray(bghConfig.gvbm)) bghConfig.gvbm = [];
+    let breakWeeks = safeJsonParse(localStorage.getItem(K.breaks), []);
+    if (!Array.isArray(breakWeeks)) breakWeeks = [];
+    let gdriveConfig = Object.assign({}, DEFAULT_GDRIVE_CONFIG, safeJsonParse(localStorage.getItem(K.gdrive), {}));
+
+    const WEEK14_BASE_MONDAY = new Date(2026, 11, 7);
+    let currentUser = null;
+    let currentView = 'home';
+    let currentHomeRoleTab = 'gvcn';
+    let currentSelectedGvbm = '';
+    let currentLop = '';
+    let currentTuan = detectCurrentSchoolWeek();
+    let currentEditingSlot = null;
+    let gvbmSkipped = new Set();
+    let pendingAdminSigGv = '';
+    let currentGvbmBghName = '';
+    let currentGvbmBghRole = 'HIỆU TRƯỞNG';
+
+    function persist(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.style.display = 'block';
+      clearTimeout(box._t);
+      box._t = setTimeout(() => { box.style.display = 'none'; }, 3400);
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function setStatus(cls, text) {
+      document.getElementById('statusDot').className = 'status-dot ' + cls;
+      document.getElementById('statusText').textContent = text;
+    }
+
+    // =========================================================================
+    // ĐĂNG NHẬP & PHÂN QUYỀN
+    // =========================================================================
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function isBgh() { return currentUser && currentUser.role === 'bgh'; }
+
+    function restoreSavedSession() {
+      const saved = safeJsonParse(localStorage.getItem(K.session), null) || safeJsonParse(sessionStorage.getItem(K.session), null);
+      if (saved && saved.role) {
+        currentUser = saved;
+        document.getElementById('loginOverlay').style.display = 'none';
+        afterLoginSetup();
+      } else {
+        document.getElementById('loginOverlay').style.display = 'flex';
+      }
+    }
+
+    async function handleLoginSubmit() {
+      const username = (document.getElementById('loginUsername').value || '').trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value || '';
+      const remember = document.getElementById('loginRemember').checked;
+      const errEl = document.getElementById('loginErrorMsg');
+      errEl.style.display = 'none';
+
+      if (!username || !password) {
+        errEl.textContent = 'Vui lòng nhập đầy đủ tài khoản và mật khẩu.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const hash = await sha256Hex(password);
+      if (username === BGH_ADMIN_USER && hash === BGH_ADMIN_PASS_HASH) {
+        currentUser = { role: 'bgh', email: 'admin', gvName: 'Ban Giám hiệu' };
+      } else {
+        const acc = userAccounts[username];
+        if (!acc || acc.passwordHash !== hash) {
+          errEl.textContent = 'Tài khoản hoặc mật khẩu không chính xác.';
+          errEl.style.display = 'block';
+          return;
+        }
+        currentUser = {
+          role: 'teacher',
+          email: acc.email,
+          gvName: acc.gvName,
+          homeroomClass: acc.homeroomClass || '',
+          subjects: Array.isArray(acc.subjects) ? acc.subjects : [],
+          classes: Array.isArray(acc.classes) ? acc.classes : []
+        };
+      }
+
+      const serialized = JSON.stringify(currentUser);
+      if (remember) {
+        localStorage.setItem(K.session, serialized);
+        sessionStorage.removeItem(K.session);
+      } else {
+        sessionStorage.setItem(K.session, serialized);
+        localStorage.removeItem(K.session);
+      }
+
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginOverlay').style.display = 'none';
+      afterLoginSetup();
+      showToast(`Đăng nhập thành công: ${currentUser.gvName}`);
+    }
+
+    function logoutAccount() {
+      currentUser = null;
+      localStorage.removeItem(K.session);
+      sessionStorage.removeItem(K.session);
+      document.getElementById('loginOverlay').style.display = 'flex';
+    }
+
+    function afterLoginSetup() {
+      document.getElementById('btnOpenBghModal').style.display = isBgh() ? 'inline-flex' : 'none';
+      document.getElementById('btnCloudSync').style.display = isBgh() ? 'inline-flex' : 'none';
+      document.getElementById('currentUserBadge').textContent = isBgh()
+        ? '👑 BGH (Toàn quyền)'
+        : `👤 ${currentUser.gvName} (${currentUser.email})`;
+
+      const showGvcn = isBgh() || !!currentUser.homeroomClass;
+      const showGvbm = isBgh() || (currentUser.subjects && currentUser.subjects.length > 0) || (currentUser.classes && currentUser.classes.length > 0);
+      document.getElementById('tabHomeGvcn').style.display = showGvcn ? 'inline-block' : 'none';
+      document.getElementById('tabHomeGvbm').style.display = showGvbm ? 'inline-block' : 'none';
+
+      currentHomeRoleTab = (!showGvcn && showGvbm) ? 'gvbm' : 'gvcn';
+      refreshToolbarClassSelect();
+      switchHomeRoleTab(currentHomeRoleTab);
+      goHome();
+    }
+
+    function getVisibleClasses() {
+      if (!currentUser) return [];
+      if (isBgh()) return [...ALL_CLASSES];
+      const allowed = new Set();
+      if (currentUser.homeroomClass) allowed.add(currentUser.homeroomClass);
+      (currentUser.classes || []).forEach(c => allowed.add(c));
+      return ALL_CLASSES.filter(cls => allowed.has(cls));
+    }
+    function canViewClass(cls) { return getVisibleClasses().includes(cls); }
+    function canEditSubjectSlot(cls, mon) {
+      if (isBgh()) return true;
+      if (!currentUser) return false;
+      if (currentUser.homeroomClass === cls) return true;
+      const monNorm = String(mon || '').trim().toLowerCase();
+      return (currentUser.subjects || []).some(s => s.trim().toLowerCase() === monNorm)
+        && (currentUser.classes || []).includes(cls);
+    }
+
+    function refreshToolbarClassSelect() {
+      const sel = document.getElementById('selectLop');
+      const visible = getVisibleClasses();
+      const prev = sel.value;
+      const byGrade = {};
+      visible.forEach(cls => {
+        const g = String(cls).charAt(0);
+        if (!byGrade[g]) byGrade[g] = [];
+        byGrade[g].push(cls);
+      });
+      let html = '<option value="">-- Chọn lớp --</option>';
+      Object.keys(byGrade).sort().forEach(g => {
+        html += `<optgroup label="Khối ${g}">` + byGrade[g].map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') + '</optgroup>';
+      });
+      sel.innerHTML = html;
+      sel.value = visible.includes(prev) ? prev : '';
+    }
+
+    // =========================================================================
+    // TUẦN HỌC & NGÀY THÁNG
+    // =========================================================================
+    function toIsoDate(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+    function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+    function mondayOfWeek(week) {
+      let d = WEEK14_BASE_MONDAY;
+      const step = week >= 14 ? 7 : -7;
+      for (let i = 0; i < Math.abs(week - 14); i++) {
+        d = addDays(d, step);
+        while (breakWeeks.includes(toIsoDate(d))) d = addDays(d, step);
+      }
+      return d;
+    }
+    function detectCurrentSchoolWeek() {
+      const today = new Date();
+      let w = 1;
+      while (w < 35 && mondayOfWeek(w + 1) <= today) w++;
+      return w;
+    }
+    function fmtVn(d) { return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`; }
+    function formatShortDate(fromStr, offset) {
+      const p = String(fromStr || '').split('/');
+      if (p.length !== 3) return '';
+      const d = addDays(new Date(+p[2], +p[1] - 1, +p[0]), offset);
+      return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+    }
+
+    function initWeekDropdown() {
+      const sel = document.getElementById('selectTuan');
+      const real = detectCurrentSchoolWeek();
+      sel.innerHTML = Array.from({ length: 35 }, (_, i) => i + 1)
+        .map(w => `<option value="${w}" ${w === currentTuan ? 'selected' : ''}>Tuần ${w}${w === real ? ' (Hiện tại)' : ''}</option>`).join('');
+      document.getElementById('homeWeekBadge').textContent = `Tuần ${currentTuan}`;
+    }
+    function jumpToCurrentWeek() {
+      currentTuan = detectCurrentSchoolWeek();
+      document.getElementById('selectTuan').value = String(currentTuan);
+      onFilterChange();
+      showToast(`Đã chuyển về Tuần ${currentTuan}`);
+    }
+    function onFilterChange() {
+      currentTuan = +document.getElementById('selectTuan').value || 1;
+      document.getElementById('homeWeekBadge').textContent = `Tuần ${currentTuan}`;
+      if (currentView === 'home') {
+        if (currentHomeRoleTab === 'gvbm') renderGvbmHomeList(); else renderHomeView();
+      } else if (currentView === 'gvbm' && currentSelectedGvbm) renderGvbmLedger();
+      else if (currentLop) renderLedger();
+    }
+
+    function getAssignedGvcnForClass(cls) { return (bghConfig.gvcn && bghConfig.gvcn[cls]) || ''; }
+    function getAssignedTeacherForSubject(cls, mon) {
+      const found = (bghConfig.gvbm || []).find(r => r.cls === cls && r.mon === mon);
+      return found ? found.gv : getAssignedGvcnForClass(cls);
+    }
+
+    function getDaysStructureForClass(cls) {
+      const g = String(cls || '').charAt(0);
+      const tkb = TKB_BY_GRADE[g] || TKB_BY_GRADE['4'];
+      return DAYS_BASE.map(d => {
+        if (d.isExtra) return { ...d, morning: [{ tiet: 1, defaultMon: '' }, { tiet: 2, defaultMon: '' }], afternoon: [] };
+        const dayTkb = tkb[d.dayIndex] || { morning: [], afternoon: [] };
+        return {
+          ...d,
+          morning: (dayTkb.morning || []).map((m, i) => ({ tiet: i + 1, defaultMon: m })),
+          afternoon: (dayTkb.afternoon || []).map((m, i) => ({ tiet: i + 1, defaultMon: m }))
+        };
+      });
+    }
+
+    function ensureWeekData(cls, week) {
+      const key = `${cls}_${week}`;
+      if (!storeData[key]) {
+        const monD = mondayOfWeek(week);
+        storeData[key] = {
+          fromDate: fmtVn(monD),
+          toDate: fmtVn(addDays(monD, 4)),
+          slots: {},
+          bghRemark: '',
+          bghLeader: bghLeaders[0]?.name || ''
+        };
+      }
+      return storeData[key];
+    }
+
+    // =========================================================================
+    // ĐIỀU HƯỚNG & TRANG CHỦ
+    // =========================================================================
+    function goHome() {
+      currentView = 'home';
+      document.getElementById('homeView').style.display = 'block';
+      document.getElementById('ledgerView').style.display = 'none';
+      document.getElementById('gvbmLedgerView').style.display = 'none';
+      document.getElementById('btnNavHome').classList.add('active-home');
+      document.getElementById('selectLop').value = '';
+      currentLop = '';
+      if (currentHomeRoleTab === 'gvbm') renderGvbmHomeList(); else renderHomeView();
+    }
+
+    function switchHomeRoleTab(role) {
+      currentHomeRoleTab = role === 'gvbm' ? 'gvbm' : 'gvcn';
+      const btnC = document.getElementById('tabHomeGvcn');
+      const btnB = document.getElementById('tabHomeGvbm');
+      btnC.style.background = currentHomeRoleTab === 'gvcn' ? '#1e3a8a' : '#fff';
+      btnC.style.color = currentHomeRoleTab === 'gvcn' ? '#fff' : '#1e293b';
+      btnB.style.background = currentHomeRoleTab === 'gvbm' ? '#1e3a8a' : '#fff';
+      btnB.style.color = currentHomeRoleTab === 'gvbm' ? '#fff' : '#1e293b';
+      document.getElementById('homeGradesContainer').style.display = currentHomeRoleTab === 'gvcn' ? 'block' : 'none';
+      document.getElementById('homeGvbmContainer').style.display = currentHomeRoleTab === 'gvbm' ? 'block' : 'none';
+      if (currentHomeRoleTab === 'gvbm') renderGvbmHomeList(); else renderHomeView();
+    }
+
+    function onSelectClassFromToolbar() {
+      const cls = document.getElementById('selectLop').value;
+      if (!cls) { goHome(); return; }
+      openClassLedger(cls);
+    }
+
+    function openClassLedger(cls) {
+      if (!canViewClass(cls)) { showToast('Bạn không có quyền xem lớp này.'); return; }
+      currentLop = cls;
+      currentView = 'ledger';
+      document.getElementById('selectLop').value = cls;
+      document.getElementById('homeView').style.display = 'none';
+      document.getElementById('gvbmLedgerView').style.display = 'none';
+      document.getElementById('ledgerView').style.display = 'block';
+      document.getElementById('btnNavHome').classList.remove('active-home');
+      renderLedger();
+    }
+
+    function renderHomeView() {
+      const box = document.getElementById('homeGradesContainer');
+      const kw = (document.getElementById('homeClassFilterInput').value || '').trim().toLowerCase();
+      const visible = getVisibleClasses().filter(cls => {
+        const gvcn = getAssignedGvcnForClass(cls).toLowerCase();
+        return !kw || cls.toLowerCase().includes(kw) || gvcn.includes(kw);
+      });
+
+      if (!visible.length) {
+        box.innerHTML = `<div class="empty-box">${isBgh()
+          ? 'Chưa có lớp học nào. Nhấn <strong>📋 Phân công GV (BGH)</strong> → <strong>🏫 1. Quản lý Lớp</strong> để thêm lớp.'
+          : 'Tài khoản của bạn chưa được phân công lớp chủ nhiệm hoặc lớp giảng dạy.'}</div>`;
+        return;
+      }
+
+      const byGrade = {};
+      visible.forEach(cls => {
+        const g = String(cls).charAt(0);
+        if (!byGrade[g]) byGrade[g] = [];
+        byGrade[g].push(cls);
+      });
+
+      box.innerHTML = Object.keys(byGrade).sort().map(g => {
+        const cards = byGrade[g].map(cls => {
+          const gvcn = getAssignedGvcnForClass(cls) || 'Chưa phân công GVCN';
+          const wd = storeData[`${cls}_${currentTuan}`];
+          const filled = wd && wd.slots ? Object.values(wd.slots).filter(s => s && String(s.tenBai || '').trim()).length : 0;
+          return `<div class="class-card" onclick="openClassLedger('${escapeHtml(cls)}')">
+            <div class="class-card-top">
+              <div class="class-card-name">Lớp ${escapeHtml(cls)}</div>
+              <span class="class-card-tag ${filled > 0 ? 'has-data' : ''}">${filled} tiết</span>
+            </div>
+            <div class="class-card-gvcn">👤 ${escapeHtml(gvcn)}</div>
+            <div class="class-card-action">Mở Sổ Đầu Bài →</div>
+          </div>`;
+        }).join('');
+        return `<div class="grade-section">
+          <div class="grade-section-header"><div class="grade-badge">📚 Khối ${escapeHtml(g)}</div><span>${byGrade[g].length} lớp</span></div>
+          <div class="class-cards-grid">${cards}</div>
+        </div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // RENDER SỔ ĐẦU BÀI LỚP (GVCN)
+    // =========================================================================
+    function renderLedger() {
+      if (!currentLop || !canViewClass(currentLop)) return;
+      const wd = ensureWeekData(currentLop, currentTuan);
+      document.getElementById('topLeftClass').textContent = `LỚP: ${currentLop}`;
+      document.getElementById('headerTitleMain').textContent = `TUẦN: ${currentTuan} - SỔ GHI ĐẦU BÀI`;
+      document.getElementById('inputFromDate').value = wd.fromDate;
+      document.getElementById('inputToDate').value = wd.toDate;
+
+      const table = document.getElementById('sdbTable');
+      const thead = table.querySelector('thead');
+      table.innerHTML = '';
+      table.appendChild(thead);
+
+      let total = 0, filled = 0, signed = 0;
+      const days = getDaysStructureForClass(currentLop);
+
+      days.forEach(d => {
+        const tbody = document.createElement('tbody');
+        tbody.className = 'day-group' + (d.breakBeforePrint ? ' page-break-before' : '');
+        const hasBoth = (d.morning || []).length > 0 && (d.afternoon || []).length > 0;
+        const rowCount = (d.morning || []).length + (d.afternoon || []).length + (hasBoth ? 1 : 0);
+        const shortD = d.isExtra ? '' : formatShortDate(wd.fromDate, d.dateOffset);
+        const dayText = shortD ? `${d.label}<br>${shortD}` : d.label;
+        let isFirst = true;
+
+        const appendSlot = (slotDef, sessCode, idx) => {
+          const slotKey = `${d.dayIndex}_${sessCode}_${idx + 1}`;
+          const saved = (wd.slots && wd.slots[slotKey]) || {};
+          const mon = saved.mon !== undefined ? saved.mon : (slotDef.defaultMon || '');
+          const gv = saved.giaoVien || '';
+          const canEdit = canEditSubjectSlot(currentLop, mon);
+          const masked = !isBgh() && currentUser.homeroomClass !== currentLop && !canEdit;
+
+          if (!d.isExtra && mon) {
+            total++;
+            if (String(saved.tenBai || '').trim()) filled++;
+            if (gv && String(saved.tenBai || '').trim()) signed++;
+          }
+
+          const tr = document.createElement('tr');
+          tr.className = 'slot-row';
+          if (isFirst) {
+            const tdDay = document.createElement('td');
+            tdDay.className = 'day-cell';
+            tdDay.rowSpan = rowCount;
+            tdDay.innerHTML = dayText;
+            tr.appendChild(tdDay);
+            isFirst = false;
+          }
+
+          let sigHtml = '';
+          if (!masked && gv) {
+            if (sigStore[gv]) sigHtml = `<div class="sig-cell"><img src="${sigStore[gv]}" class="sig-img"><span class="sig-name">${escapeHtml(gv)}</span></div>`;
+            else sigHtml = `<div class="sig-cell"><span class="sig-ink">${escapeHtml(gv.split(' ').pop())}</span><span class="sig-name">${escapeHtml(gv)}</span></div>`;
+          }
+
+          const opts = ['<option value=""></option>']
+            .concat(SUBJECTS_GDPT2018.map(m => `<option value="${escapeHtml(m)}" ${m === mon ? 'selected' : ''}>${escapeHtml(m)}</option>`)).join('');
+
+          tr.innerHTML += `
+            <td class="text-center">${slotDef.tiet}</td>
+            <td class="mon-cell">${masked ? `<span style="color:#94a3b8; font-style:italic;">(Ẩn)</span>` : `<select class="mon-inline-select" onchange="event.stopPropagation(); updateSlotSubject('${slotKey}', this.value)">${opts}</select>`}</td>
+            <td class="text-center">${masked ? '' : escapeHtml(saved.tietKHMH || '')}</td>
+            <td class="text-left">${masked ? '' : escapeHtml(saved.tenBai || '')}</td>
+            <td class="text-left">${masked ? '' : escapeHtml(saved.dieuChinh || '')}</td>
+            <td class="text-center">${masked ? '' : escapeHtml(saved.hsVang || '')}</td>
+            <td class="text-left">${masked ? '' : escapeHtml(saved.nhanXet || '')}</td>
+            <td class="gv-col-cell">${sigHtml}</td>
+          `;
+
+          if (!masked) {
+            tr.addEventListener('click', (e) => {
+              if (e.target.tagName === 'SELECT') return;
+              openSlotEditor(currentLop, slotKey, d.label.replace(/<br>/g, ' '), sessCode === 'S' ? 'Sáng' : 'Chiều', slotDef.tiet, slotDef.defaultMon);
+            });
+          }
+          tbody.appendChild(tr);
+        };
+
+        (d.morning || []).forEach((s, i) => appendSlot(s, 'S', i));
+        if (hasBoth) {
+          const divTr = document.createElement('tr');
+          divTr.className = 'session-divider';
+          divTr.innerHTML = '<td colspan="8"></td>';
+          tbody.appendChild(divTr);
+        }
+        (d.afternoon || []).forEach((s, i) => appendSlot(s, 'C', i));
+        table.appendChild(tbody);
+      });
+
+      document.getElementById('sumTotalLessons').textContent = total;
+      document.getElementById('sumFilledLessons').textContent = filled;
+      document.getElementById('sumSignedLessons').textContent = signed;
+
+      const gvcnName = getAssignedGvcnForClass(currentLop);
+      document.getElementById('gvcnFullName').textContent = gvcnName || 'Chưa phân công';
+      document.getElementById('gvcnSignSpace').innerHTML = (gvcnName && sigStore[gvcnName])
+        ? `<img src="${sigStore[gvcnName]}" class="sign-img-large">`
+        : (gvcnName && isBgh() ? `<button type="button" class="sig-upload-icon-btn no-print" onclick="triggerAdminSigUpload('${escapeHtml(gvcnName)}')">✍️</button>` : '');
+
+      const pTo = (wd.toDate || '').split('/');
+      document.getElementById('signDateLocation').textContent = pTo.length === 3
+        ? `${SCHOOL_SIGN_PLACE}, ngày ${pTo[0]} tháng ${pTo[1]} năm ${pTo[2]}`
+        : `${SCHOOL_SIGN_PLACE}, ngày ... tháng ... năm ...`;
+
+      document.getElementById('bghRemarkInput').value = wd.bghRemark || '';
+      document.getElementById('bghRemarkInput').disabled = !isBgh();
+
+      const selLd = document.getElementById('selectBghLeader');
+      selLd.innerHTML = bghLeaders.map(ld => `<option value="${escapeHtml(ld.name)}" ${ld.name === wd.bghLeader ? 'selected' : ''}>${escapeHtml(ld.role)}: ${escapeHtml(ld.name)}</option>`).join('');
+      const activeLd = bghLeaders.find(l => l.name === wd.bghLeader) || bghLeaders[0] || { name: '', role: 'HIỆU TRƯỞNG' };
+      document.getElementById('bghRoleLabel').textContent = activeLd.role;
+      document.getElementById('bghFullName').textContent = activeLd.name;
+      document.getElementById('bghSignSpace').innerHTML = (activeLd.name && sigStore[activeLd.name])
+        ? `<img src="${sigStore[activeLd.name]}" class="sign-img-large">` : '';
+    }
+
+    function onDateRangeChange() {
+      if (!currentLop) return;
+      const wd = ensureWeekData(currentLop, currentTuan);
+      wd.fromDate = document.getElementById('inputFromDate').value.trim();
+      wd.toDate = document.getElementById('inputToDate').value.trim();
+      persist(K.store, storeData);
+      renderLedger();
+    }
+
+    function updateSlotSubject(slotKey, newMon) {
+      if (!currentLop) return;
+      const wd = ensureWeekData(currentLop, currentTuan);
+      if (!wd.slots[slotKey]) wd.slots[slotKey] = {};
+      wd.slots[slotKey].mon = newMon;
+      persist(K.store, storeData);
+      renderLedger();
+    }
+
+    function saveBghRemark() {
+      if (!currentLop || !isBgh()) return;
+      const wd = ensureWeekData(currentLop, currentTuan);
+      wd.bghRemark = document.getElementById('bghRemarkInput').value.trim();
+      persist(K.store, storeData);
+      showToast('💾 Đã lưu nhận xét của Ban giám hiệu.');
+    }
+
+    function onChangeBghLeader(name) {
+      if (!currentLop) return;
+      const wd = ensureWeekData(currentLop, currentTuan);
+      wd.bghLeader = name;
+      persist(K.store, storeData);
+      renderLedger();
+    }
+
+    // =========================================================================
+    // MODAL SỬA TIẾT HỌC
+    // =========================================================================
+    function openSlotEditor(cls, slotKey, dayLabel, sessLabel, tiet, defaultMon) {
+      const wd = ensureWeekData(cls, currentTuan);
+      const saved = wd.slots[slotKey] || {};
+      const mon = saved.mon !== undefined ? saved.mon : (defaultMon || '');
+      currentEditingSlot = { cls, slotKey, defaultMon };
+
+      document.getElementById('slotModalTitle').textContent = `📝 Lớp ${cls} • ${dayLabel} • ${sessLabel} Tiết ${tiet}`;
+      document.getElementById('editMon').innerHTML = '<option value="">-- Chọn môn --</option>' +
+        SUBJECTS_GDPT2018.map(m => `<option value="${escapeHtml(m)}" ${m === mon ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('');
+      document.getElementById('editTietKHMH').value = saved.tietKHMH || '';
+      document.getElementById('editTenBai').value = saved.tenBai || '';
+      document.getElementById('editDieuChinh').value = saved.dieuChinh || '';
+      document.getElementById('editHsVang').value = saved.hsVang || '';
+      document.getElementById('editNhanXet').value = saved.nhanXet || '';
+
+      const gvDefault = saved.giaoVien || (isBgh() ? getAssignedTeacherForSubject(cls, mon) : currentUser.gvName);
+      const gvChoices = isBgh() ? gvList : [currentUser.gvName];
+      document.getElementById('editGiaoVien').innerHTML = '<option value="">-- Chọn GV ký --</option>' +
+        gvChoices.map(g => `<option value="${escapeHtml(g)}" ${g === gvDefault ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('');
+
+      document.getElementById('slotModal').classList.add('open');
+    }
+
+    function saveCurrentSlot() {
+      if (!currentEditingSlot) return;
+      const { cls, slotKey } = currentEditingSlot;
+      const wd = ensureWeekData(cls, currentTuan);
+      wd.slots[slotKey] = {
+        mon: document.getElementById('editMon').value,
+        tietKHMH: document.getElementById('editTietKHMH').value.trim(),
+        tenBai: document.getElementById('editTenBai').value.trim(),
+        dieuChinh: document.getElementById('editDieuChinh').value.trim(),
+        hsVang: document.getElementById('editHsVang').value.trim(),
+        nhanXet: document.getElementById('editNhanXet').value.trim(),
+        giaoVien: document.getElementById('editGiaoVien').value
+      };
+      persist(K.store, storeData);
+      closeModal('slotModal');
+      if (currentView === 'gvbm') renderGvbmLedger(); else renderLedger();
+      showToast('💾 Đã lưu tiết học!');
+    }
+
+    function clearCurrentSlot() {
+      if (!currentEditingSlot) return;
+      const { cls, slotKey } = currentEditingSlot;
+      const wd = ensureWeekData(cls, currentTuan);
+      delete wd.slots[slotKey];
+      persist(K.store, storeData);
+      closeModal('slotModal');
+      if (currentView === 'gvbm') renderGvbmLedger(); else renderLedger();
+      showToast('🗑️ Đã xóa nội dung tiết học.');
+    }
+
+    // =========================================================================
+    // SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN
+    // =========================================================================
+    function getAllAssignedGvbmList() {
+      const s = new Set();
+      (bghConfig.gvbm || []).forEach(r => { if (r.gv) s.add(r.gv); });
+      Object.values(userAccounts).forEach(acc => {
+        if (acc.gvName && (acc.subjects || []).length > 0) s.add(acc.gvName);
+      });
+      const list = Array.from(s).sort((a, b) => a.localeCompare(b, 'vi'));
+      if (isBgh()) return list;
+      return list.filter(name => currentUser && name === currentUser.gvName);
+    }
+
+    function renderGvbmHomeList() {
+      const box = document.getElementById('homeGvbmContainer');
+      const kw = (document.getElementById('homeClassFilterInput').value || '').trim().toLowerCase();
+      const list = getAllAssignedGvbmList().filter(n => !kw || n.toLowerCase().includes(kw));
+      if (!list.length) {
+        box.innerHTML = `<div class="empty-box">Chưa có Giáo viên Bộ môn được phân công.</div>`;
+        return;
+      }
+      box.innerHTML = `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:12px;">` +
+        list.map(name => `<div class="class-card" onclick="openGvbmLedger('${name.replace(/'/g, "\\'")}')">
+          <div class="class-card-name" style="font-size:15px;">👤 ${escapeHtml(name)}</div>
+          <div class="class-card-action">Mở Sổ Giáo viên Bộ môn →</div>
+        </div>`).join('') + `</div>`;
+    }
+
+    function openGvbmLedger(gvName) {
+      if (!isBgh() && gvName !== currentUser.gvName) { showToast('Bạn chỉ có thể xem sổ của chính mình.'); return; }
+      currentSelectedGvbm = gvName;
+      currentView = 'gvbm';
+      gvbmSkipped = new Set();
+      document.getElementById('homeView').style.display = 'none';
+      document.getElementById('ledgerView').style.display = 'none';
+      document.getElementById('gvbmLedgerView').style.display = 'block';
+      document.getElementById('btnNavHome').classList.remove('active-home');
+      renderGvbmLedger();
+    }
+
+    function backToGvbmList() { currentHomeRoleTab = 'gvbm'; goHome(); }
+    function onChangeGvbmBghLeader(name) {
+      const f = bghLeaders.find(l => l.name === name);
+      if (f) { currentGvbmBghName = f.name; currentGvbmBghRole = f.role; }
+      renderGvbmLedger();
+    }
+
+    function renderGvbmLedger() {
+      if (!currentSelectedGvbm) return;
+      const monD = mondayOfWeek(currentTuan);
+      const friD = addDays(monD, 4);
+      const fromStr = fmtVn(monD), toStr = fmtVn(friD);
+      document.getElementById('gvbmLedgerTitle').textContent = `📘 SỔ ĐẦU BÀI BỘ MÔN — ${currentSelectedGvbm.toUpperCase()}`;
+      document.getElementById('gvbmTopLeftLabel').textContent = `GVBM: ${currentSelectedGvbm.toUpperCase()}`;
+      document.getElementById('gvbmHeaderTitleMain').textContent = `TUẦN: ${currentTuan} - SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN`;
+      document.getElementById('gvbmHeaderDateRange').innerHTML = `Từ ngày: <strong>${fromStr}</strong> &nbsp;&nbsp; Đến ngày: <strong>${toStr}</strong>`;
+
+      const table = document.getElementById('gvbmSdbTable');
+      const thead = table.querySelector('thead');
+      table.innerHTML = '';
+      table.appendChild(thead);
+
+      let total = 0, filled = 0, signed = 0;
+      const visibleClasses = getVisibleClasses();
+      const picker = document.getElementById('gvbmClassPicker');
+      picker.innerHTML = '<strong>Lọc lớp:</strong> ' + visibleClasses.map(c =>
+        `<label style="cursor:pointer;"><input type="checkbox" ${gvbmSkipped.has(c) ? '' : 'checked'} onchange="if(gvbmSkipped.has('${c}')) gvbmSkipped.delete('${c}'); else gvbmSkipped.add('${c}'); renderGvbmLedger();"> ${escapeHtml(c)}</label>`
+      ).join('');
+
+      for (let dIdx = 0; dIdx < 5; dIdx++) {
+        const dBase = DAYS_BASE[dIdx];
+        const shortD = formatShortDate(fromStr, dBase.dateOffset);
+        const dayText = `${dBase.label}<br>${shortD}`;
+        const rows = [];
+
+        visibleClasses.forEach(cls => {
+          if (gvbmSkipped.has(cls)) return;
+          const wd = storeData[`${cls}_${currentTuan}`];
+          const dayStruct = getDaysStructureForClass(cls)[dIdx];
+          if (!dayStruct) return;
+          [['S', dayStruct.morning], ['C', dayStruct.afternoon]].forEach(([code, list]) => {
+            (list || []).forEach((def, idx) => {
+              const slotKey = `${dIdx}_${code}_${idx + 1}`;
+              const saved = (wd && wd.slots && wd.slots[slotKey]) || {};
+              const mon = String(saved.mon !== undefined ? saved.mon : (def.defaultMon || '')).trim();
+              if (!mon) return;
+              const gv = String(saved.giaoVien || getAssignedTeacherForSubject(cls, mon)).trim();
+              if (gv === currentSelectedGvbm) rows.push({ cls, slotKey, code, def, mon, saved });
+            });
+          });
+        });
+
+        const tbody = document.createElement('tbody');
+        tbody.className = 'day-group' + (dBase.breakBeforePrint ? ' page-break-before' : '');
+        if (!rows.length) {
+          tbody.innerHTML = `<tr class="slot-row"><td class="day-cell">${dayText}</td><td colspan="9" class="text-center" style="color:#94a3b8; font-style:italic;">Không có tiết</td></tr>`;
+        } else {
+          rows.forEach((r, i) => {
+            total++;
+            if (String(r.saved.tenBai || '').trim()) filled++;
+            if (r.saved.giaoVien && String(r.saved.tenBai || '').trim()) signed++;
+            const tr = document.createElement('tr');
+            tr.className = 'slot-row';
+            let sigHtml = '';
+            if (r.saved.giaoVien) {
+              sigHtml = sigStore[r.saved.giaoVien]
+                ? `<div class="sig-cell"><img src="${sigStore[r.saved.giaoVien]}" class="sig-img"><span class="sig-name">${escapeHtml(r.saved.giaoVien)}</span></div>`
+                : `<div class="sig-cell"><span class="sig-ink">${escapeHtml(r.saved.giaoVien.split(' ').pop())}</span><span class="sig-name">${escapeHtml(r.saved.giaoVien)}</span></div>`;
+            }
+            tr.innerHTML = `${i === 0 ? `<td class="day-cell" rowspan="${rows.length}">${dayText}</td>` : ''}
+              <td class="text-center"><b>${escapeHtml(r.cls)}</b></td>
+              <td class="text-center">${r.def.tiet}</td>
+              <td class="text-center">${escapeHtml(r.mon)}</td>
+              <td class="text-center">${escapeHtml(r.saved.tietKHMH || '')}</td>
+              <td class="text-left">${escapeHtml(r.saved.tenBai || '')}</td>
+              <td class="text-left">${escapeHtml(r.saved.dieuChinh || '')}</td>
+              <td class="text-center">${escapeHtml(r.saved.hsVang || '')}</td>
+              <td class="text-left">${escapeHtml(r.saved.nhanXet || '')}</td>
+              <td class="gv-col-cell">${sigHtml}</td>`;
+            tr.onclick = () => openSlotEditor(r.cls, r.slotKey, dBase.label, r.code === 'S' ? 'Sáng' : 'Chiều', r.def.tiet, r.def.defaultMon);
+            tbody.appendChild(tr);
+          });
+        }
+        table.appendChild(tbody);
+      }
+
+      document.getElementById('gvbmSumTotalLessons').textContent = total;
+      document.getElementById('gvbmSumFilledLessons').textContent = filled;
+      document.getElementById('gvbmSumSignedLessons').textContent = signed;
+      document.getElementById('gvbmFooterFullName').textContent = currentSelectedGvbm;
+      document.getElementById('gvbmFooterSignSpace').innerHTML = sigStore[currentSelectedGvbm]
+        ? `<img src="${sigStore[currentSelectedGvbm]}" class="sign-img-large">` : '';
+      const pF = toStr.split('/');
+      document.getElementById('gvbmSignDateLocation').textContent = `${SCHOOL_SIGN_PLACE}, ngày ${pF[0]} tháng ${pF[1]} năm ${pF[2]}`;
+
+      const sel = document.getElementById('selectGvbmBghLeader');
+      sel.innerHTML = bghLeaders.map(ld => `<option value="${escapeHtml(ld.name)}" ${ld.name === currentGvbmBghName ? 'selected' : ''}>${escapeHtml(ld.role)}: ${escapeHtml(ld.name)}</option>`).join('');
+      const act = bghLeaders.find(l => l.name === currentGvbmBghName) || bghLeaders[0] || { name: '', role: 'HIỆU TRƯỞNG' };
+      document.getElementById('gvbmBghRoleLabel').textContent = act.role;
+      document.getElementById('gvbmBghFullName').textContent = act.name;
+      document.getElementById('gvbmBghSignSpace').innerHTML = (act.name && sigStore[act.name]) ? `<img src="${sigStore[act.name]}" class="sign-img-large">` : '';
+    }
+
+    // =========================================================================
+    // TAB PHÂN CÔNG GV (BGH) — LƯU TỪNG MỤC & ĐỒNG BỘ DRIVE
+    // =========================================================================
+    function openBghAdminModal() {
+      if (!isBgh()) { showToast('Chỉ tài khoản Ban Giám hiệu (admin) mới có quyền truy cập.'); return; }
+      renderBghClassManager();
+      renderAdminStaffAndLeaders();
+      renderBghAccountManager();
+      renderGvcnAssignmentTable();
+      renderGvbmRulesTable();
+      document.getElementById('breakWeeksInput').value = breakWeeks.join(', ');
+      document.getElementById('bghAdminModal').classList.add('open');
+    }
+
+    function switchBghTab(tabName, btn) {
+      document.querySelectorAll('#bghAdminModal .tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#bghAdminModal .tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('bghTab_' + tabName).classList.add('active');
+    }
+
+    async function saveSectionData(section) {
+      if (section === 'classes') persist(K.classes, ALL_CLASSES);
+      if (section === 'staff') { persist(K.gvlist, gvList); persist(K.leaders, bghLeaders); persist(K.sigs, sigStore); }
+      if (section === 'accounts') { persist(K.accounts, userAccounts); persist(K.bghCfg, bghConfig); }
+      if (section === 'gvcn' || section === 'gvbm') persist(K.bghCfg, bghConfig);
+
+      const labelMap = {
+        classes: 'danh sách lớp',
+        staff: 'giáo viên & chữ ký',
+        accounts: 'tài khoản Gmail',
+        gvcn: 'phân công GVCN',
+        gvbm: 'phân công GVBM'
+      };
+      if (gdriveConfig.gasUrl) {
+        await pushToGoogleDrive(false);
+        showToast(`💾 Đã lưu & đồng bộ ${labelMap[section] || 'dữ liệu'} lên Google Drive!`);
+      } else {
+        showToast(`💾 Đã lưu ${labelMap[section] || 'dữ liệu'} tại máy tính!`);
+      }
+    }
+
+    function renderBghClassManager() {
+      const box = document.getElementById('adminClassesContainer');
+      box.innerHTML = ALL_CLASSES.length ? ALL_CLASSES.map(cls =>
+        `<span class="pill">🏫 ${escapeHtml(cls)} <button type="button" onclick="deleteClassByBgh('${escapeHtml(cls)}')" title="Xóa lớp ${escapeHtml(cls)}">×</button></span>`
+      ).join('') : '<span style="color:#64748b; font-size:13px;">Chưa có lớp nào. Hãy nhập tên lớp phía trên để thêm mới.</span>';
+    }
+
+    function addClassByBgh() {
+      const inp = document.getElementById('newClassNameInp');
+      const items = inp.value.split(/[,;]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+      if (!items.length) return;
+      let addedCount = 0;
+      items.forEach(cls => {
+        if (!ALL_CLASSES.includes(cls)) {
+          ALL_CLASSES.push(cls);
+          addedCount++;
+        }
+      });
+      if (addedCount > 0) {
+        ALL_CLASSES.sort((a, b) => a.localeCompare(b, 'vi'));
+        persist(K.classes, ALL_CLASSES);
+        refreshToolbarClassSelect();
+        renderBghClassManager();
+        renderGvcnAssignmentTable();
+        renderGvbmRulesTable();
+        renderBghAccountManager();
+        if (currentView === 'home') renderHomeView();
+        showToast(`➕ Đã thêm ${addedCount} lớp: ${items.join(', ')}`);
+      }
+      inp.value = '';
+    }
+
+    function deleteClassByBgh(cls) {
+      ALL_CLASSES = ALL_CLASSES.filter(c => c !== cls);
+      delete bghConfig.gvcn[cls];
+      bghConfig.gvbm = bghConfig.gvbm.filter(r => r.cls !== cls);
+      persist(K.classes, ALL_CLASSES);
+      persist(K.bghCfg, bghConfig);
+      refreshToolbarClassSelect();
+      renderBghClassManager();
+      renderGvcnAssignmentTable();
+      renderGvbmRulesTable();
+      renderBghAccountManager();
+      if (currentView === 'home') renderHomeView();
+      showToast(`🗑️ Đã xóa lớp ${cls}`);
+    }
+
+    function renderAdminStaffAndLeaders() {
+      const lBox = document.getElementById('bghLeadersList');
+      lBox.innerHTML = bghLeaders.length ? bghLeaders.map(ld => `
+        <div style="background:#fff; border:1px solid #f9a8d4; border-radius:6px; padding:7px 9px; display:flex; align-items:center; justify-content:space-between; gap:6px;">
+          <div>
+            <div style="font-size:10.5px; color:#9d174d; font-weight:700;">👑 ${escapeHtml(ld.role)}</div>
+            <div style="font-size:12.5px; font-weight:700;">${escapeHtml(ld.name)}</div>
+          </div>
+          <div style="display:flex; gap:4px; align-items:center;">
+            ${sigStore[ld.name] ? `<img src="${sigStore[ld.name]}" style="max-height:20px; max-width:42px;">` : ''}
+            <button type="button" class="btn btn-bgh btn-sm" onclick="triggerAdminSigUpload('${escapeHtml(ld.name)}')" title="Tải ảnh chữ ký">📤</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteLeader('${escapeHtml(ld.name)}')" title="Xóa khỏi BGH">🗑️</button>
+          </div>
+        </div>`).join('') : '<span style="color:#64748b; font-size:12.5px;">Chưa có lãnh đạo BGH.</span>';
+
+      const grid = document.getElementById('adminStaffGrid');
+      grid.innerHTML = gvList.length ? gvList.map(name => `
+        <div class="gv-card">
+          <div style="min-width:0;">
+            <div style="font-size:12.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">👨‍🏫 ${escapeHtml(name)}</div>
+            <div style="font-size:11px; color:${sigStore[name] ? '#059669' : '#94a3b8'};">${sigStore[name] ? '✓ Đã có chữ ký' : 'Chưa tải chữ ký'}</div>
+          </div>
+          <div style="display:flex; gap:4px; flex-shrink:0;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="triggerAdminSigUpload('${escapeHtml(name)}')" title="Tải chữ ký">📤</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteStaffMember('${escapeHtml(name)}')" title="Xóa giáo viên">🗑️</button>
+          </div>
+        </div>`).join('') : '<span style="color:#64748b; font-size:12.5px;">Chưa có giáo viên nào.</span>';
+    }
+
+    function addStaffMember() {
+      const name = document.getElementById('newStaffNameInp').value.trim();
+      const role = document.getElementById('newStaffRoleSel').value;
+      if (!name) return;
+      if (!gvList.includes(name)) gvList.push(name);
+      if (role !== 'GV' && !bghLeaders.some(l => l.name === name)) {
+        bghLeaders.push({ name, role });
+        persist(K.leaders, bghLeaders);
+      }
+      persist(K.gvlist, gvList);
+      document.getElementById('newStaffNameInp').value = '';
+      renderAdminStaffAndLeaders();
+      renderBghAccountManager();
+      renderGvcnAssignmentTable();
+      renderGvbmRulesTable();
+      showToast(`➕ Đã thêm: ${name}`);
+    }
+
+    function deleteLeader(name) {
+      bghLeaders = bghLeaders.filter(l => l.name !== name);
+      persist(K.leaders, bghLeaders);
+      renderAdminStaffAndLeaders();
+      showToast(`🗑️ Đã gỡ khỏi BGH: ${name}`);
+    }
+
+    function deleteStaffMember(name) {
+      gvList = gvList.filter(g => g !== name);
+      bghLeaders = bghLeaders.filter(l => l.name !== name);
+      Object.keys(userAccounts).forEach(email => {
+        if (userAccounts[email].gvName === name) delete userAccounts[email];
+      });
+      persist(K.gvlist, gvList);
+      persist(K.leaders, bghLeaders);
+      persist(K.accounts, userAccounts);
+      renderAdminStaffAndLeaders();
+      renderBghAccountManager();
+      renderGvcnAssignmentTable();
+      showToast(`🗑️ Đã xóa giáo viên: ${name}`);
+    }
+
+    function triggerAdminSigUpload(gvName) {
+      pendingAdminSigGv = gvName;
+      const inp = document.getElementById('adminSigFileInput');
+      inp.value = '';
+      inp.click();
+    }
+
+    function handleAdminSigUpload(e) {
+      const file = e.target.files[0];
+      if (!file || !pendingAdminSigGv) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        sigStore[pendingAdminSigGv] = ev.target.result;
+        persist(K.sigs, sigStore);
+        renderAdminStaffAndLeaders();
+        if (currentView === 'ledger') renderLedger();
+        if (currentView === 'gvbm') renderGvbmLedger();
+        showToast(`✅ Đã cập nhật chữ ký cho ${pendingAdminSigGv}`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderBghAccountManager() {
+      document.getElementById('accGvNameSel').innerHTML = '<option value="">-- Chọn giáo viên --</option>' +
+        gvList.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+      document.getElementById('accHomeroomSel').innerHTML = '<option value="">-- Không chủ nhiệm --</option>' +
+        ALL_CLASSES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+      const tbody = document.getElementById('adminAccountsTbody');
+      const entries = Object.values(userAccounts);
+      if (!entries.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center" style="color:#64748b;">Chưa có tài khoản Gmail nào được tạo.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = entries.map(acc => `
+        <tr>
+          <td>📧 ${escapeHtml(acc.email)}</td>
+          <td><b>${escapeHtml(acc.gvName)}</b></td>
+          <td>${escapeHtml(acc.homeroomClass || '—')}</td>
+          <td>${escapeHtml((acc.subjects || []).join(', '))}${acc.classes?.length ? ` (${escapeHtml(acc.classes.join(', '))})` : ''}</td>
+          <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteTeacherAccount('${escapeHtml(acc.email)}')">🗑️ Xóa</button></td>
+        </tr>`).join('');
+    }
+
+    async function createOrUpdateTeacherAccount() {
+      const email = document.getElementById('accEmailInp').value.trim().toLowerCase();
+      const password = document.getElementById('accPassInp').value;
+      const gvName = document.getElementById('accGvNameSel').value;
+      const homeroomClass = document.getElementById('accHomeroomSel').value;
+      const subjects = document.getElementById('accSubjectsInp').value.split(',').map(s => s.trim()).filter(Boolean);
+      const classes = document.getElementById('accClassesInp').value.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+
+      if (!email || !email.includes('@')) { showToast('Vui lòng nhập địa chỉ Gmail hợp lệ.'); return; }
+      if (!gvName) { showToast('Vui lòng chọn giáo viên.'); return; }
+      if (!userAccounts[email] && !password) { showToast('Vui lòng nhập mật khẩu cho tài khoản mới.'); return; }
+
+      const passwordHash = password ? await sha256Hex(password) : userAccounts[email].passwordHash;
+      userAccounts[email] = { email, passwordHash, gvName, homeroomClass, subjects, classes };
+      persist(K.accounts, userAccounts);
+
+      if (homeroomClass) {
+        bghConfig.gvcn[homeroomClass] = gvName;
+        persist(K.bghCfg, bghConfig);
+      }
+
+      document.getElementById('accPassInp').value = '';
+      renderBghAccountManager();
+      renderGvcnAssignmentTable();
+      showToast(`💾 Đã lưu tài khoản Gmail cho ${gvName}`);
+    }
+
+    function deleteTeacherAccount(email) {
+      delete userAccounts[email];
+      persist(K.accounts, userAccounts);
+      renderBghAccountManager();
+      showToast(`🗑️ Đã xóa tài khoản ${email}`);
+    }
+
+    function renderGvcnAssignmentTable() {
+      const tbody = document.getElementById('gvcnAssignmentTbody');
+      tbody.innerHTML = ALL_CLASSES.length ? ALL_CLASSES.map(cls => {
+        const cur = bghConfig.gvcn[cls] || '';
+        const opts = '<option value="">-- Chưa phân công --</option>' +
+          gvList.map(g => `<option value="${escapeHtml(g)}" ${g === cur ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('');
+        return `<tr><td><b>🏫 Lớp ${escapeHtml(cls)}</b></td><td><select onchange="setGvcnForClass('${escapeHtml(cls)}', this.value)" style="width:100%;">${opts}</select></td></tr>`;
+      }).join('') : '<tr><td colspan="2" class="text-center" style="color:#64748b;">Chưa có lớp nào.</td></tr>';
+    }
+    function setGvcnForClass(cls, gv) {
+      bghConfig.gvcn[cls] = gv;
+      persist(K.bghCfg, bghConfig);
+      if (currentView === 'home') renderHomeView();
+    }
+
+    function renderGvbmRulesTable() {
+      document.getElementById('ruleClassSel').innerHTML = ALL_CLASSES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      document.getElementById('ruleMonSel').innerHTML = SUBJECTS_GDPT2018.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      document.getElementById('ruleGvSel').innerHTML = gvList.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+      const tbody = document.getElementById('gvbmRulesTbody');
+      tbody.innerHTML = bghConfig.gvbm.length ? bghConfig.gvbm.map((r, i) =>
+        `<tr><td>🏫 ${escapeHtml(r.cls)}</td><td>📚 ${escapeHtml(r.mon)}</td><td>👨‍🏫 ${escapeHtml(r.gv)}</td><td><button type="button" class="btn btn-danger btn-sm" onclick="bghConfig.gvbm.splice(${i},1); persist(K.bghCfg,bghConfig); renderGvbmRulesTable(); showToast('🗑️ Đã xóa phân công GVBM');">🗑️</button></td></tr>`
+      ).join('') : '<tr><td colspan="4" class="text-center" style="color:#64748b;">Chưa có phân công GVBM.</td></tr>';
+    }
+    function addGvbmRule() {
+      const cls = document.getElementById('ruleClassSel').value;
+      const mon = document.getElementById('ruleMonSel').value;
+      const gv = document.getElementById('ruleGvSel').value;
+      if (!cls || !mon || !gv) return;
+      bghConfig.gvbm.push({ cls, mon, gv });
+      persist(K.bghCfg, bghConfig);
+      renderGvbmRulesTable();
+      showToast(`➕ Đã phân công ${gv} dạy ${mon} lớp ${cls}`);
+    }
+
+    function saveBreakWeeks() {
+      breakWeeks = document.getElementById('breakWeeksInput').value.split(',').map(s => s.trim()).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s));
+      persist(K.breaks, breakWeeks);
+      initWeekDropdown();
+      showToast('💾 Đã lưu danh sách tuần nghỉ.');
+    }
+
+    function buildMasterBundle() {
+      return {
+        school: `${SCHOOL_NAME}, ${SCHOOL_ADDRESS}`,
+        updatedAt: new Date().toISOString(),
+        ALL_CLASSES, gvList, bghLeaders, userAccounts, bghConfig, storeData, sigStore, breakWeeks
+      };
+    }
+
+    function applyMasterBundle(p) {
+      if (!p || typeof p !== 'object') return;
+      if (Array.isArray(p.ALL_CLASSES)) { ALL_CLASSES = p.ALL_CLASSES; persist(K.classes, ALL_CLASSES); }
+      if (Array.isArray(p.gvList)) { gvList = p.gvList; persist(K.gvlist, gvList); }
+      if (Array.isArray(p.bghLeaders)) { bghLeaders = p.bghLeaders; persist(K.leaders, bghLeaders); }
+      if (p.userAccounts && typeof p.userAccounts === 'object') { userAccounts = p.userAccounts; persist(K.accounts, userAccounts); }
+      if (p.bghConfig && typeof p.bghConfig === 'object') { bghConfig = p.bghConfig; persist(K.bghCfg, bghConfig); }
+      if (p.storeData && typeof p.storeData === 'object') { storeData = p.storeData; persist(K.store, storeData); }
+      if (p.sigStore && typeof p.sigStore === 'object') { sigStore = p.sigStore; persist(K.sigs, sigStore); }
+      if (Array.isArray(p.breakWeeks)) { breakWeeks = p.breakWeeks; persist(K.breaks, breakWeeks); }
+      refreshToolbarClassSelect();
+      initWeekDropdown();
+      if (currentView === 'home') {
+        if (currentHomeRoleTab === 'gvbm') renderGvbmHomeList(); else renderHomeView();
+      } else if (currentView === 'ledger' && currentLop) renderLedger();
+      else if (currentView === 'gvbm' && currentSelectedGvbm) renderGvbmLedger();
+    }
+
+    function exportBghConfigJson() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(buildMasterBundle(), null, 2)], { type: 'application/json' }));
+      a.download = 'Sao_Luu_So_Dau_Bai_TH_My_Lam.json';
+      a.click();
+      showToast('📥 Đã xuất tệp sao lưu JSON.');
+    }
+
+    function importBghConfigJson(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          applyMasterBundle(JSON.parse(ev.target.result));
+          renderBghClassManager();
+          renderAdminStaffAndLeaders();
+          renderBghAccountManager();
+          renderGvcnAssignmentTable();
+          renderGvbmRulesTable();
+          showToast('📤 Đã nhập sao lưu JSON thành công!');
+        } catch (err) {
+          showToast('Tệp JSON không hợp lệ.');
+        }
+      };
+      r.readAsText(file);
+    }
+
+    // =========================================================================
+    // ĐỒNG BỘ GOOGLE DRIVE QUA GOOGLE APPS SCRIPT WEB APP
+    // =========================================================================
+    function openGoogleDriveModal() {
+      document.getElementById('cfgGasUrl').value = gdriveConfig.gasUrl || '';
+      document.getElementById('cfgDriveFolderId').value = gdriveConfig.folderId || DEFAULT_GDRIVE_CONFIG.folderId;
+      document.getElementById('cfgDriveFileName').value = gdriveConfig.fileName || 'So_Dau_Bai_TH_My_Lam_Master.json';
+      document.getElementById('gdriveTestStatus').textContent = '';
+      document.getElementById('googleDriveModal').classList.add('open');
+    }
+
+    function saveGoogleDriveConfig() {
+      gdriveConfig.gasUrl = document.getElementById('cfgGasUrl').value.trim();
+      gdriveConfig.folderId = document.getElementById('cfgDriveFolderId').value.trim();
+      gdriveConfig.fileName = document.getElementById('cfgDriveFileName').value.trim() || 'So_Dau_Bai_TH_My_Lam_Master.json';
+      persist(K.gdrive, gdriveConfig);
+      closeModal('googleDriveModal');
+      if (gdriveConfig.gasUrl) {
+        setStatus('online', 'Đã cấu hình Google Drive');
+        showToast('✅ Đã lưu cấu hình kết nối Google Drive!');
+      } else {
+        setStatus('local', 'Đang lưu cục bộ tại máy tính');
+        showToast('Chưa nhập Web App URL, tạm lưu tại máy tính.');
+      }
+    }
+
+    async function testGoogleDriveConnection() {
+      const url = document.getElementById('cfgGasUrl').value.trim();
+      const statusEl = document.getElementById('gdriveTestStatus');
+      if (!url) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'Vui lòng nhập Google Apps Script Web App URL (/exec).';
+        return;
+      }
+      if (url.includes('/library/')) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = '✗ Bạn đang dán link Library! Hãy dùng URL Ứng dụng web (/macros/s/.../exec).';
+        return;
+      }
+      statusEl.style.color = '#2563eb';
+      statusEl.textContent = 'Đang kiểm tra kết nối...';
+      try {
+        const res = await fetch(`${url}?action=ping&fileName=${encodeURIComponent(document.getElementById('cfgDriveFileName').value.trim() || 'So_Dau_Bai_TH_My_Lam_Master.json')}`);
+        const json = await res.json();
+        if (json && json.ok) {
+          statusEl.style.color = '#059669';
+          statusEl.textContent = '✓ Kết nối Google Drive thành công!';
+          setStatus('online', 'Đã kết nối Google Drive');
+        } else {
+          throw new Error(json?.message || 'Phản hồi không hợp lệ');
+        }
+      } catch (err) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = '✗ Không kết nối được. Kiểm tra URL (/exec) hoặc quyền truy cập Apps Script (Anyone).';
+      }
+    }
+
+    async function pushToGoogleDrive(notify) {
+      if (!gdriveConfig.gasUrl) {
+        if (notify) showToast('Vui lòng cấu hình Web App URL (/exec) trong mục ☁️ Google Drive.');
+        return;
+      }
+      setStatus('syncing', 'Đang đẩy dữ liệu lên Google Drive...');
+      try {
+        const res = await fetch(gdriveConfig.gasUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'save',
+            folderId: gdriveConfig.folderId || '',
+            fileName: gdriveConfig.fileName || 'So_Dau_Bai_TH_My_Lam_Master.json',
+            payload: buildMasterBundle()
+          })
+        });
+        const text = await res.text();
+        let json = null;
+        try { json = JSON.parse(text); } catch (e) {}
+        if (!res.ok) throw new Error(`HTTP ${res.status} - kiểm tra quyền Anyone hoặc link /exec`);
+        if (!json || !json.ok) throw new Error(json?.message || 'Phản hồi Apps Script không hợp lệ');
+        setStatus('online', 'Đã đồng bộ Google Drive lúc ' + new Date().toLocaleTimeString('vi-VN'));
+        if (notify) showToast('✅ Đã lưu & đồng bộ lên Google Drive thành công!');
+      } catch (err) {
+        setStatus('error', 'Lỗi đồng bộ: ' + err.message);
+        if (notify) showToast('✗ ' + err.message);
+      }
+    }
+
+    async function pullFromGoogleDrive(notify) {
+      if (!gdriveConfig.gasUrl) {
+        if (notify) showToast('Chưa cấu hình Google Drive — đang dùng dữ liệu tại máy.');
+        return;
+      }
+      setStatus('syncing', 'Đang tải dữ liệu từ Google Drive...');
+      try {
+        const qs = new URLSearchParams({
+          action: 'load',
+          folderId: gdriveConfig.folderId || '',
+          fileName: gdriveConfig.fileName || 'So_Dau_Bai_TH_My_Lam_Master.json'
+        });
+        const res = await fetch(`${gdriveConfig.gasUrl}?${qs.toString()}`);
+        const json = await res.json();
+        if (!json || !json.ok) throw new Error(json?.message || 'Chưa có tệp trên Drive');
+        if (json.payload) {
+          applyMasterBundle(json.payload);
+          setStatus('online', 'Đã tải từ Google Drive lúc ' + new Date().toLocaleTimeString('vi-VN'));
+          if (notify) showToast('✅ Đã tải dữ liệu mới nhất từ Google Drive!');
+        } else {
+          setStatus('online', 'Google Drive sẵn sàng (chưa có tệp dữ liệu)');
+          if (notify) showToast('Chưa có tệp dữ liệu trên Drive. Hãy nhấn Lưu & Đẩy lên Google Drive.');
+        }
+      } catch (err) {
+        setStatus('local', 'Không tải được từ Google Drive — dùng bản lưu tại máy');
+        if (notify) showToast('Không tải được dữ liệu từ Google Drive.');
+      }
+    }
+
+    async function saveAllCurrentData() {
+      persist(K.store, storeData);
+      persist(K.classes, ALL_CLASSES);
+      persist(K.gvlist, gvList);
+      persist(K.leaders, bghLeaders);
+      persist(K.accounts, userAccounts);
+      persist(K.bghCfg, bghConfig);
+      persist(K.sigs, sigStore);
+      if (gdriveConfig.gasUrl) {
+        await pushToGoogleDrive(true);
+      } else {
+        setStatus('local', 'Đã lưu cục bộ tại máy tính');
+        showToast('💾 Đã lưu tại máy tính. Cấu hình ☁️ Google Drive để đồng bộ toàn trường.');
+      }
+    }
+
+    // =========================================================================
+    // XUẤT WORD (.DOC), XUẤT EXCEL (.XLSX) & IN KHỔ NGANG A4
+    // =========================================================================
+    function buildCleanHtmlForExport(isGvbm) {
+      const clone = document.getElementById(isGvbm ? 'printableGvbmLedger' : 'printableLedger').cloneNode(true);
+      clone.querySelectorAll('.no-print, .sig-upload-icon-btn, .bgh-save-icon-btn').forEach(el => el.remove());
+      clone.querySelectorAll('select.mon-inline-select').forEach(sel => {
+        const span = document.createElement('span');
+        span.textContent = sel.value || '';
+        sel.replaceWith(span);
+      });
+      if (!isGvbm) {
+        const f = document.getElementById('inputFromDate').value;
+        const t = document.getElementById('inputToDate').value;
+        const dr = clone.querySelector('.ledger-date-range');
+        if (dr) dr.innerHTML = `Từ ngày: ${escapeHtml(f)} &nbsp;&nbsp; Đến ngày: ${escapeHtml(t)}`;
+        const rem = document.getElementById('bghRemarkInput').value.trim();
+        const rr = clone.querySelector('.bgh-remark-row');
+        if (rr) rr.innerHTML = `<i>${escapeHtml(rem)}</i>`;
+      }
+      return clone.innerHTML;
+    }
+
+    function downloadPrintPageWord() {
+      const isGvbm = currentView === 'gvbm' && !!currentSelectedGvbm;
+      if (!isGvbm && !currentLop) { showToast('Vui lòng chọn lớp trước khi tải Word.'); return; }
+      const body = buildCleanHtmlForExport(isGvbm);
+      const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
+        <head><meta charset="utf-8"><style>
+          @page Section1 { size: 29.7cm 21.0cm; mso-page-orientation: landscape; margin: 0.7cm; }
+          div.Section1 { page: Section1; }
+          body { font-family: "Times New Roman", serif; font-size: 10pt; }
+          table.sdb-table { width: 100%; border-collapse: collapse; border: 1.5pt solid #000; }
+          table.sdb-table th, table.sdb-table td { border: 0.5pt solid #000; padding: 2pt 3pt; }
+          .ledger-title-block { text-align: center; }
+        </style></head><body><div class="Section1">${body}</div></body></html>`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff', html], { type: 'application/msword' }));
+      a.download = isGvbm ? `SDB_GVBM_${currentSelectedGvbm}_Tuan_${currentTuan}.doc` : `SDB_Lop_${currentLop}_Tuan_${currentTuan}.doc`;
+      a.click();
+    }
+    function downloadGvbmWord() { downloadPrintPageWord(); }
+
+    function openCleanPrintWindow() {
+      const isGvbm = currentView === 'gvbm' && !!currentSelectedGvbm;
+      if (!isGvbm && !currentLop) { showToast('Vui lòng chọn lớp trước khi in.'); return; }
+      const content = buildCleanHtmlForExport(isGvbm);
+      const w = window.open('', '_blank', 'width=1200,height=800');
+      if (!w) { window.print(); return; }
+      w.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>In Sổ Đầu Bài</title>
+        <style>
+          @page { size: A4 landscape; margin: 6mm 8mm; }
+          body { font-family: "Times New Roman", Times, serif; color: #000; margin: 0; font-size: 10.5pt; }
+          .ledger-header-top { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 2px; }
+          .ledger-title-block { text-align: center; margin-bottom: 4px; }
+          .ledger-title-main { font-size: 13pt; font-weight: bold; text-transform: uppercase; }
+          .ledger-date-range { font-style: italic; font-size: 10.5pt; }
+          table.sdb-table { width: 100%; border-collapse: collapse; border: 1.5px solid #000; table-layout: fixed; }
+          table.sdb-table th, table.sdb-table td { border: 1px solid #000; padding: 2.5px 4px; vertical-align: middle; word-wrap: break-word; }
+          tbody.day-group { break-inside: avoid; page-break-inside: avoid; }
+          tbody.day-group.page-break-before { break-before: page; page-break-before: always; }
+          .text-center { text-align: center; } .text-left { text-align: left; }
+          .sig-cell { display: flex; align-items: center; gap: 3px; }
+          .sig-img { max-height: 18px; max-width: 44px; object-fit: contain; }
+          .sig-ink { font-family: "Brush Script MT", cursive; color: #1d4ed8; font-style: italic; }
+          .sig-name { font-size: 9pt; }
+          .ledger-footer { margin-top: 7px; break-inside: avoid; }
+          .summary-title { font-weight: bold; text-transform: uppercase; }
+          .sign-grid { display: grid; grid-template-columns: 1fr 1fr; text-align: center; margin-top: 6px; }
+          .sign-box-title { font-weight: bold; } .sign-box-sub { font-style: italic; }
+          .sign-space { height: 48px; display: flex; align-items: center; justify-content: center; }
+          .sign-img-large { max-height: 44px; max-width: 150px; object-fit: contain; }
+          .sign-fullname-line { font-weight: bold; }
+        </style></head><body>${content}</body></html>`);
+      w.document.close();
+      w.focus();
+      setTimeout(() => { w.print(); }, 400);
+    }
+    function printGvbmLedger() { openCleanPrintWindow(); }
+
+    function openExcelModal() {
+      const isGvbm = currentView === 'gvbm' && !!currentSelectedGvbm;
+      if (!isGvbm && !currentLop) { showToast('Vui lòng chọn lớp trước khi xuất Excel.'); return; }
+      const fromSel = document.getElementById('xlsFrom');
+      const toSel = document.getElementById('xlsTo');
+      const opts = Array.from({ length: 35 }, (_, i) => i + 1)
+        .map(w => `<option value="${w}" ${w === currentTuan ? 'selected' : ''}>Tuần ${w}</option>`).join('');
+      fromSel.innerHTML = opts;
+      toSel.innerHTML = opts;
+
+      const mSel = document.getElementById('xlsMonth');
+      const months = [];
+      for (let w = 1; w <= 35; w++) {
+        const md = mondayOfWeek(w);
+        const key = `${md.getMonth() + 1}/${md.getFullYear()}`;
+        if (!months.some(x => x.key === key)) months.push({ key, label: `Tháng ${md.getMonth() + 1}/${md.getFullYear()}`, from: w, to: w });
+        else months[months.length - 1].to = w;
+      }
+      mSel.innerHTML = '<option value="">-- Chọn tháng --</option>' +
+        months.map(m => `<option value="${m.from}-${m.to}">${m.label} (Tuần ${m.from}–${m.to})</option>`).join('');
+      document.getElementById('excelModal').classList.add('open');
+    }
+
+    function pickExcelMonth(val) {
+      if (!val) return;
+      const [f, t] = val.split('-');
+      document.getElementById('xlsFrom').value = f;
+      document.getElementById('xlsTo').value = t;
+    }
+
+    async function downloadExcel() {
+      const isGvbm = currentView === 'gvbm' && !!currentSelectedGvbm;
+      const from = +document.getElementById('xlsFrom').value || currentTuan;
+      const to = +document.getElementById('xlsTo').value || currentTuan;
+      const skipEmpty = document.getElementById('xlsSkipEmpty').checked;
+
+      if (typeof ExcelJS === 'undefined') {
+        showToast('Thư viện ExcelJS chưa tải xong. Vui lòng thử lại.');
+        return;
+      }
+
+      const wb = new ExcelJS.Workbook();
+      let exported = 0;
+
+      for (let w = Math.min(from, to); w <= Math.max(from, to); w++) {
+        const monD = mondayOfWeek(w);
+        const friD = addDays(monD, 4);
+        const fromStr = fmtVn(monD), toStr = fmtVn(friD);
+        const rowsData = [];
+
+        if (isGvbm) {
+          getVisibleClasses().forEach(cls => {
+            if (gvbmSkipped.has(cls)) return;
+            const wd = storeData[`${cls}_${w}`];
+            for (let dIdx = 0; dIdx < 5; dIdx++) {
+              const dBase = DAYS_BASE[dIdx];
+              const dayStruct = getDaysStructureForClass(cls)[dIdx];
+              if (!dayStruct) continue;
+              [['S', dayStruct.morning], ['C', dayStruct.afternoon]].forEach(([code, list]) => {
+                (list || []).forEach((def, idx) => {
+                  const saved = (wd && wd.slots && wd.slots[`${dIdx}_${code}_${idx + 1}`]) || {};
+                  const mon = String(saved.mon !== undefined ? saved.mon : (def.defaultMon || '')).trim();
+                  const gv = String(saved.giaoVien || getAssignedTeacherForSubject(cls, mon)).trim();
+                  if (mon && gv === currentSelectedGvbm) {
+                    rowsData.push([`${dBase.label} (${formatShortDate(fromStr, dBase.dateOffset)})`, cls, def.tiet, mon, saved.tietKHMH || '', saved.tenBai || '', saved.dieuChinh || '', saved.hsVang || '', saved.nhanXet || '', saved.giaoVien || '']);
+                  }
+                });
+              });
+            }
+          });
+        } else {
+          const wd = storeData[`${currentLop}_${w}`];
+          const days = getDaysStructureForClass(currentLop);
+          days.forEach(d => {
+            const labelDay = d.isExtra ? d.label.replace(/<br>/g, ' ') : `${d.label} (${formatShortDate(wd ? wd.fromDate : fromStr, d.dateOffset)})`;
+            [['S', d.morning], ['C', d.afternoon]].forEach(([code, list]) => {
+              (list || []).forEach((def, idx) => {
+                const saved = (wd && wd.slots && wd.slots[`${d.dayIndex}_${code}_${idx + 1}`]) || {};
+                const mon = saved.mon !== undefined ? saved.mon : (def.defaultMon || '');
+                rowsData.push([labelDay, def.tiet, mon, saved.tietKHMH || '', saved.tenBai || '', saved.dieuChinh || '', saved.hsVang || '', saved.nhanXet || '', saved.giaoVien || '']);
+              });
+            });
+          });
+        }
+
+        const hasContent = rowsData.some(r => String(r[isGvbm ? 5 : 4] || '').trim());
+        if (skipEmpty && !hasContent) continue;
+
+        exported++;
+        const ws = wb.addWorksheet(`Tuan ${w}`, { pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+        const titleRow = ws.addRow([isGvbm ? `SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN — ${currentSelectedGvbm.toUpperCase()} — TUẦN ${w}` : `SỔ GHI ĐẦU BÀI LỚP ${currentLop} — TUẦN ${w}`]);
+        titleRow.font = { name: 'Times New Roman', size: 13, bold: true };
+        ws.addRow([`Từ ngày ${fromStr} đến ngày ${toStr}`]).font = { name: 'Times New Roman', size: 11, italic: true };
+        ws.addRow([]);
+
+        const headers = isGvbm
+          ? ['Thứ, ngày', 'Lớp', 'Tiết TKB', 'Môn/HĐ', 'Tiết KHMH', 'Tên bài học, chủ đề/HĐGD', 'Nội dung điều chỉnh, bổ sung', 'HS vắng', 'Nhận xét', 'Chữ ký, họ tên GV']
+          : ['Thứ, ngày', 'Tiết TKB', 'Môn/HĐ', 'Tiết KHMH', 'Tên bài học, chủ đề/HĐGD', 'Nội dung điều chỉnh, bổ sung', 'HS vắng', 'Nhận xét giờ học', 'Chữ ký, họ tên GV'];
+        const hRow = ws.addRow(headers);
+        hRow.eachCell(cell => {
+          cell.font = { name: 'Times New Roman', size: 10.5, bold: true };
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+        });
+
+        rowsData.forEach(r => {
+          const row = ws.addRow(r);
+          row.eachCell(cell => {
+            cell.font = { name: 'Times New Roman', size: 10 };
+            cell.alignment = { vertical: 'middle', wrapText: true };
+            cell.border = { top: { style: 'dotted' }, left: { style: 'thin' }, bottom: { style: 'dotted' }, right: { style: 'thin' } };
+          });
+        });
+
+        ws.columns = isGvbm
+          ? [{ width: 16 }, { width: 8 }, { width: 8 }, { width: 15 }, { width: 10 }, { width: 32 }, { width: 24 }, { width: 8 }, { width: 18 }, { width: 18 }]
+          : [{ width: 16 }, { width: 8 }, { width: 16 }, { width: 10 }, { width: 36 }, { width: 26 }, { width: 9 }, { width: 20 }, { width: 18 }];
+      }
+
+      if (!exported) {
+        showToast('Không có tuần nào có dữ liệu để xuất Excel.');
+        return;
+      }
+
+      const buf = await wb.xlsx.writeBuffer();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      a.download = `SDB_TH_My_Lam_${isGvbm ? 'GVBM' : currentLop}_Tuan_${from}-${to}.xlsx`;
+      a.click();
+      closeModal('excelModal');
+      showToast('✅ Đã xuất tệp Excel.');
+    }
+
+    // =========================================================================
+    // KHỞI ĐỘNG HỆ THỐNG
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      initWeekDropdown();
+      initGoogleSignIn();
+      if (!gdriveConfig.gasUrl && DEFAULT_GDRIVE_CONFIG.gasUrl) {
+        gdriveConfig = Object.assign({}, DEFAULT_GDRIVE_CONFIG);
+        persist(K.gdrive, gdriveConfig);
+      }
+      if (gdriveConfig.gasUrl) {
+        setStatus('online', 'Đã cấu hình Google Drive');
+        await pullFromGoogleDrive(false);
+      } else {
+        setStatus('local', 'Chế độ lưu tại máy tính');
+      }
+      restoreSavedSession();
+    });
+  </script>
+</body>
+</html>
