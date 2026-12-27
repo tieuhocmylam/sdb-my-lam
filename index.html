@@ -2750,51 +2750,78 @@
   <script>
 (function() {
   const BGH_LIST = [
-    { label: "HIỆU TRƯỞNG",     name: "Bùi Thị Huế" },
-    { label: "PHÓ HIỆU TRƯỞNG", name: "Bùi Việt Hùng" },
-    { label: "PHÓ HIỆU TRƯỞNG", name: "Hoàng Thị Huyền" }
+    { role: "HIỆU TRƯỞNG",     name: "Bùi Thị Huế" },
+    { role: "PHÓ HIỆU TRƯỞNG", name: "Bùi Việt Hùng" },
+    { role: "PHÓ HIỆU TRƯỞNG", name: "Hoàng Thị Huyền" }
   ];
 
-  function applyBghDropdown() {
+  // Lưu người đang được chọn để không bị renderLedger() ghi đè
+  let selectedBghName = localStorage.getItem("bghSelectedName") || BGH_LIST[0].name;
+  let isDropdownOpen = false;
+
+  function renderOptions(sel, showFullName) {
+    sel.innerHTML = BGH_LIST.map((p) => {
+      const text = showFullName ? `${p.role}: ${p.name}` : p.role;
+      return `<option value="${p.name}">${text}</option>`;
+    }).join("");
+    sel.value = selectedBghName;
+  }
+
+  function syncBghUI() {
     const sel = document.getElementById("selectBghLeader");
     const roleEl = document.getElementById("bghRoleLabel");
     const nameEl = document.getElementById("bghFullName");
     if (!sel) return;
 
-    // Ẩn hẳn chữ HIỆU TRƯỞNG bị lặp bên ngoài
+    // Ẩn hẳn nhãn HIỆU TRƯỞNG thừa bên ngoài
     if (roleEl) roleEl.style.setProperty("display", "none", "important");
 
-    // Nếu danh sách chưa đủ 3 người thì tự động nạp lại
-    if (sel.options.length !== BGH_LIST.length) {
-      const currentVal = sel.value;
-      sel.innerHTML = BGH_LIST.map(
-        (p) => `<option value="${p.name}">${p.label}: ${p.name}</option>`
-      ).join("");
-      if (BGH_LIST.some((p) => p.name === currentVal)) {
-        sel.value = currentVal;
-      } else {
-        sel.value = BGH_LIST[0].name;
-      }
-      if (nameEl) nameEl.textContent = sel.value;
+    // Gắn sự kiện 1 lần duy nhất
+    if (!sel.dataset.bghFixed) {
+      sel.dataset.bghFixed = "1";
+
+      // Khi bấm mở danh sách: hiện đủ chức danh + tên để dễ chọn
+      sel.addEventListener("focus", function() {
+        isDropdownOpen = true;
+        renderOptions(sel, true);
+      });
+      sel.addEventListener("mousedown", function() {
+        isDropdownOpen = true;
+        renderOptions(sel, true);
+      });
+
+      // Khi chọn xong: lưu lại tên và thu gọn chỉ còn chức danh
+      sel.addEventListener("change", function() {
+        selectedBghName = sel.value;
+        localStorage.setItem("bghSelectedName", selectedBghName);
+        isDropdownOpen = false;
+        renderOptions(sel, false);
+        if (nameEl) nameEl.textContent = selectedBghName;
+        sel.blur();
+      });
+
+      // Khi đóng danh sách mà không chọn: thu gọn chỉ còn chức danh
+      sel.addEventListener("blur", function() {
+        isDropdownOpen = false;
+        renderOptions(sel, false);
+      });
     }
 
-    // Khi đổi người ký thì cập nhật ngay tên bên dưới
-    if (!sel.dataset.bghHooked) {
-      sel.dataset.bghHooked = "1";
-      sel.addEventListener("change", function() {
-        const selected = BGH_LIST.find((p) => p.name === sel.value) || BGH_LIST[0];
-        if (roleEl) {
-          roleEl.textContent = selected.label;
-          roleEl.style.setProperty("display", "none", "important");
-        }
-        if (nameEl) nameEl.textContent = selected.name;
-      });
+    // Luôn đồng bộ lại nếu hàm gốc của web vừa vẽ đè lên
+    if (!isDropdownOpen && sel.options.length !== BGH_LIST.length) {
+      renderOptions(sel, false);
+    } else if (!isDropdownOpen && sel.value !== selectedBghName) {
+      renderOptions(sel, false);
+    }
+
+    // Ép tên ở dòng chữ ký bên dưới luôn khớp người đã chọn
+    if (nameEl && nameEl.textContent.trim() !== selectedBghName) {
+      nameEl.textContent = selectedBghName;
     }
   }
 
-  // Theo dõi tự động khi web vẽ lại bảng (renderLedger)
-  const timer = setInterval(applyBghDropdown, 300);
-  window.addEventListener("load", applyBghDropdown);
+  setInterval(syncBghUI, 150);
+  window.addEventListener("load", syncBghUI);
 })();
 </script>
 </body>
