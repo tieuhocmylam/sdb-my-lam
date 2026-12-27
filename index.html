@@ -353,7 +353,7 @@
 
     td.gv-col-cell { padding: 2px 3px !important; }
     .sig-cell { display: flex; align-items: center; gap: 3px; min-height: 18px; overflow: hidden; }
-    .sig-img { max-height: 18px; max-width: 44px; object-fit: contain; flex-shrink: 0; }
+    .sig-img { max-height: 18px; max-width: 44px; object-fit: contain; flex-shrink: 0; mix-blend-mode: multiply; filter: contrast(1.15); }
     .sig-ink { font-family: "Brush Script MT", "Segoe Script", cursive; color: #1d4ed8; font-size: 10.5pt; font-style: italic; white-space: nowrap; flex-shrink: 0; }
     .sig-name { font-size: 9pt; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -376,7 +376,7 @@
     }
     .bgh-save-icon-btn { border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 4px; padding: 2px 6px; font-size: 12px; cursor: pointer; }
     .sign-space { height: 50px; display: flex; align-items: center; justify-content: center; }
-    .sign-img-large { max-height: 46px; max-width: 155px; object-fit: contain; cursor: pointer; }
+    .sign-img-large { max-height: 46px; max-width: 155px; object-fit: contain; cursor: pointer; mix-blend-mode: multiply; filter: contrast(1.15); }
     .sig-upload-icon-btn {
       display: inline-flex; align-items: center; justify-content: center;
       width: 28px; height: 28px; border-radius: 50%;
@@ -483,10 +483,7 @@
       padding-top: 10px;
       border-top: 1px dashed #cbd5e1;
     }
-    .tab-action-hint {
-      font-size: 12px;
-      color: #64748b;
-    }
+    .tab-action-hint { font-size: 12px; color: #64748b; }
 
     .admin-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     .admin-table th, .admin-table td { border: 1px solid #e5e7eb; padding: 6px 8px; text-align: left; }
@@ -585,27 +582,26 @@
       .mon-inline-select { border: none !important; padding: 0 !important; appearance: none; }
     }
     .bgh-signer-select {
-  border: none;
-  background: transparent;
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: bold;
-  text-align: center;
-  text-align-last: center;
-  cursor: pointer;
-  outline: none;
-  padding: 2px 6px;
-}
-
-@media print {
-  .bgh-signer-select {
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    border: none;
-    background: none;
-  }
-}
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: bold;
+      text-align: center;
+      text-align-last: center;
+      cursor: pointer;
+      outline: none;
+      padding: 2px 6px;
+    }
+    @media print {
+      .bgh-signer-select {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        border: none;
+        background: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -782,10 +778,10 @@
               <input type="text" class="bgh-remark-input" id="bghRemarkInput" placeholder="Nhập nhận xét của Ban giám hiệu...">
               <button type="button" class="bgh-save-icon-btn no-print" onclick="saveBghRemark()" title="Lưu nhận xét">💾</button>
             </div>
-                    <div style="display:flex; align-items:center; justify-content:center;">
-          <strong id="bghRoleLabel" style="display:none;">HIỆU TRƯỞNG</strong>
-          <select id="selectBghLeader" class="bgh-signer-select" onchange="onChangeBghLeader(this.value)"></select>
-        </div>
+            <div style="display:flex; align-items:center; justify-content:center;">
+              <strong id="bghRoleLabel" style="display:none;">HIỆU TRƯỞNG</strong>
+              <select id="selectBghLeader" class="bgh-signer-select" onchange="onChangeBghLeader(this.value)"></select>
+            </div>
             <div class="sign-space" id="bghSignSpace"></div>
             <div class="sign-fullname-line" id="bghFullName"></div>
           </div>
@@ -965,7 +961,7 @@
           <input type="file" id="adminSigFileInput" accept="image/*" style="display:none;" onchange="handleAdminSigUpload(event)">
 
           <div class="tab-action-bar">
-            <span class="tab-action-hint">📤 Nhấn nút xanh để tải ảnh chữ ký • 🗑️ Nhấn nút đỏ để xóa.</span>
+            <span class="tab-action-hint">📤 Nhấn nút xanh để tải ảnh chữ ký (tự động tách nền) • 🗑️ Nhấn nút đỏ để xóa.</span>
             <button type="button" class="btn btn-success" onclick="saveSectionData('staff')">💾 Lưu GV & Chữ ký</button>
           </div>
         </div>
@@ -1256,7 +1252,6 @@
       gdrive: 'mylam_sdb_gdrive_v1'
     };
 
-    // Tài khoản BGH: admin / admin123 (lưu mã băm SHA-256)
     const BGH_ADMIN_USER = 'admin';
     const BGH_ADMIN_PASS_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
     const GOOGLE_CLIENT_ID = '220980406362-agq58ontcnouk4mfgog9333kghqpbrlb.apps.googleusercontent.com';
@@ -2148,7 +2143,7 @@
             <div style="font-size:12.5px; font-weight:700;">${escapeHtml(ld.name)}</div>
           </div>
           <div style="display:flex; gap:4px; align-items:center;">
-            ${sigStore[ld.name] ? `<img src="${sigStore[ld.name]}" style="max-height:20px; max-width:42px;">` : ''}
+            ${sigStore[ld.name] ? `<img src="${sigStore[ld.name]}" style="max-height:20px; max-width:42px; mix-blend-mode:multiply;">` : ''}
             <button type="button" class="btn btn-bgh btn-sm" onclick="triggerAdminSigUpload('${escapeHtml(ld.name)}')" title="Tải ảnh chữ ký">📤</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="deleteLeader('${escapeHtml(ld.name)}')" title="Xóa khỏi BGH">🗑️</button>
           </div>
@@ -2225,7 +2220,7 @@
         renderAdminStaffAndLeaders();
         if (currentView === 'ledger') renderLedger();
         if (currentView === 'gvbm') renderGvbmLedger();
-        showToast(`✅ Đã cập nhật chữ ký cho ${pendingAdminSigGv}`);
+        showToast(`✅ Đã tách nền & cập nhật chữ ký cho ${pendingAdminSigGv}`);
       };
       reader.readAsDataURL(file);
     }
@@ -2578,7 +2573,7 @@
           tbody.day-group.page-break-before { break-before: page; page-break-before: always; }
           .text-center { text-align: center; } .text-left { text-align: left; }
           .sig-cell { display: flex; align-items: center; gap: 3px; }
-          .sig-img { max-height: 18px; max-width: 44px; object-fit: contain; }
+          .sig-img { max-height: 18px; max-width: 44px; object-fit: contain; mix-blend-mode: multiply; }
           .sig-ink { font-family: "Brush Script MT", cursive; color: #1d4ed8; font-style: italic; }
           .sig-name { font-size: 9pt; }
           .ledger-footer { margin-top: 7px; break-inside: avoid; }
@@ -2586,7 +2581,7 @@
           .sign-grid { display: grid; grid-template-columns: 1fr 1fr; text-align: center; margin-top: 6px; }
           .sign-box-title { font-weight: bold; } .sign-box-sub { font-style: italic; }
           .sign-space { height: 48px; display: flex; align-items: center; justify-content: center; }
-          .sign-img-large { max-height: 44px; max-width: 150px; object-fit: contain; }
+          .sign-img-large { max-height: 44px; max-width: 150px; object-fit: contain; mix-blend-mode: multiply; }
           .sign-fullname-line { font-weight: bold; }
         </style></head><body>${content}</body></html>`);
       w.document.close();
@@ -2625,6 +2620,53 @@
       document.getElementById('xlsTo').value = t;
     }
 
+    // Chuyển ảnh chữ ký sang PNG base64 chuẩn để ExcelJS nhúng ảnh không lỗi
+    function normalizeImageForExcel(src, maxW, maxH) {
+      return new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const w = img.naturalWidth || img.width || 120;
+            const h = img.naturalHeight || img.height || 48;
+            if (!w || !h) return resolve(null);
+            const scale = Math.min(maxW / w, maxH / h, 1);
+            const cw = Math.max(1, Math.round(w * scale));
+            const ch = Math.max(1, Math.round(h * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = cw;
+            canvas.height = ch;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, cw, ch);
+            resolve({ base64: canvas.toDataURL('image/png'), width: cw, height: ch });
+          } catch (e) {
+            resolve(null);
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    // Lấy đúng người ký BGH đang được chọn cho lớp + tuần
+    function getActiveBghForExport(cls, week, wd, isGvbm) {
+      if (isGvbm) {
+        return bghLeaders.find(l => l.name === currentGvbmBghName)
+          || bghLeaders[0]
+          || { name: 'Bùi Thị Huế', role: 'HIỆU TRƯỞNG' };
+      }
+      const savedKey = localStorage.getItem(`bgh_signer_${cls}_${week}`);
+      const targetName = (wd && wd.bghLeader) || savedKey || localStorage.getItem('bghSelectedName') || '';
+      const defaultList = [
+        { role: 'HIỆU TRƯỞNG', name: 'Bùi Thị Huế' },
+        { role: 'PHÓ HIỆU TRƯỞNG', name: 'Bùi Việt Hùng' },
+        { role: 'PHÓ HIỆU TRƯỞNG', name: 'Hoàng Thị Huyền' }
+      ];
+      const pool = (Array.isArray(bghLeaders) && bghLeaders.length) ? bghLeaders : defaultList;
+      return pool.find(l => l.name === targetName) || pool[0];
+    }
+
     async function downloadExcel() {
       const isGvbm = currentView === 'gvbm' && !!currentSelectedGvbm;
       const from = +document.getElementById('xlsFrom').value || currentTuan;
@@ -2637,81 +2679,349 @@
       }
 
       const wb = new ExcelJS.Workbook();
+      const FONT = 'Times New Roman';
+      const borderThin = { style: 'thin', color: { argb: 'FF000000' } };
+      const borderMed = { style: 'medium', color: { argb: 'FF000000' } };
+      const borderDot = { style: 'dotted', color: { argb: 'FF4B5563' } };
+
+      const imgCache = new Map();
+      async function getExcelImageId(name, maxW, maxH) {
+        const src = name && sigStore[name];
+        if (!src) return null;
+        const cacheKey = `${name}_${maxW}x${maxH}`;
+        if (imgCache.has(cacheKey)) return imgCache.get(cacheKey);
+        const norm = await normalizeImageForExcel(src, maxW, maxH);
+        if (!norm) { imgCache.set(cacheKey, null); return null; }
+        const id = wb.addImage({ base64: norm.base64, extension: 'png' });
+        const result = { id, width: norm.width, height: norm.height };
+        imgCache.set(cacheKey, result);
+        return result;
+      }
+
       let exported = 0;
 
       for (let w = Math.min(from, to); w <= Math.max(from, to); w++) {
         const monD = mondayOfWeek(w);
         const friD = addDays(monD, 4);
-        const fromStr = fmtVn(monD), toStr = fmtVn(friD);
-        const rowsData = [];
+        const defaultFrom = fmtVn(monD);
+        const defaultTo = fmtVn(friD);
+        const wd = (!isGvbm && currentLop) ? (storeData[`${currentLop}_${w}`] || null) : null;
+        const fromStr = (wd && wd.fromDate) ? wd.fromDate : defaultFrom;
+        const toStr = (wd && wd.toDate) ? wd.toDate : defaultTo;
+
+        const dayBlocks = [];
+        let total = 0, filled = 0, signed = 0;
 
         if (isGvbm) {
-          getVisibleClasses().forEach(cls => {
-            if (gvbmSkipped.has(cls)) return;
-            const wd = storeData[`${cls}_${w}`];
-            for (let dIdx = 0; dIdx < 5; dIdx++) {
-              const dBase = DAYS_BASE[dIdx];
+          for (let dIdx = 0; dIdx < 5; dIdx++) {
+            const dBase = DAYS_BASE[dIdx];
+            const shortD = formatShortDate(fromStr, dBase.dateOffset);
+            const dayText = `${dBase.label}\n${shortD}`;
+            const rows = [];
+            getVisibleClasses().forEach(cls => {
+              if (gvbmSkipped.has(cls)) return;
+              const clsWd = storeData[`${cls}_${w}`];
               const dayStruct = getDaysStructureForClass(cls)[dIdx];
-              if (!dayStruct) continue;
+              if (!dayStruct) return;
               [['S', dayStruct.morning], ['C', dayStruct.afternoon]].forEach(([code, list]) => {
                 (list || []).forEach((def, idx) => {
-                  const saved = (wd && wd.slots && wd.slots[`${dIdx}_${code}_${idx + 1}`]) || {};
+                  const saved = (clsWd && clsWd.slots && clsWd.slots[`${dIdx}_${code}_${idx + 1}`]) || {};
                   const mon = String(saved.mon !== undefined ? saved.mon : (def.defaultMon || '')).trim();
+                  if (!mon) return;
                   const gv = String(saved.giaoVien || getAssignedTeacherForSubject(cls, mon)).trim();
-                  if (mon && gv === currentSelectedGvbm) {
-                    rowsData.push([`${dBase.label} (${formatShortDate(fromStr, dBase.dateOffset)})`, cls, def.tiet, mon, saved.tietKHMH || '', saved.tenBai || '', saved.dieuChinh || '', saved.hsVang || '', saved.nhanXet || '', saved.giaoVien || '']);
+                  if (gv === currentSelectedGvbm) {
+                    total++;
+                    if (String(saved.tenBai || '').trim()) filled++;
+                    if (saved.giaoVien && String(saved.tenBai || '').trim()) signed++;
+                    rows.push({
+                      isDivider: false,
+                      vals: [dayText, cls, def.tiet, mon, saved.tietKHMH || '', saved.tenBai || '', saved.dieuChinh || '', saved.hsVang || '', saved.nhanXet || '', saved.giaoVien || ''],
+                      gvName: saved.giaoVien || ''
+                    });
                   }
                 });
               });
+            });
+            if (!rows.length) {
+              rows.push({ isDivider: false, emptyDay: true, vals: [dayText, '', '', '', '', 'Không có tiết', '', '', '', ''], gvName: '' });
             }
-          });
+            dayBlocks.push({ dayText, breakBefore: !!dBase.breakBeforePrint, rows });
+          }
         } else {
-          const wd = storeData[`${currentLop}_${w}`];
           const days = getDaysStructureForClass(currentLop);
           days.forEach(d => {
-            const labelDay = d.isExtra ? d.label.replace(/<br>/g, ' ') : `${d.label} (${formatShortDate(wd ? wd.fromDate : fromStr, d.dateOffset)})`;
-            [['S', d.morning], ['C', d.afternoon]].forEach(([code, list]) => {
-              (list || []).forEach((def, idx) => {
-                const saved = (wd && wd.slots && wd.slots[`${d.dayIndex}_${code}_${idx + 1}`]) || {};
-                const mon = saved.mon !== undefined ? saved.mon : (def.defaultMon || '');
-                rowsData.push([labelDay, def.tiet, mon, saved.tietKHMH || '', saved.tenBai || '', saved.dieuChinh || '', saved.hsVang || '', saved.nhanXet || '', saved.giaoVien || '']);
+            const labelClean = d.label.replace(/<br>/g, '\n');
+            const shortD = d.isExtra ? '' : formatShortDate(fromStr, d.dateOffset);
+            const dayText = shortD ? `${labelClean}\n${shortD}` : labelClean;
+            const rows = [];
+            const pushSlot = (def, code, idx) => {
+              const saved = (wd && wd.slots && wd.slots[`${d.dayIndex}_${code}_${idx + 1}`]) || {};
+              const mon = saved.mon !== undefined ? saved.mon : (def.defaultMon || '');
+              const gv = saved.giaoVien || '';
+              if (!d.isExtra && mon) {
+                total++;
+                if (String(saved.tenBai || '').trim()) filled++;
+                if (gv && String(saved.tenBai || '').trim()) signed++;
+              }
+              rows.push({
+                isDivider: false,
+                vals: [dayText, def.tiet, mon, saved.tietKHMH || '', saved.tenBai || '', saved.dieuChinh || '', saved.hsVang || '', saved.nhanXet || '', gv],
+                gvName: gv
               });
-            });
+            };
+            (d.morning || []).forEach((s, i) => pushSlot(s, 'S', i));
+            if ((d.morning || []).length && (d.afternoon || []).length) {
+              rows.push({ isDivider: true });
+            }
+            (d.afternoon || []).forEach((s, i) => pushSlot(s, 'C', i));
+            dayBlocks.push({ dayText, breakBefore: !!d.breakBeforePrint, rows });
           });
         }
 
-        const hasContent = rowsData.some(r => String(r[isGvbm ? 5 : 4] || '').trim());
-        if (skipEmpty && !hasContent) continue;
-
+        if (skipEmpty && filled === 0) continue;
         exported++;
-        const ws = wb.addWorksheet(`Tuan ${w}`, { pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
-        const titleRow = ws.addRow([isGvbm ? `SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN — ${currentSelectedGvbm.toUpperCase()} — TUẦN ${w}` : `SỔ GHI ĐẦU BÀI LỚP ${currentLop} — TUẦN ${w}`]);
-        titleRow.font = { name: 'Times New Roman', size: 13, bold: true };
-        ws.addRow([`Từ ngày ${fromStr} đến ngày ${toStr}`]).font = { name: 'Times New Roman', size: 11, italic: true };
-        ws.addRow([]);
 
-        const headers = isGvbm
-          ? ['Thứ, ngày', 'Lớp', 'Tiết TKB', 'Môn/HĐ', 'Tiết KHMH', 'Tên bài học, chủ đề/HĐGD', 'Nội dung điều chỉnh, bổ sung', 'HS vắng', 'Nhận xét', 'Chữ ký, họ tên GV']
-          : ['Thứ, ngày', 'Tiết TKB', 'Môn/HĐ', 'Tiết KHMH', 'Tên bài học, chủ đề/HĐGD', 'Nội dung điều chỉnh, bổ sung', 'HS vắng', 'Nhận xét giờ học', 'Chữ ký, họ tên GV'];
-        const hRow = ws.addRow(headers);
-        hRow.eachCell(cell => {
-          cell.font = { name: 'Times New Roman', size: 10.5, bold: true };
-          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-          cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
-        });
-
-        rowsData.forEach(r => {
-          const row = ws.addRow(r);
-          row.eachCell(cell => {
-            cell.font = { name: 'Times New Roman', size: 10 };
-            cell.alignment = { vertical: 'middle', wrapText: true };
-            cell.border = { top: { style: 'dotted' }, left: { style: 'thin' }, bottom: { style: 'dotted' }, right: { style: 'thin' } };
-          });
+        const colCount = isGvbm ? 10 : 9;
+        const lastColLetter = isGvbm ? 'J' : 'I';
+        const ws = wb.addWorksheet(`Tuan ${w}`, {
+          pageSetup: {
+            orientation: 'landscape',
+            paperSize: 9,
+            fitToPage: true,
+            fitToWidth: 1,
+            fitToHeight: 0,
+            margins: { left: 0.25, right: 0.25, top: 0.3, bottom: 0.3, header: 0.15, footer: 0.15 }
+          }
         });
 
         ws.columns = isGvbm
-          ? [{ width: 16 }, { width: 8 }, { width: 8 }, { width: 15 }, { width: 10 }, { width: 32 }, { width: 24 }, { width: 8 }, { width: 18 }, { width: 18 }]
-          : [{ width: 16 }, { width: 8 }, { width: 16 }, { width: 10 }, { width: 36 }, { width: 26 }, { width: 9 }, { width: 20 }, { width: 18 }];
+          ? [
+              { width: 13 }, { width: 7.5 }, { width: 6 }, { width: 14 }, { width: 7 },
+              { width: 34 }, { width: 25 }, { width: 7 }, { width: 17 }, { width: 19 }
+            ]
+          : [
+              { width: 13 }, { width: 6 }, { width: 14 }, { width: 7 }, { width: 36 },
+              { width: 26 }, { width: 7 }, { width: 19 }, { width: 19 }
+            ];
+
+        // Dòng 1: LỚP / GVBM
+        const rTop = ws.addRow([isGvbm ? `GVBM: ${currentSelectedGvbm.toUpperCase()}` : `LỚP: ${currentLop}`]);
+        ws.mergeCells(`A${rTop.number}:${lastColLetter}${rTop.number}`);
+        rTop.getCell(1).font = { name: FONT, size: 11.5, bold: true };
+        rTop.getCell(1).alignment = { horizontal: 'left', vertical: 'middle' };
+        rTop.height = 18;
+
+        // Dòng 2: TIÊU ĐỀ
+        const rTitle = ws.addRow([isGvbm ? `TUẦN: ${w} - SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN` : `TUẦN: ${w} - SỔ GHI ĐẦU BÀI`]);
+        ws.mergeCells(`A${rTitle.number}:${lastColLetter}${rTitle.number}`);
+        rTitle.getCell(1).font = { name: FONT, size: 13, bold: true };
+        rTitle.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+        rTitle.height = 22;
+
+        // Dòng 3: TỪ NGÀY - ĐẾN NGÀY
+        const rDate = ws.addRow([`Từ ngày: ${fromStr}          Đến ngày: ${toStr}`]);
+        ws.mergeCells(`A${rDate.number}:${lastColLetter}${rDate.number}`);
+        rDate.getCell(1).font = { name: FONT, size: 11, italic: true };
+        rDate.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+        rDate.height = 18;
+
+        // Dòng 4: HEADER BẢNG
+        const headers = isGvbm
+          ? ['Thứ, ngày', 'Lớp', 'Tiết\nTKB', 'Môn/HĐ', 'Tiết\nKHMH', 'Tên bài học, chủ đề/ HĐGD', 'Nội dung điều chỉnh, bổ sung', 'HS\nvắng', 'Nhận xét', 'Chữ ký, họ tên GV']
+          : ['Thứ, ngày', 'Tiết\ntheo\nTKB', 'Môn/HĐ', 'Tiết\ntheo\nKHMH', 'Tên bài học, chủ đề/ HĐGD;\nnội dung công việc', 'Nội dung điều chỉnh, bổ sung\n(nếu có)', 'HS vắng', 'Nhận xét giờ học', 'Chữ ký, họ tên GV'];
+        const hRow = ws.addRow(headers);
+        hRow.height = 38;
+        hRow.eachCell((cell) => {
+          cell.font = { name: FONT, size: 10.5, bold: true };
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+          cell.border = { top: borderMed, left: borderThin, bottom: borderThin, right: borderThin };
+        });
+
+        // Dòng 5: Đánh số cột (1) -> (9) đối với Sổ GVCN
+        if (!isGvbm) {
+          const numRow = ws.addRow(['(1)', '(2)', '(3)', '(4)', '(5)', '(6)', '(7)', '(8)', '(9)']);
+          numRow.height = 16;
+          numRow.eachCell((cell) => {
+            cell.font = { name: FONT, size: 9.5, italic: true };
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell.border = { top: borderThin, left: borderThin, bottom: borderMed, right: borderThin };
+          });
+        }
+
+        // Nội dung các ngày + nhúng chữ ký GV bộ môn
+        for (const block of dayBlocks) {
+          const startRowNum = ws.rowCount + 1;
+          if (block.breakBefore && startRowNum > 6) {
+            ws.getRow(startRowNum - 1).addPageBreak();
+          }
+
+          for (let i = 0; i < block.rows.length; i++) {
+            const item = block.rows[i];
+            const isLast = (i === block.rows.length - 1);
+
+            if (item.isDivider) {
+              const divRow = ws.addRow(new Array(colCount).fill(''));
+              divRow.height = 8;
+              ws.mergeCells(divRow.number, 2, divRow.number, colCount);
+              for (let c = 1; c <= colCount; c++) {
+                divRow.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFAFAFA' } };
+                divRow.getCell(c).border = {
+                  top: borderDot,
+                  bottom: isLast ? borderMed : borderDot,
+                  left: borderThin,
+                  right: borderThin
+                };
+              }
+              continue;
+            }
+
+            const row = ws.addRow(item.vals);
+            row.height = item.gvName && sigStore[item.gvName] ? 28 : 22;
+
+            for (let c = 1; c <= colCount; c++) {
+              const cell = row.getCell(c);
+              cell.font = { name: FONT, size: 10, italic: !!item.emptyDay, bold: (isGvbm && c === 2) };
+              if (c === colCount && item.gvName && sigStore[item.gvName]) {
+                cell.font = { name: FONT, size: 8.5 };
+                cell.alignment = { horizontal: 'right', vertical: 'middle', wrapText: true };
+              } else if (isGvbm ? [1, 2, 3, 4, 5, 8].includes(c) : [1, 2, 3, 4, 7].includes(c)) {
+                cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+              } else {
+                cell.alignment = { horizontal: 'left', vertical: 'middle', wrapText: true };
+              }
+              cell.border = {
+                top: i === 0 ? borderMed : borderDot,
+                bottom: isLast ? borderMed : borderDot,
+                left: borderThin,
+                right: borderThin
+              };
+            }
+
+            if (item.gvName && sigStore[item.gvName]) {
+              const imgObj = await getExcelImageId(item.gvName, 140, 52);
+              if (imgObj) {
+                ws.addImage(imgObj.id, {
+                  tl: { col: colCount - 1 + 0.04, row: row.number - 1 + 0.12 },
+                  ext: { width: Math.min(48, imgObj.width), height: Math.min(22, imgObj.height) },
+                  editAs: 'oneCell'
+                });
+              }
+            }
+          }
+
+          const endRowNum = ws.rowCount;
+          if (endRowNum > startRowNum) {
+            ws.mergeCells(startRowNum, 1, endRowNum, 1);
+          }
+          const dayCell = ws.getCell(startRowNum, 1);
+          dayCell.value = block.dayText;
+          dayCell.font = { name: FONT, size: 10, bold: true };
+          dayCell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          dayCell.border = { top: borderMed, left: borderThin, bottom: borderMed, right: borderThin };
+        }
+
+        // Dòng Tổng kết tuần
+        const sumRow = ws.addRow([
+          `TỔNG KẾT TUẦN:   Tổng số tiết: ${total}   |   Số tiết đã ghi bài: ${filled}   |   Số tiết đã có chữ ký GV: ${signed}`
+        ]);
+        ws.mergeCells(`A${sumRow.number}:${lastColLetter}${sumRow.number}`);
+        sumRow.getCell(1).font = { name: FONT, size: 10.5, bold: true };
+        sumRow.getCell(1).alignment = { horizontal: 'left', vertical: 'middle' };
+        sumRow.height = 22;
+
+        // Phần ký duyệt cuối trang
+        const leftEndCol = isGvbm ? 5 : 4;
+        const rightStartCol = leftEndCol + 1;
+        const pTo = (toStr || '').split('/');
+        const signDateText = pTo.length === 3
+          ? `${SCHOOL_SIGN_PLACE}, ngày ${pTo[0]} tháng ${pTo[1]} năm ${pTo[2]}`
+          : `${SCHOOL_SIGN_PLACE}, ngày ... tháng ... năm ...`;
+
+        const gvLeftName = isGvbm ? currentSelectedGvbm : getAssignedGvcnForClass(currentLop);
+        const activeLd = getActiveBghForExport(currentLop, w, wd, isGvbm);
+        const bghRemarkText = (!isGvbm && wd && wd.bghRemark)
+          ? wd.bghRemark
+          : (!isGvbm && currentTuan === w ? (document.getElementById('bghRemarkInput')?.value || '').trim() : '');
+
+        const rSignDate = ws.addRow([]);
+        ws.mergeCells(rSignDate.number, rightStartCol, rSignDate.number, colCount);
+        rSignDate.getCell(rightStartCol).value = signDateText;
+        rSignDate.getCell(rightStartCol).font = { name: FONT, size: 10.5, italic: true };
+        rSignDate.getCell(rightStartCol).alignment = { horizontal: 'center', vertical: 'middle' };
+        rSignDate.height = 18;
+
+        const rSignTitle = ws.addRow([]);
+        ws.mergeCells(rSignTitle.number, 1, rSignTitle.number, leftEndCol);
+        rSignTitle.getCell(1).value = isGvbm ? 'Giáo viên bộ môn' : 'Giáo viên chủ nhiệm';
+        rSignTitle.getCell(1).font = { name: FONT, size: 10.5, bold: true };
+        rSignTitle.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+
+        ws.mergeCells(rSignTitle.number, rightStartCol, rSignTitle.number, colCount);
+        rSignTitle.getCell(rightStartCol).value = isGvbm ? 'Xác nhận của Ban giám hiệu' : 'Nhận xét của Ban giám hiệu';
+        rSignTitle.getCell(rightStartCol).font = { name: FONT, size: 10.5, bold: true };
+        rSignTitle.getCell(rightStartCol).alignment = { horizontal: 'center', vertical: 'middle' };
+        rSignTitle.height = 18;
+
+        const rSignSub = ws.addRow([]);
+        ws.mergeCells(rSignSub.number, 1, rSignSub.number, leftEndCol);
+        rSignSub.getCell(1).value = '(Ký, ghi rõ họ tên)';
+        rSignSub.getCell(1).font = { name: FONT, size: 10, italic: true };
+        rSignSub.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+
+        ws.mergeCells(rSignSub.number, rightStartCol, rSignSub.number, colCount);
+        rSignSub.getCell(rightStartCol).value = isGvbm ? '' : (bghRemarkText || '.................................................................................');
+        rSignSub.getCell(rightStartCol).font = { name: FONT, size: 10.5, italic: true };
+        rSignSub.getCell(rightStartCol).alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+        rSignSub.height = bghRemarkText.length > 60 ? 30 : 20;
+
+        const rBghRole = ws.addRow([]);
+        ws.mergeCells(rBghRole.number, rightStartCol, rBghRole.number, colCount);
+        rBghRole.getCell(rightStartCol).value = activeLd.role || 'HIỆU TRƯỞNG';
+        rBghRole.getCell(rightStartCol).font = { name: FONT, size: 10.5, bold: true };
+        rBghRole.getCell(rightStartCol).alignment = { horizontal: 'center', vertical: 'middle' };
+        rBghRole.height = 18;
+
+        const rSigSpace = ws.addRow([]);
+        ws.mergeCells(rSigSpace.number, 1, rSigSpace.number, leftEndCol);
+        ws.mergeCells(rSigSpace.number, rightStartCol, rSigSpace.number, colCount);
+        rSigSpace.height = 54;
+
+        if (gvLeftName && sigStore[gvLeftName]) {
+          const gvImg = await getExcelImageId(gvLeftName, 260, 100);
+          if (gvImg) {
+            ws.addImage(gvImg.id, {
+              tl: { col: (leftEndCol / 2) - 0.85, row: rSigSpace.number - 1 + 0.08 },
+              ext: { width: Math.min(145, gvImg.width), height: Math.min(52, gvImg.height) },
+              editAs: 'oneCell'
+            });
+          }
+        }
+        if (activeLd.name && sigStore[activeLd.name]) {
+          const bghImg = await getExcelImageId(activeLd.name, 260, 100);
+          if (bghImg) {
+            const centerRight = (rightStartCol - 1 + colCount) / 2;
+            ws.addImage(bghImg.id, {
+              tl: { col: centerRight - 0.85, row: rSigSpace.number - 1 + 0.08 },
+              ext: { width: Math.min(145, bghImg.width), height: Math.min(52, bghImg.height) },
+              editAs: 'oneCell'
+            });
+          }
+        }
+
+        const rNames = ws.addRow([]);
+        ws.mergeCells(rNames.number, 1, rNames.number, leftEndCol);
+        rNames.getCell(1).value = gvLeftName || '';
+        rNames.getCell(1).font = { name: FONT, size: 11, bold: true };
+        rNames.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+
+        ws.mergeCells(rNames.number, rightStartCol, rNames.number, colCount);
+        rNames.getCell(rightStartCol).value = activeLd.name || '';
+        rNames.getCell(rightStartCol).font = { name: FONT, size: 11, bold: true };
+        rNames.getCell(rightStartCol).alignment = { horizontal: 'center', vertical: 'middle' };
+        rNames.height = 20;
+
+        ws.pageSetup.printTitlesRow = isGvbm ? '1:4' : '1:5';
       }
 
       if (!exported) {
@@ -2725,7 +3035,7 @@
       a.download = `SDB_TH_My_Lam_${isGvbm ? 'GVBM' : currentLop}_Tuan_${from}-${to}.xlsx`;
       a.click();
       closeModal('excelModal');
-      showToast('✅ Đã xuất tệp Excel.');
+      showToast('✅ Đã xuất tệp Excel (.XLSX) đúng mẫu có đầy đủ chữ ký!');
     }
 
     // =========================================================================
@@ -2747,252 +3057,249 @@
       restoreSavedSession();
     });
   </script>
+
+  <!-- CHỌN & LƯU CỐ ĐỊNH NGƯỜI KÝ BAN GIÁM HIỆU -->
   <script>
-(function() {
-  const BGH_LIST = [
-    { role: "HIỆU TRƯỞNG",     name: "Bùi Thị Huế" },
-    { role: "PHÓ HIỆU TRƯỞNG", name: "Bùi Việt Hùng" },
-    { role: "PHÓ HIỆU TRƯỞNG", name: "Hoàng Thị Huyền" }
-  ];
+  (function() {
+    const BGH_LIST = [
+      { role: "HIỆU TRƯỞNG",     name: "Bùi Thị Huế" },
+      { role: "PHÓ HIỆU TRƯỞNG", name: "Bùi Việt Hùng" },
+      { role: "PHÓ HIỆU TRƯỞNG", name: "Hoàng Thị Huyền" }
+    ];
 
-  // Khóa lưu riêng theo từng lớp + tuần để không bị ghi đè lẫn nhau
-  function getStorageKey() {
-    const lop = (typeof currentLop !== "undefined" && currentLop) ? currentLop : "default";
-    const tuan = (typeof currentTuan !== "undefined" && currentTuan) ? currentTuan : "0";
-    return "bgh_signer_" + lop + "_" + tuan;
-  }
+    function getStorageKey() {
+      const lop = (typeof currentLop !== "undefined" && currentLop) ? currentLop : "default";
+      const tuan = (typeof currentTuan !== "undefined" && currentTuan) ? currentTuan : "0";
+      return "bgh_signer_" + lop + "_" + tuan;
+    }
 
-  function getSelectedName() {
-    const saved = localStorage.getItem(getStorageKey());
-    if (saved && BGH_LIST.some(p => p.name === saved)) return saved;
-    const globalSaved = localStorage.getItem("bghSelectedName");
-    if (globalSaved && BGH_LIST.some(p => p.name === globalSaved)) return globalSaved;
-    return BGH_LIST[0].name;
-  }
+    function getSelectedName() {
+      const saved = localStorage.getItem(getStorageKey());
+      if (saved && BGH_LIST.some(p => p.name === saved)) return saved;
+      const globalSaved = localStorage.getItem("bghSelectedName");
+      if (globalSaved && BGH_LIST.some(p => p.name === globalSaved)) return globalSaved;
+      return BGH_LIST[0].name;
+    }
 
-  function saveSelectedName(name) {
-    const picked = BGH_LIST.find(p => p.name === name) || BGH_LIST[0];
-    localStorage.setItem(getStorageKey(), picked.name);
-    localStorage.setItem("bghSelectedName", picked.name);
+    function saveSelectedName(name) {
+      const picked = BGH_LIST.find(p => p.name === name) || BGH_LIST[0];
+      localStorage.setItem(getStorageKey(), picked.name);
+      localStorage.setItem("bghSelectedName", picked.name);
 
-    // Ghi đồng bộ vào dữ liệu tuần của hệ thống
-    try {
-      if (typeof currentLop !== "undefined" && currentLop && typeof ensureWeekData === "function") {
-        const wd = ensureWeekData(currentLop, currentTuan);
-        if (wd) {
-          wd.bghLeader = picked.name;
-          if (typeof persist === "function" && typeof K !== "undefined" && typeof storeData !== "undefined") {
-            persist(K.store, storeData);
+      try {
+        if (typeof currentLop !== "undefined" && currentLop && typeof ensureWeekData === "function") {
+          const wd = ensureWeekData(currentLop, currentTuan);
+          if (wd) {
+            wd.bghLeader = picked.name;
+            if (typeof persist === "function" && typeof K !== "undefined" && typeof storeData !== "undefined") {
+              persist(K.store, storeData);
+            }
           }
         }
+      } catch (e) {}
+
+      return picked;
+    }
+
+    function updateDisplay(picked) {
+      const roleEl = document.getElementById("bghRoleLabel");
+      const nameEl = document.getElementById("bghFullName");
+      const textSpan = document.getElementById("bghCleanText");
+      const sel = document.getElementById("selectBghLeader");
+
+      if (roleEl) {
+        roleEl.textContent = picked.role;
+        roleEl.style.setProperty("display", "none", "important");
       }
-    } catch (e) {}
-
-    return picked;
-  }
-
-  function updateDisplay(picked) {
-    const roleEl = document.getElementById("bghRoleLabel");
-    const nameEl = document.getElementById("bghFullName");
-    const textSpan = document.getElementById("bghCleanText");
-    const sel = document.getElementById("selectBghLeader");
-
-    if (roleEl) {
-      roleEl.textContent = picked.role;
-      roleEl.style.setProperty("display", "none", "important");
-    }
-    if (textSpan && textSpan.textContent !== picked.role) {
-      textSpan.textContent = picked.role;
-    }
-    if (nameEl && nameEl.textContent.trim() !== picked.name) {
-      nameEl.textContent = picked.name;
-    }
-    if (sel && sel.value !== picked.name) {
-      sel.value = picked.name;
-    }
-  }
-
-  function syncBghUI() {
-    const sel = document.getElementById("selectBghLeader");
-    if (!sel) return;
-
-    // Bọc khung chỉ hiện chức danh + mũi tên; thẻ <select> trong suốt phủ lên trên
-    let wrap = document.getElementById("bghCleanWrap");
-    if (!wrap) {
-      wrap = document.createElement("span");
-      wrap.id = "bghCleanWrap";
-      wrap.style.cssText = "position:relative; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; font-weight:bold;";
-
-      const textSpan = document.createElement("span");
-      textSpan.id = "bghCleanText";
-      wrap.appendChild(textSpan);
-
-      const arrow = document.createElement("span");
-      arrow.className = "no-print";
-      arrow.textContent = "▾";
-      arrow.style.fontSize = "12px";
-      wrap.appendChild(arrow);
-
-      sel.parentNode.insertBefore(wrap, sel);
-      wrap.appendChild(sel);
-
-      sel.style.cssText = "position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; z-index:5;";
+      if (textSpan && textSpan.textContent !== picked.role) {
+        textSpan.textContent = picked.role;
+      }
+      if (nameEl && nameEl.textContent.trim() !== picked.name) {
+        nameEl.textContent = picked.name;
+      }
+      if (sel && sel.value !== picked.name) {
+        sel.value = picked.name;
+      }
     }
 
-    // Chỉ nạp danh sách 1 lần duy nhất
-    if (!sel.dataset.bghCleanReady || sel.options.length !== BGH_LIST.length) {
-      sel.innerHTML = BGH_LIST.map(
-        p => `<option value="${p.name}">${p.role}: ${p.name}</option>`
-      ).join("");
-      sel.dataset.bghCleanReady = "1";
+    function syncBghUI() {
+      const sel = document.getElementById("selectBghLeader");
+      if (!sel) return;
+
+      let wrap = document.getElementById("bghCleanWrap");
+      if (!wrap) {
+        wrap = document.createElement("span");
+        wrap.id = "bghCleanWrap";
+        wrap.style.cssText = "position:relative; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; font-weight:bold;";
+
+        const textSpan = document.createElement("span");
+        textSpan.id = "bghCleanText";
+        wrap.appendChild(textSpan);
+
+        const arrow = document.createElement("span");
+        arrow.className = "no-print";
+        arrow.textContent = "▾";
+        arrow.style.fontSize = "12px";
+        wrap.appendChild(arrow);
+
+        sel.parentNode.insertBefore(wrap, sel);
+        wrap.appendChild(sel);
+
+        sel.style.cssText = "position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; z-index:5;";
+      }
+
+      if (!sel.dataset.bghCleanReady || sel.options.length !== BGH_LIST.length) {
+        sel.innerHTML = BGH_LIST.map(
+          p => `<option value="${p.name}">${p.role}: ${p.name}</option>`
+        ).join("");
+        sel.dataset.bghCleanReady = "1";
+      }
+
+      if (!sel.dataset.bghChangeBound) {
+        sel.dataset.bghChangeBound = "1";
+        sel.removeAttribute("onchange");
+        sel.addEventListener("change", function() {
+          const picked = saveSelectedName(this.value);
+          updateDisplay(picked);
+        });
+      }
+
+      const currentName = getSelectedName();
+      const picked = BGH_LIST.find(p => p.name === currentName) || BGH_LIST[0];
+      updateDisplay(picked);
     }
 
-    // Gắn sự kiện change chuẩn (gỡ onchange cũ của HTML để không bị reset)
-    if (!sel.dataset.bghChangeBound) {
-      sel.dataset.bghChangeBound = "1";
-      sel.removeAttribute("onchange");
-      sel.addEventListener("change", function() {
-        const picked = saveSelectedName(this.value);
-        updateDisplay(picked);
-      });
-    }
+    window.onChangeBghLeader = function(name) {
+      const picked = saveSelectedName(name);
+      updateDisplay(picked);
+    };
 
-    const currentName = getSelectedName();
-    const picked = BGH_LIST.find(p => p.name === currentName) || BGH_LIST[0];
-    updateDisplay(picked);
-  }
+    setInterval(syncBghUI, 250);
+    window.addEventListener("load", syncBghUI);
+  })();
+  </script>
 
-  window.onChangeBghLeader = function(name) {
-    const picked = saveSelectedName(name);
-    updateDisplay(picked);
-  };
-
-  setInterval(syncBghUI, 250);
-  window.addEventListener("load", syncBghUI);
-})();
-</script>
   <!-- TỰ ĐỘNG TÁCH NỀN KHI GIÁO VIÊN TẢI ẢNH CHỮ KÝ LÊN -->
-<style>
-  #gvcnSignSpace img,
-  #bghSignSpace img,
-  .sign-space img {
-    mix-blend-mode: multiply;
-    filter: contrast(1.15);
-  }
-</style>
+  <style>
+    #gvcnSignSpace img,
+    #bghSignSpace img,
+    .sign-space img {
+      mix-blend-mode: multiply;
+      filter: contrast(1.15);
+    }
+  </style>
 
-<script>
-(function() {
-  function removeSignatureBackground(file) {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onerror = () => resolve(file);
-      reader.onload = function(ev) {
-        const img = new Image();
-        img.onerror = () => resolve(file);
-        img.onload = function() {
-          const maxW = 900;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          const w = Math.max(1, Math.round(img.width * scale));
-          const h = Math.max(1, Math.round(img.height * scale));
+  <script>
+  (function() {
+    function removeSignatureBackground(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onerror = () => resolve(file);
+        reader.onload = function(ev) {
+          const img = new Image();
+          img.onerror = () => resolve(file);
+          img.onload = function() {
+            const maxW = 900;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
 
-          const canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
 
-          const imgData = ctx.getImageData(0, 0, w, h);
-          const d = imgData.data;
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
 
-          // Tự đo độ sáng trung bình ở 4 góc ảnh để tính ngưỡng xóa nền
-          const sampleSize = Math.max(4, Math.min(20, Math.floor(Math.min(w, h) * 0.08)));
-          let bgSum = 0, bgCount = 0;
-          const corners = [
-            [0, 0],
-            [w - sampleSize, 0],
-            [0, h - sampleSize],
-            [w - sampleSize, h - sampleSize]
-          ];
-          corners.forEach(([cx, cy]) => {
-            for (let y = cy; y < cy + sampleSize; y++) {
-              for (let x = cx; x < cx + sampleSize; x++) {
-                const idx = (y * w + x) * 4;
-                if (d[idx + 3] > 200) {
-                  bgSum += (d[idx] * 0.299 + d[idx + 1] * 0.587 + d[idx + 2] * 0.114);
-                  bgCount++;
+            const sampleSize = Math.max(4, Math.min(20, Math.floor(Math.min(w, h) * 0.08)));
+            let bgSum = 0, bgCount = 0;
+            const corners = [
+              [0, 0],
+              [w - sampleSize, 0],
+              [0, h - sampleSize],
+              [w - sampleSize, h - sampleSize]
+            ];
+            corners.forEach(([cx, cy]) => {
+              for (let y = cy; y < cy + sampleSize; y++) {
+                for (let x = cx; x < cx + sampleSize; x++) {
+                  const idx = (y * w + x) * 4;
+                  if (d[idx + 3] > 200) {
+                    bgSum += (d[idx] * 0.299 + d[idx + 1] * 0.587 + d[idx + 2] * 0.114);
+                    bgCount++;
+                  }
                 }
               }
-            }
-          });
+            });
 
-          if (bgCount === 0) {
-            resolve(file);
-            return;
-          }
-          const avgBg = bgSum / bgCount;
-          const threshold = Math.max(150, Math.min(235, avgBg - 22));
-          const softRange = 35;
-
-          for (let i = 0; i < d.length; i += 4) {
-            if (d[i + 3] === 0) continue;
-            const brightness = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
-            if (brightness >= threshold) {
-              d[i + 3] = 0;
-            } else if (brightness >= threshold - softRange) {
-              const alpha = ((threshold - brightness) / softRange) * 255;
-              d[i + 3] = Math.min(d[i + 3], Math.round(alpha));
-            }
-          }
-
-          ctx.putImageData(imgData, 0, 0);
-
-          canvas.toBlob(function(blob) {
-            if (!blob) {
+            if (bgCount === 0) {
               resolve(file);
               return;
             }
-            const baseName = (file.name || "chu-ky").replace(/\.[^.]+$/, "");
-            resolve(new File([blob], baseName + "-clean.png", {
-              type: "image/png",
-              lastModified: Date.now()
-            }));
-          }, "image/png");
+            const avgBg = bgSum / bgCount;
+            const threshold = Math.max(150, Math.min(235, avgBg - 22));
+            const softRange = 35;
+
+            for (let i = 0; i < d.length; i += 4) {
+              if (d[i + 3] === 0) continue;
+              const brightness = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+              if (brightness >= threshold) {
+                d[i + 3] = 0;
+              } else if (brightness >= threshold - softRange) {
+                const alpha = ((threshold - brightness) / softRange) * 255;
+                d[i + 3] = Math.min(d[i + 3], Math.round(alpha));
+              }
+            }
+
+            ctx.putImageData(imgData, 0, 0);
+
+            canvas.toBlob(function(blob) {
+              if (!blob) {
+                resolve(file);
+                return;
+              }
+              const baseName = (file.name || "chu-ky").replace(/\.[^.]+$/, "");
+              resolve(new File([blob], baseName + "-clean.png", {
+                type: "image/png",
+                lastModified: Date.now()
+              }));
+            }, "image/png");
+          };
+          img.src = ev.target.result;
         };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  document.addEventListener("change", async function(e) {
-    const input = e.target;
-    if (!input || input.tagName !== "INPUT" || input.type !== "file") return;
-    if (input.dataset.autoSigDone === "1") {
-      delete input.dataset.autoSigDone;
-      return;
+        reader.readAsDataURL(file);
+      });
     }
 
-    const file = input.files && input.files[0];
-    if (!file || !file.type || !file.type.startsWith("image/")) return;
+    document.addEventListener("change", async function(e) {
+      const input = e.target;
+      if (!input || input.tagName !== "INPUT" || input.type !== "file") return;
+      if (input.dataset.autoSigDone === "1") {
+        delete input.dataset.autoSigDone;
+        return;
+      }
 
-    e.stopImmediatePropagation();
-    e.preventDefault();
+      const file = input.files && input.files[0];
+      if (!file || !file.type || !file.type.startsWith("image/")) return;
 
-    try {
-      const cleanFile = await removeSignatureBackground(file);
-      const dt = new DataTransfer();
-      dt.items.add(cleanFile);
-      input.files = dt.files;
+      e.stopImmediatePropagation();
+      e.preventDefault();
 
-      input.dataset.autoSigDone = "1";
-      input.dispatchEvent(new Event("change", { bubbles: true }));
-    } catch (err) {
-      input.dataset.autoSigDone = "1";
-      input.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  }, true);
-})();
-</script>
+      try {
+        const cleanFile = await removeSignatureBackground(file);
+        const dt = new DataTransfer();
+        dt.items.add(cleanFile);
+        input.files = dt.files;
+
+        input.dataset.autoSigDone = "1";
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      } catch (err) {
+        input.dataset.autoSigDone = "1";
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }, true);
+  })();
+  </script>
 </body>
 </html>
