@@ -1037,15 +1037,55 @@
           </div>
         </div>
 
-        <!-- TAB 5: PHÂN CÔNG GVBM -->
+        <!-- TAB 5: PHÂN CÔNG GVBM (CHỌN NHANH NHIỀU MÔN, NHIỀU LỚP) -->
         <div class="tab-panel" id="bghTab_gvbm">
-          <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; align-items:center;">
-            <select id="ruleClassSel" style="padding:6px; border:1px solid #cbd5e1; border-radius:6px;"></select>
-            <select id="ruleMonSel" style="padding:6px; border:1px solid #cbd5e1; border-radius:6px;"></select>
-            <select id="ruleGvSel" style="padding:6px; border:1px solid #cbd5e1; border-radius:6px;"></select>
-            <button type="button" class="btn btn-primary" onclick="addGvbmRule()">➕ Thêm phân công</button>
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:12px;">
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+              <label style="font-weight:700; font-size:13px; color:#1e3a8a;">👨‍🏫 1. Chọn giáo viên bộ môn:</label>
+              <select id="ruleGvSel" onchange="syncGvbmQuickFilter()" style="min-width:220px; padding:6px 10px; border:1px solid #93c5fd; border-radius:6px; font-weight:600;"></select>
+              <span id="gvbmQuickSummary" style="font-size:12px; color:#0f766e; font-weight:600;"></span>
+            </div>
+
+            <div style="margin-bottom:10px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:5px;">
+                <strong style="font-size:12.5px; color:#334155;">📚 2. Chọn các môn giảng dạy:</strong>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-settings btn-sm" onclick="toggleAllGvbmSubjects(true)">Chọn tất cả môn</button>
+                  <button type="button" class="btn btn-settings btn-sm" onclick="toggleAllGvbmSubjects(false)">Bỏ chọn</button>
+                </div>
+              </div>
+              <div id="ruleMonCheckboxes" style="display:flex; flex-wrap:wrap; gap:6px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:8px; max-height:110px; overflow-y:auto;"></div>
+            </div>
+
+            <div style="margin-bottom:10px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:5px;">
+                <strong style="font-size:12.5px; color:#334155;">🏫 3. Chọn các lớp giảng dạy:</strong>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-settings btn-sm" onclick="toggleAllGvbmClasses(true)">Chọn tất cả lớp</button>
+                  <button type="button" class="btn btn-settings btn-sm" onclick="toggleAllGvbmClasses(false)">Bỏ chọn</button>
+                </div>
+              </div>
+              <div id="ruleClassCheckboxes" style="display:flex; flex-direction:column; gap:6px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:8px; max-height:150px; overflow-y:auto;"></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:#334155; cursor:pointer;">
+                <input type="checkbox" id="ruleAutoSyncAcc" checked>
+                Tự động cập nhật luôn môn & lớp vào tài khoản Gmail của GV (nếu đã tạo)
+              </label>
+              <button type="button" class="btn btn-primary" onclick="addGvbmRule()">➕ Thêm tất cả phân công đã chọn</button>
+            </div>
           </div>
-          <div style="overflow-x:auto; max-height:290px;">
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <label style="font-size:12.5px; font-weight:600; color:#475569;">🔍 Lọc theo GV:</label>
+              <select id="gvbmFilterSel" onchange="renderGvbmRulesTableOnly()" style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:12.5px;"></select>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="clearGvbmRulesOfSelectedTeacher()">🗑️ Xóa hết phân công của GV đang chọn</button>
+          </div>
+
+          <div style="overflow-x:auto; max-height:240px;">
             <table class="admin-table">
               <thead><tr><th>🏫 Lớp</th><th>📚 Môn học</th><th>👨‍🏫 Giáo viên bộ môn</th><th style="width:80px;">🗑️ Xóa</th></tr></thead>
               <tbody id="gvbmRulesTbody"></tbody>
@@ -1281,7 +1321,9 @@
       }
 
       const email = payload.email.trim().toLowerCase();
-      const acc = userAccounts[email];
+      const acc = userAccounts[email] || Object.values(userAccounts).find(
+        a => String(a.email || '').trim().toLowerCase() === email
+      );
       if (!acc) {
         errEl.textContent = `Tài khoản ${email} chưa được Ban Giám hiệu cấp quyền.`;
         errEl.style.display = 'block';
@@ -1390,13 +1432,60 @@
     }
 
     // =========================================================================
-    // ĐĂNG NHẬP & PHÂN QUYỀN
+    // ĐĂNG NHẬP, PHÂN QUYỀN & TỰ ĐỘNG NHẬN NHIỆM VỤ PHÂN CÔNG
     // =========================================================================
     async function sha256Hex(text) {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
     function isBgh() { return currentUser && currentUser.role === 'bgh'; }
+
+    function syncCurrentUserAssignments() {
+      if (!currentUser || isBgh()) return;
+      const emailKey = String(currentUser.email || '').trim().toLowerCase();
+
+      let acc = userAccounts[emailKey];
+      if (!acc) {
+        acc = Object.values(userAccounts).find(
+          a => String(a.email || '').trim().toLowerCase() === emailKey
+        );
+      }
+
+      const gvName = (acc && acc.gvName) ? acc.gvName : (currentUser.gvName || '');
+      const gvNorm = gvName.trim().toLowerCase();
+
+      // 1. Tự nhận Lớp chủ nhiệm từ Tab 3 (Tài khoản) + Tab 4 (Phân công GVCN)
+      let homeroom = (acc && acc.homeroomClass) ? acc.homeroomClass : '';
+      if (!homeroom && bghConfig && bghConfig.gvcn) {
+        const foundCls = Object.keys(bghConfig.gvcn).find(
+          cls => String(bghConfig.gvcn[cls] || '').trim().toLowerCase() === gvNorm
+        );
+        if (foundCls) homeroom = foundCls;
+      }
+
+      // 2. Tự nhận Môn & Lớp bộ môn từ Tab 3 (Tài khoản) + Tab 5 (Phân công GVBM)
+      const subjSet = new Set((acc && Array.isArray(acc.subjects)) ? acc.subjects.filter(Boolean) : []);
+      const clsSet = new Set((acc && Array.isArray(acc.classes)) ? acc.classes.filter(Boolean) : []);
+
+      if (bghConfig && Array.isArray(bghConfig.gvbm)) {
+        bghConfig.gvbm.forEach(r => {
+          if (String(r.gv || '').trim().toLowerCase() === gvNorm) {
+            if (r.mon) subjSet.add(r.mon);
+            if (r.cls) clsSet.add(r.cls);
+          }
+        });
+      }
+
+      currentUser.email = emailKey;
+      currentUser.gvName = gvName;
+      currentUser.homeroomClass = homeroom;
+      currentUser.subjects = Array.from(subjSet);
+      currentUser.classes = Array.from(clsSet).sort((a, b) => a.localeCompare(b, 'vi'));
+
+      const serialized = JSON.stringify(currentUser);
+      if (localStorage.getItem(K.session)) localStorage.setItem(K.session, serialized);
+      if (sessionStorage.getItem(K.session)) sessionStorage.setItem(K.session, serialized);
+    }
 
     function restoreSavedSession() {
       const saved = safeJsonParse(localStorage.getItem(K.session), null) || safeJsonParse(sessionStorage.getItem(K.session), null);
@@ -1426,7 +1515,9 @@
       if (username === BGH_ADMIN_USER && hash === BGH_ADMIN_PASS_HASH) {
         currentUser = { role: 'bgh', email: 'admin', gvName: 'Ban Giám hiệu' };
       } else {
-        const acc = userAccounts[username];
+        const acc = userAccounts[username] || Object.values(userAccounts).find(
+          a => String(a.email || '').trim().toLowerCase() === username
+        );
         if (!acc || acc.passwordHash !== hash) {
           errEl.textContent = 'Tài khoản hoặc mật khẩu không chính xác.';
           errEl.style.display = 'block';
@@ -1465,6 +1556,8 @@
     }
 
     function afterLoginSetup() {
+      syncCurrentUserAssignments();
+
       document.getElementById('btnOpenBghModal').style.display = isBgh() ? 'inline-flex' : 'none';
       document.getElementById('btnCloudSync').style.display = isBgh() ? 'inline-flex' : 'none';
       document.getElementById('currentUserBadge').textContent = isBgh()
@@ -2296,24 +2389,162 @@
       if (currentView === 'home') renderHomeView();
     }
 
-    function renderGvbmRulesTable() {
-      document.getElementById('ruleClassSel').innerHTML = ALL_CLASSES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      document.getElementById('ruleMonSel').innerHTML = SUBJECTS_GDPT2018.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
-      document.getElementById('ruleGvSel').innerHTML = gvList.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
-      const tbody = document.getElementById('gvbmRulesTbody');
-      tbody.innerHTML = bghConfig.gvbm.length ? bghConfig.gvbm.map((r, i) =>
-        `<tr><td>🏫 ${escapeHtml(r.cls)}</td><td>📚 ${escapeHtml(r.mon)}</td><td>👨‍🏫 ${escapeHtml(r.gv)}</td><td><button type="button" class="btn btn-danger btn-sm" onclick="bghConfig.gvbm.splice(${i},1); persist(K.bghCfg,bghConfig); renderGvbmRulesTable(); showToast('🗑️ Đã xóa phân công GVBM');">🗑️</button></td></tr>`
-      ).join('') : '<tr><td colspan="4" class="text-center" style="color:#64748b;">Chưa có phân công GVBM.</td></tr>';
+    // --- TAB 5: CHỌN NHANH NHIỀU MÔN, NHIỀU LỚP CHO GVBM ---
+    function updateGvbmQuickSummary() {
+      const mCount = document.querySelectorAll('#ruleMonCheckboxes input[type="checkbox"]:checked').length;
+      const cCount = document.querySelectorAll('#ruleClassCheckboxes input[type="checkbox"]:checked').length;
+      const el = document.getElementById('gvbmQuickSummary');
+      if (el) el.textContent = `Đang chọn: ${mCount} môn × ${cCount} lớp = ${mCount * cCount} phân công`;
     }
-    function addGvbmRule() {
-      const cls = document.getElementById('ruleClassSel').value;
-      const mon = document.getElementById('ruleMonSel').value;
+
+    function toggleAllGvbmSubjects(checked) {
+      document.querySelectorAll('#ruleMonCheckboxes input[type="checkbox"]').forEach(cb => cb.checked = checked);
+      updateGvbmQuickSummary();
+    }
+
+    function toggleAllGvbmClasses(checked) {
+      document.querySelectorAll('#ruleClassCheckboxes input[type="checkbox"]').forEach(cb => cb.checked = checked);
+      updateGvbmQuickSummary();
+    }
+
+    function toggleGvbmGrade(grade, checked) {
+      document.querySelectorAll(`#ruleClassCheckboxes input[data-grade="${grade}"]`).forEach(cb => cb.checked = checked);
+      updateGvbmQuickSummary();
+    }
+
+    function syncGvbmQuickFilter() {
       const gv = document.getElementById('ruleGvSel').value;
-      if (!cls || !mon || !gv) return;
-      bghConfig.gvbm.push({ cls, mon, gv });
+      const fSel = document.getElementById('gvbmFilterSel');
+      if (fSel && gv) {
+        fSel.value = gv;
+        renderGvbmRulesTableOnly();
+      }
+      const existingMons = new Set(bghConfig.gvbm.filter(r => r.gv === gv).map(r => r.mon));
+      const existingCls = new Set(bghConfig.gvbm.filter(r => r.gv === gv).map(r => r.cls));
+      document.querySelectorAll('#ruleMonCheckboxes input[type="checkbox"]').forEach(cb => cb.checked = existingMons.has(cb.value));
+      document.querySelectorAll('#ruleClassCheckboxes input[type="checkbox"]').forEach(cb => cb.checked = existingCls.has(cb.value));
+      updateGvbmQuickSummary();
+    }
+
+    function renderGvbmRulesTableOnly() {
+      const filterGv = document.getElementById('gvbmFilterSel')?.value || '';
+      const tbody = document.getElementById('gvbmRulesTbody');
+      const items = bghConfig.gvbm
+        .map((r, idx) => ({ r, idx }))
+        .filter(x => !filterGv || x.r.gv === filterGv);
+
+      tbody.innerHTML = items.length ? items.map(({ r, idx }) =>
+        `<tr>
+          <td>🏫 ${escapeHtml(r.cls)}</td>
+          <td>📚 ${escapeHtml(r.mon)}</td>
+          <td>👨‍🏫 ${escapeHtml(r.gv)}</td>
+          <td><button type="button" class="btn btn-danger btn-sm" onclick="bghConfig.gvbm.splice(${idx},1); persist(K.bghCfg,bghConfig); renderGvbmRulesTableOnly(); showToast('🗑️ Đã xóa phân công GVBM');">🗑️</button></td>
+        </tr>`
+      ).join('') : '<tr><td colspan="4" class="text-center" style="color:#64748b;">Chưa có phân công GVBM phù hợp.</td></tr>';
+    }
+
+    function renderGvbmRulesTable() {
+      const gvSel = document.getElementById('ruleGvSel');
+      const prevGv = gvSel.value;
+      gvSel.innerHTML = gvList.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+      if (prevGv && gvList.includes(prevGv)) gvSel.value = prevGv;
+
+      const fSel = document.getElementById('gvbmFilterSel');
+      if (fSel) {
+        const prevF = fSel.value;
+        fSel.innerHTML = '<option value="">-- Tất cả giáo viên --</option>' +
+          gvList.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+        if (prevF && gvList.includes(prevF)) fSel.value = prevF;
+      }
+
+      const monBox = document.getElementById('ruleMonCheckboxes');
+      monBox.innerHTML = SUBJECTS_GDPT2018.map(m =>
+        `<label style="display:inline-flex; align-items:center; gap:4px; padding:3px 8px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:999px; font-size:12px; cursor:pointer;">
+          <input type="checkbox" value="${escapeHtml(m)}" onchange="updateGvbmQuickSummary()">
+          <span>${escapeHtml(m)}</span>
+        </label>`
+      ).join('');
+
+      const clsBox = document.getElementById('ruleClassCheckboxes');
+      const byGrade = {};
+      ALL_CLASSES.forEach(c => {
+        const g = String(c).charAt(0);
+        if (!byGrade[g]) byGrade[g] = [];
+        byGrade[g].push(c);
+      });
+      clsBox.innerHTML = Object.keys(byGrade).sort().map(g => `
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; border-bottom:1px dashed #f1f5f9; padding-bottom:4px;">
+          <strong style="font-size:12px; color:#1e3a8a; min-width:52px;">Khối ${escapeHtml(g)}:</strong>
+          <button type="button" class="btn btn-settings btn-sm" style="padding:1px 6px; font-size:10.5px;" onclick="toggleGvbmGrade('${escapeHtml(g)}', true)">Cả khối</button>
+          <button type="button" class="btn btn-settings btn-sm" style="padding:1px 6px; font-size:10.5px;" onclick="toggleGvbmGrade('${escapeHtml(g)}', false)">Bỏ</button>
+          ${byGrade[g].map(c =>
+            `<label style="display:inline-flex; align-items:center; gap:3px; padding:2px 7px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:999px; font-size:12px; cursor:pointer;">
+              <input type="checkbox" data-grade="${escapeHtml(g)}" value="${escapeHtml(c)}" onchange="updateGvbmQuickSummary()">
+              <span>${escapeHtml(c)}</span>
+            </label>`
+          ).join('')}
+        </div>`).join('') || '<span style="color:#64748b; font-size:12.5px;">Chưa có lớp nào.</span>';
+
+      updateGvbmQuickSummary();
+      renderGvbmRulesTableOnly();
+    }
+
+    function addGvbmRule() {
+      const gv = document.getElementById('ruleGvSel').value;
+      const mons = Array.from(document.querySelectorAll('#ruleMonCheckboxes input[type="checkbox"]:checked')).map(cb => cb.value);
+      const classes = Array.from(document.querySelectorAll('#ruleClassCheckboxes input[type="checkbox"]:checked')).map(cb => cb.value);
+      const autoSync = document.getElementById('ruleAutoSyncAcc')?.checked;
+
+      if (!gv) { showToast('Vui lòng chọn giáo viên bộ môn.'); return; }
+      if (!mons.length || !classes.length) {
+        showToast('Vui lòng tick chọn ít nhất 1 môn và 1 lớp.');
+        return;
+      }
+
+      let added = 0;
+      let skipped = 0;
+      classes.forEach(cls => {
+        mons.forEach(mon => {
+          const exists = bghConfig.gvbm.some(r => r.cls === cls && r.mon === mon && r.gv === gv);
+          if (!exists) {
+            bghConfig.gvbm.push({ cls, mon, gv });
+            added++;
+          } else {
+            skipped++;
+          }
+        });
+      });
       persist(K.bghCfg, bghConfig);
-      renderGvbmRulesTable();
-      showToast(`➕ Đã phân công ${gv} dạy ${mon} lớp ${cls}`);
+
+      if (autoSync) {
+        const gvRules = bghConfig.gvbm.filter(r => r.gv === gv);
+        const allMons = Array.from(new Set(gvRules.map(r => r.mon)));
+        const allCls = Array.from(new Set(gvRules.map(r => r.cls))).sort((a, b) => a.localeCompare(b, 'vi'));
+        Object.values(userAccounts).forEach(acc => {
+          if (acc.gvName === gv) {
+            acc.subjects = allMons;
+            acc.classes = allCls;
+          }
+        });
+        persist(K.accounts, userAccounts);
+        renderBghAccountManager();
+      }
+
+      renderGvbmRulesTableOnly();
+      showToast(`➕ Đã thêm ${added} phân công cho ${gv}${skipped ? ` (bỏ qua ${skipped} trùng)` : ''}`);
+    }
+
+    function clearGvbmRulesOfSelectedTeacher() {
+      const gv = document.getElementById('gvbmFilterSel')?.value || document.getElementById('ruleGvSel').value;
+      if (!gv) { showToast('Vui lòng chọn giáo viên cần xóa phân công.'); return; }
+      const before = bghConfig.gvbm.length;
+      bghConfig.gvbm = bghConfig.gvbm.filter(r => r.gv !== gv);
+      const removed = before - bghConfig.gvbm.length;
+      if (!removed) { showToast(`Không có phân công nào của ${gv}.`); return; }
+      persist(K.bghCfg, bghConfig);
+      renderGvbmRulesTableOnly();
+      syncGvbmQuickFilter();
+      showToast(`🗑️ Đã xóa ${removed} phân công của ${gv}`);
     }
 
     function saveBreakWeeks() {
@@ -2341,6 +2572,7 @@
       if (p.storeData && typeof p.storeData === 'object') { storeData = p.storeData; persist(K.store, storeData); }
       if (p.sigStore && typeof p.sigStore === 'object') { sigStore = p.sigStore; persist(K.sigs, sigStore); }
       if (Array.isArray(p.breakWeeks)) { breakWeeks = p.breakWeeks; persist(K.breaks, breakWeeks); }
+      if (currentUser && !isBgh()) syncCurrentUserAssignments();
       refreshToolbarClassSelect();
       initWeekDropdown();
       if (currentView === 'home') {
@@ -2620,7 +2852,6 @@
       document.getElementById('xlsTo').value = t;
     }
 
-    // Chuyển ảnh chữ ký sang PNG base64 chuẩn để ExcelJS nhúng ảnh không lỗi
     function normalizeImageForExcel(src, maxW, maxH) {
       return new Promise((resolve) => {
         if (!src) return resolve(null);
@@ -2649,7 +2880,6 @@
       });
     }
 
-    // Lấy đúng người ký BGH đang được chọn cho lớp + tuần
     function getActiveBghForExport(cls, week, wd, isGvbm) {
       if (isGvbm) {
         return bghLeaders.find(l => l.name === currentGvbmBghName)
@@ -2804,28 +3034,24 @@
               { width: 26 }, { width: 7 }, { width: 19 }, { width: 19 }
             ];
 
-        // Dòng 1: LỚP / GVBM
         const rTop = ws.addRow([isGvbm ? `GVBM: ${currentSelectedGvbm.toUpperCase()}` : `LỚP: ${currentLop}`]);
         ws.mergeCells(`A${rTop.number}:${lastColLetter}${rTop.number}`);
         rTop.getCell(1).font = { name: FONT, size: 11.5, bold: true };
         rTop.getCell(1).alignment = { horizontal: 'left', vertical: 'middle' };
         rTop.height = 18;
 
-        // Dòng 2: TIÊU ĐỀ
         const rTitle = ws.addRow([isGvbm ? `TUẦN: ${w} - SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN` : `TUẦN: ${w} - SỔ GHI ĐẦU BÀI`]);
         ws.mergeCells(`A${rTitle.number}:${lastColLetter}${rTitle.number}`);
         rTitle.getCell(1).font = { name: FONT, size: 13, bold: true };
         rTitle.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
         rTitle.height = 22;
 
-        // Dòng 3: TỪ NGÀY - ĐẾN NGÀY
         const rDate = ws.addRow([`Từ ngày: ${fromStr}          Đến ngày: ${toStr}`]);
         ws.mergeCells(`A${rDate.number}:${lastColLetter}${rDate.number}`);
         rDate.getCell(1).font = { name: FONT, size: 11, italic: true };
         rDate.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
         rDate.height = 18;
 
-        // Dòng 4: HEADER BẢNG
         const headers = isGvbm
           ? ['Thứ, ngày', 'Lớp', 'Tiết\nTKB', 'Môn/HĐ', 'Tiết\nKHMH', 'Tên bài học, chủ đề/ HĐGD', 'Nội dung điều chỉnh, bổ sung', 'HS\nvắng', 'Nhận xét', 'Chữ ký, họ tên GV']
           : ['Thứ, ngày', 'Tiết\ntheo\nTKB', 'Môn/HĐ', 'Tiết\ntheo\nKHMH', 'Tên bài học, chủ đề/ HĐGD;\nnội dung công việc', 'Nội dung điều chỉnh, bổ sung\n(nếu có)', 'HS vắng', 'Nhận xét giờ học', 'Chữ ký, họ tên GV'];
@@ -2838,7 +3064,6 @@
           cell.border = { top: borderMed, left: borderThin, bottom: borderThin, right: borderThin };
         });
 
-        // Dòng 5: Đánh số cột (1) -> (9) đối với Sổ GVCN
         if (!isGvbm) {
           const numRow = ws.addRow(['(1)', '(2)', '(3)', '(4)', '(5)', '(6)', '(7)', '(8)', '(9)']);
           numRow.height = 16;
@@ -2849,7 +3074,6 @@
           });
         }
 
-        // Nội dung các ngày + nhúng chữ ký GV bộ môn
         for (const block of dayBlocks) {
           const startRowNum = ws.rowCount + 1;
           if (block.breakBefore && startRowNum > 6) {
@@ -2921,7 +3145,6 @@
           dayCell.border = { top: borderMed, left: borderThin, bottom: borderMed, right: borderThin };
         }
 
-        // Dòng Tổng kết tuần
         const sumRow = ws.addRow([
           `TỔNG KẾT TUẦN:   Tổng số tiết: ${total}   |   Số tiết đã ghi bài: ${filled}   |   Số tiết đã có chữ ký GV: ${signed}`
         ]);
@@ -2930,7 +3153,6 @@
         sumRow.getCell(1).alignment = { horizontal: 'left', vertical: 'middle' };
         sumRow.height = 22;
 
-        // Phần ký duyệt cuối trang
         const leftEndCol = isGvbm ? 5 : 4;
         const rightStartCol = leftEndCol + 1;
         const pTo = (toStr || '').split('/');
