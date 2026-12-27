@@ -1583,7 +1583,7 @@
       const g = String(cls || '').charAt(0);
       const tkb = TKB_BY_GRADE[g] || TKB_BY_GRADE['4'];
       return DAYS_BASE.map(d => {
-        if (d.isExtra) return { ...d, morning: [{ tiet: 1, defaultMon: '' }, { tiet: 2, defaultMon: '' }], afternoon: [] };
+        if (d.isExtra) return { ...d, morning: [{ tiet: 1, defaultMon: '' }, { tiet: 2, defaultMon: '' }, { tiet: 3, defaultMon: '' }, { tiet: 4, defaultMon: '' }], afternoon: [] };
         const dayTkb = tkb[d.dayIndex] || { morning: [], afternoon: [] };
         return {
           ...d,
