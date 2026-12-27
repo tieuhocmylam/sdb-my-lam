@@ -2755,72 +2755,119 @@
     { role: "PHÓ HIỆU TRƯỞNG", name: "Hoàng Thị Huyền" }
   ];
 
-  // Lưu người đang được chọn để không bị renderLedger() ghi đè
-  let selectedBghName = localStorage.getItem("bghSelectedName") || BGH_LIST[0].name;
-  let isDropdownOpen = false;
+  // Khóa lưu riêng theo từng lớp + tuần để không bị ghi đè lẫn nhau
+  function getStorageKey() {
+    const lop = (typeof currentLop !== "undefined" && currentLop) ? currentLop : "default";
+    const tuan = (typeof currentTuan !== "undefined" && currentTuan) ? currentTuan : "0";
+    return "bgh_signer_" + lop + "_" + tuan;
+  }
 
-  function renderOptions(sel, showFullName) {
-    sel.innerHTML = BGH_LIST.map((p) => {
-      const text = showFullName ? `${p.role}: ${p.name}` : p.role;
-      return `<option value="${p.name}">${text}</option>`;
-    }).join("");
-    sel.value = selectedBghName;
+  function getSelectedName() {
+    const saved = localStorage.getItem(getStorageKey());
+    if (saved && BGH_LIST.some(p => p.name === saved)) return saved;
+    const globalSaved = localStorage.getItem("bghSelectedName");
+    if (globalSaved && BGH_LIST.some(p => p.name === globalSaved)) return globalSaved;
+    return BGH_LIST[0].name;
+  }
+
+  function saveSelectedName(name) {
+    const picked = BGH_LIST.find(p => p.name === name) || BGH_LIST[0];
+    localStorage.setItem(getStorageKey(), picked.name);
+    localStorage.setItem("bghSelectedName", picked.name);
+
+    // Ghi đồng bộ vào dữ liệu tuần của hệ thống
+    try {
+      if (typeof currentLop !== "undefined" && currentLop && typeof ensureWeekData === "function") {
+        const wd = ensureWeekData(currentLop, currentTuan);
+        if (wd) {
+          wd.bghLeader = picked.name;
+          if (typeof persist === "function" && typeof K !== "undefined" && typeof storeData !== "undefined") {
+            persist(K.store, storeData);
+          }
+        }
+      }
+    } catch (e) {}
+
+    return picked;
+  }
+
+  function updateDisplay(picked) {
+    const roleEl = document.getElementById("bghRoleLabel");
+    const nameEl = document.getElementById("bghFullName");
+    const textSpan = document.getElementById("bghCleanText");
+    const sel = document.getElementById("selectBghLeader");
+
+    if (roleEl) {
+      roleEl.textContent = picked.role;
+      roleEl.style.setProperty("display", "none", "important");
+    }
+    if (textSpan && textSpan.textContent !== picked.role) {
+      textSpan.textContent = picked.role;
+    }
+    if (nameEl && nameEl.textContent.trim() !== picked.name) {
+      nameEl.textContent = picked.name;
+    }
+    if (sel && sel.value !== picked.name) {
+      sel.value = picked.name;
+    }
   }
 
   function syncBghUI() {
     const sel = document.getElementById("selectBghLeader");
-    const roleEl = document.getElementById("bghRoleLabel");
-    const nameEl = document.getElementById("bghFullName");
     if (!sel) return;
 
-    // Ẩn hẳn nhãn HIỆU TRƯỞNG thừa bên ngoài
-    if (roleEl) roleEl.style.setProperty("display", "none", "important");
+    // Bọc khung chỉ hiện chức danh + mũi tên; thẻ <select> trong suốt phủ lên trên
+    let wrap = document.getElementById("bghCleanWrap");
+    if (!wrap) {
+      wrap = document.createElement("span");
+      wrap.id = "bghCleanWrap";
+      wrap.style.cssText = "position:relative; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; font-weight:bold;";
 
-    // Gắn sự kiện 1 lần duy nhất
-    if (!sel.dataset.bghFixed) {
-      sel.dataset.bghFixed = "1";
+      const textSpan = document.createElement("span");
+      textSpan.id = "bghCleanText";
+      wrap.appendChild(textSpan);
 
-      // Khi bấm mở danh sách: hiện đủ chức danh + tên để dễ chọn
-      sel.addEventListener("focus", function() {
-        isDropdownOpen = true;
-        renderOptions(sel, true);
-      });
-      sel.addEventListener("mousedown", function() {
-        isDropdownOpen = true;
-        renderOptions(sel, true);
-      });
+      const arrow = document.createElement("span");
+      arrow.className = "no-print";
+      arrow.textContent = "▾";
+      arrow.style.fontSize = "12px";
+      wrap.appendChild(arrow);
 
-      // Khi chọn xong: lưu lại tên và thu gọn chỉ còn chức danh
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+
+      sel.style.cssText = "position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; z-index:5;";
+    }
+
+    // Chỉ nạp danh sách 1 lần duy nhất
+    if (!sel.dataset.bghCleanReady || sel.options.length !== BGH_LIST.length) {
+      sel.innerHTML = BGH_LIST.map(
+        p => `<option value="${p.name}">${p.role}: ${p.name}</option>`
+      ).join("");
+      sel.dataset.bghCleanReady = "1";
+    }
+
+    // Gắn sự kiện change chuẩn (gỡ onchange cũ của HTML để không bị reset)
+    if (!sel.dataset.bghChangeBound) {
+      sel.dataset.bghChangeBound = "1";
+      sel.removeAttribute("onchange");
       sel.addEventListener("change", function() {
-        selectedBghName = sel.value;
-        localStorage.setItem("bghSelectedName", selectedBghName);
-        isDropdownOpen = false;
-        renderOptions(sel, false);
-        if (nameEl) nameEl.textContent = selectedBghName;
-        sel.blur();
-      });
-
-      // Khi đóng danh sách mà không chọn: thu gọn chỉ còn chức danh
-      sel.addEventListener("blur", function() {
-        isDropdownOpen = false;
-        renderOptions(sel, false);
+        const picked = saveSelectedName(this.value);
+        updateDisplay(picked);
       });
     }
 
-    // Luôn đồng bộ lại nếu hàm gốc của web vừa vẽ đè lên
-    if (!isDropdownOpen && sel.options.length !== BGH_LIST.length) {
-      renderOptions(sel, false);
-    } else if (!isDropdownOpen && sel.value !== selectedBghName) {
-      renderOptions(sel, false);
-    }
-
-    // Ép tên ở dòng chữ ký bên dưới luôn khớp người đã chọn
-    if (nameEl && nameEl.textContent.trim() !== selectedBghName) {
-      nameEl.textContent = selectedBghName;
-    }
+    const currentName = getSelectedName();
+    const picked = BGH_LIST.find(p => p.name === currentName) || BGH_LIST[0];
+    updateDisplay(picked);
   }
 
-  setInterval(syncBghUI, 150);
+  window.onChangeBghLeader = function(name) {
+    const picked = saveSelectedName(name);
+    updateDisplay(picked);
+  };
+
+  setInterval(syncBghUI, 250);
   window.addEventListener("load", syncBghUI);
 })();
 </script>
