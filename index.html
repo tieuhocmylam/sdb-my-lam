@@ -1016,7 +1016,7 @@
           </div>
 
           <div class="tab-action-bar">
-            <span class="tab-action-hint">🔒 Mật khẩu được băm SHA-256 bảo mật trước khi lưu.</span>
+            <span class="tab-action-hint">🔒 Mật khẩu được băm SHA-256 bảo mật trước khi lưu. Nếu chọn Lớp CN, GV sẽ tự động chỉ ở tab GVCN.</span>
             <button type="button" class="btn btn-success" onclick="saveSectionData('accounts')">💾 Lưu tài khoản Gmail</button>
           </div>
         </div>
@@ -1032,7 +1032,7 @@
             </table>
           </div>
           <div class="tab-action-bar">
-            <span class="tab-action-hint">💡 Chọn giáo viên chủ nhiệm tương ứng cho từng lớp rồi nhấn Lưu.</span>
+            <span class="tab-action-hint">💡 Chọn giáo viên chủ nhiệm tương ứng cho từng lớp rồi nhấn Lưu (tự động tách khỏi GVBM).</span>
             <button type="button" class="btn btn-success" onclick="saveSectionData('gvcn')">💾 Lưu phân công GVCN</button>
           </div>
         </div>
@@ -1092,7 +1092,7 @@
             </table>
           </div>
           <div class="tab-action-bar">
-            <span class="tab-action-hint">💡 Sau khi thêm/xóa phân công GVBM, nhấn Lưu để đồng bộ toàn trường.</span>
+            <span class="tab-action-hint">💡 Danh sách chỉ hiển thị GV bộ môn (đã tự động ẩn GVCN). Nhấn Lưu để đồng bộ toàn trường.</span>
             <button type="button" class="btn btn-success" onclick="saveSectionData('gvbm')">💾 Lưu phân công GVBM</button>
           </div>
         </div>
@@ -1432,13 +1432,48 @@
     }
 
     // =========================================================================
-    // ĐĂNG NHẬP, PHÂN QUYỀN & TỰ ĐỘNG NHẬN NHIỆM VỤ PHÂN CÔNG
+    // ĐĂNG NHẬP, PHÂN QUYỀN & TÁCH BẠCH TỰ ĐỘNG GVCN / GVBM
     // =========================================================================
     async function sha256Hex(text) {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
     function isBgh() { return currentUser && currentUser.role === 'bgh'; }
+
+    function getAllGvcnSet() {
+      const set = new Set();
+      Object.values(bghConfig.gvcn || {}).forEach(gv => {
+        const n = String(gv || '').trim().toLowerCase();
+        if (n) set.add(n);
+      });
+      Object.values(userAccounts || {}).forEach(acc => {
+        if (acc && acc.homeroomClass && acc.gvName) {
+          set.add(String(acc.gvName).trim().toLowerCase());
+        }
+      });
+      return set;
+    }
+
+    function isGvcnTeacher(gvName) {
+      if (!gvName) return false;
+      return getAllGvcnSet().has(String(gvName).trim().toLowerCase());
+    }
+
+    function sanitizeGvcnFromGvbm() {
+      const gvcnSet = getAllGvcnSet();
+      if (!gvcnSet.size) return;
+      if (Array.isArray(bghConfig.gvbm)) {
+        bghConfig.gvbm = bghConfig.gvbm.filter(
+          r => !gvcnSet.has(String(r.gv || '').trim().toLowerCase())
+        );
+      }
+      Object.values(userAccounts || {}).forEach(acc => {
+        if (acc && acc.gvName && gvcnSet.has(String(acc.gvName).trim().toLowerCase())) {
+          acc.subjects = [];
+          acc.classes = [];
+        }
+      });
+    }
 
     function syncCurrentUserAssignments() {
       if (!currentUser || isBgh()) return;
@@ -1454,7 +1489,6 @@
       const gvName = (acc && acc.gvName) ? acc.gvName : (currentUser.gvName || '');
       const gvNorm = gvName.trim().toLowerCase();
 
-      // 1. Tự nhận Lớp chủ nhiệm từ Tab 3 (Tài khoản) + Tab 4 (Phân công GVCN)
       let homeroom = (acc && acc.homeroomClass) ? acc.homeroomClass : '';
       if (!homeroom && bghConfig && bghConfig.gvcn) {
         const foundCls = Object.keys(bghConfig.gvcn).find(
@@ -1463,24 +1497,31 @@
         if (foundCls) homeroom = foundCls;
       }
 
-      // 2. Tự nhận Môn & Lớp bộ môn từ Tab 3 (Tài khoản) + Tab 5 (Phân công GVBM)
-      const subjSet = new Set((acc && Array.isArray(acc.subjects)) ? acc.subjects.filter(Boolean) : []);
-      const clsSet = new Set((acc && Array.isArray(acc.classes)) ? acc.classes.filter(Boolean) : []);
+      if (homeroom) {
+        currentUser.email = emailKey;
+        currentUser.gvName = gvName;
+        currentUser.homeroomClass = homeroom;
+        currentUser.subjects = [];
+        currentUser.classes = [];
+      } else {
+        const subjSet = new Set((acc && Array.isArray(acc.subjects)) ? acc.subjects.filter(Boolean) : []);
+        const clsSet = new Set((acc && Array.isArray(acc.classes)) ? acc.classes.filter(Boolean) : []);
 
-      if (bghConfig && Array.isArray(bghConfig.gvbm)) {
-        bghConfig.gvbm.forEach(r => {
-          if (String(r.gv || '').trim().toLowerCase() === gvNorm) {
-            if (r.mon) subjSet.add(r.mon);
-            if (r.cls) clsSet.add(r.cls);
-          }
-        });
+        if (bghConfig && Array.isArray(bghConfig.gvbm)) {
+          bghConfig.gvbm.forEach(r => {
+            if (String(r.gv || '').trim().toLowerCase() === gvNorm) {
+              if (r.mon) subjSet.add(r.mon);
+              if (r.cls) clsSet.add(r.cls);
+            }
+          });
+        }
+
+        currentUser.email = emailKey;
+        currentUser.gvName = gvName;
+        currentUser.homeroomClass = '';
+        currentUser.subjects = Array.from(subjSet);
+        currentUser.classes = Array.from(clsSet).sort((a, b) => a.localeCompare(b, 'vi'));
       }
-
-      currentUser.email = emailKey;
-      currentUser.gvName = gvName;
-      currentUser.homeroomClass = homeroom;
-      currentUser.subjects = Array.from(subjSet);
-      currentUser.classes = Array.from(clsSet).sort((a, b) => a.localeCompare(b, 'vi'));
 
       const serialized = JSON.stringify(currentUser);
       if (localStorage.getItem(K.session)) localStorage.setItem(K.session, serialized);
@@ -1556,6 +1597,7 @@
     }
 
     function afterLoginSetup() {
+      sanitizeGvcnFromGvbm();
       syncCurrentUserAssignments();
 
       document.getElementById('btnOpenBghModal').style.display = isBgh() ? 'inline-flex' : 'none';
@@ -1565,7 +1607,10 @@
         : `👤 ${currentUser.gvName} (${currentUser.email})`;
 
       const showGvcn = isBgh() || !!currentUser.homeroomClass;
-      const showGvbm = isBgh() || (currentUser.subjects && currentUser.subjects.length > 0) || (currentUser.classes && currentUser.classes.length > 0);
+      const showGvbm = isBgh() || (!currentUser.homeroomClass && (
+        (currentUser.subjects && currentUser.subjects.length > 0) ||
+        (currentUser.classes && currentUser.classes.length > 0)
+      ));
       document.getElementById('tabHomeGvcn').style.display = showGvcn ? 'inline-block' : 'none';
       document.getElementById('tabHomeGvbm').style.display = showGvbm ? 'inline-block' : 'none';
 
@@ -1913,13 +1958,22 @@
       renderLedger();
     }
 
+    // Tự động cập nhật Môn/HĐ từ tuần điều chỉnh đến hết năm (Tuần 35)
+    function propagateSubjectFromWeek(cls, startWeek, slotKey, newMon) {
+      for (let w = startWeek; w <= 35; w++) {
+        const targetWd = ensureWeekData(cls, w);
+        if (!targetWd.slots) targetWd.slots = {};
+        if (!targetWd.slots[slotKey]) targetWd.slots[slotKey] = {};
+        targetWd.slots[slotKey].mon = newMon;
+      }
+    }
+
     function updateSlotSubject(slotKey, newMon) {
       if (!currentLop) return;
-      const wd = ensureWeekData(currentLop, currentTuan);
-      if (!wd.slots[slotKey]) wd.slots[slotKey] = {};
-      wd.slots[slotKey].mon = newMon;
+      propagateSubjectFromWeek(currentLop, currentTuan, slotKey, newMon);
       persist(K.store, storeData);
       renderLedger();
+      showToast(`✅ Đã cập nhật môn "${newMon || '(trống)'}" từ Tuần ${currentTuan} đến Tuần 35`);
     }
 
     function saveBghRemark() {
@@ -1966,10 +2020,15 @@
 
     function saveCurrentSlot() {
       if (!currentEditingSlot) return;
-      const { cls, slotKey } = currentEditingSlot;
+      const { cls, slotKey, defaultMon } = currentEditingSlot;
       const wd = ensureWeekData(cls, currentTuan);
+      const prevMon = (wd.slots[slotKey] && wd.slots[slotKey].mon !== undefined)
+        ? wd.slots[slotKey].mon
+        : (defaultMon || '');
+      const newMon = document.getElementById('editMon').value;
+
       wd.slots[slotKey] = {
-        mon: document.getElementById('editMon').value,
+        mon: newMon,
         tietKHMH: document.getElementById('editTietKHMH').value.trim(),
         tenBai: document.getElementById('editTenBai').value.trim(),
         dieuChinh: document.getElementById('editDieuChinh').value.trim(),
@@ -1977,10 +2036,17 @@
         nhanXet: document.getElementById('editNhanXet').value.trim(),
         giaoVien: document.getElementById('editGiaoVien').value
       };
+
+      if (newMon !== prevMon) {
+        propagateSubjectFromWeek(cls, currentTuan + 1, slotKey, newMon);
+      }
+
       persist(K.store, storeData);
       closeModal('slotModal');
       if (currentView === 'gvbm') renderGvbmLedger(); else renderLedger();
-      showToast('💾 Đã lưu tiết học!');
+      showToast(newMon !== prevMon
+        ? `💾 Đã lưu tiết học & cập nhật môn "${newMon || '(trống)'}" đến Tuần 35!`
+        : '💾 Đã lưu tiết học!');
     }
 
     function clearCurrentSlot() {
@@ -1995,13 +2061,23 @@
     }
 
     // =========================================================================
-    // SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN
+    // SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN (ĐÃ LOẠI TRỪ TỰ ĐỘNG GVCN)
     // =========================================================================
     function getAllAssignedGvbmList() {
+      const gvcnSet = getAllGvcnSet();
       const s = new Set();
-      (bghConfig.gvbm || []).forEach(r => { if (r.gv) s.add(r.gv); });
+      (bghConfig.gvbm || []).forEach(r => {
+        if (r.gv && !gvcnSet.has(String(r.gv).trim().toLowerCase())) s.add(r.gv);
+      });
       Object.values(userAccounts).forEach(acc => {
-        if (acc.gvName && (acc.subjects || []).length > 0) s.add(acc.gvName);
+        if (
+          acc.gvName &&
+          !acc.homeroomClass &&
+          !gvcnSet.has(String(acc.gvName).trim().toLowerCase()) &&
+          (acc.subjects || []).length > 0
+        ) {
+          s.add(acc.gvName);
+        }
       });
       const list = Array.from(s).sort((a, b) => a.localeCompare(b, 'vi'));
       if (isBgh()) return list;
@@ -2013,7 +2089,7 @@
       const kw = (document.getElementById('homeClassFilterInput').value || '').trim().toLowerCase();
       const list = getAllAssignedGvbmList().filter(n => !kw || n.toLowerCase().includes(kw));
       if (!list.length) {
-        box.innerHTML = `<div class="empty-box">Chưa có Giáo viên Bộ môn được phân công.</div>`;
+        box.innerHTML = `<div class="empty-box">Chưa có Giáo viên Bộ môn được phân công (GVCN được quản lý riêng tại tab <strong>Sổ GV Chủ nhiệm</strong>).</div>`;
         return;
       }
       box.innerHTML = `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:12px;">` +
@@ -2143,6 +2219,7 @@
     // =========================================================================
     function openBghAdminModal() {
       if (!isBgh()) { showToast('Chỉ tài khoản Ban Giám hiệu (admin) mới có quyền truy cập.'); return; }
+      sanitizeGvcnFromGvbm();
       renderBghClassManager();
       renderAdminStaffAndLeaders();
       renderBghAccountManager();
@@ -2160,10 +2237,11 @@
     }
 
     async function saveSectionData(section) {
+      sanitizeGvcnFromGvbm();
       if (section === 'classes') persist(K.classes, ALL_CLASSES);
       if (section === 'staff') { persist(K.gvlist, gvList); persist(K.leaders, bghLeaders); persist(K.sigs, sigStore); }
       if (section === 'accounts') { persist(K.accounts, userAccounts); persist(K.bghCfg, bghConfig); }
-      if (section === 'gvcn' || section === 'gvbm') persist(K.bghCfg, bghConfig);
+      if (section === 'gvcn' || section === 'gvbm') { persist(K.bghCfg, bghConfig); persist(K.accounts, userAccounts); }
 
       const labelMap = {
         classes: 'danh sách lớp',
@@ -2293,6 +2371,7 @@
       renderAdminStaffAndLeaders();
       renderBghAccountManager();
       renderGvcnAssignmentTable();
+      renderGvbmRulesTable();
       showToast(`🗑️ Đã xóa giáo viên: ${name}`);
     }
 
@@ -2345,25 +2424,29 @@
       const password = document.getElementById('accPassInp').value;
       const gvName = document.getElementById('accGvNameSel').value;
       const homeroomClass = document.getElementById('accHomeroomSel').value;
-      const subjects = document.getElementById('accSubjectsInp').value.split(',').map(s => s.trim()).filter(Boolean);
-      const classes = document.getElementById('accClassesInp').value.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+      let subjects = document.getElementById('accSubjectsInp').value.split(',').map(s => s.trim()).filter(Boolean);
+      let classes = document.getElementById('accClassesInp').value.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
 
       if (!email || !email.includes('@')) { showToast('Vui lòng nhập địa chỉ Gmail hợp lệ.'); return; }
       if (!gvName) { showToast('Vui lòng chọn giáo viên.'); return; }
       if (!userAccounts[email] && !password) { showToast('Vui lòng nhập mật khẩu cho tài khoản mới.'); return; }
 
+      if (homeroomClass) {
+        subjects = [];
+        classes = [];
+        bghConfig.gvcn[homeroomClass] = gvName;
+      }
+
       const passwordHash = password ? await sha256Hex(password) : userAccounts[email].passwordHash;
       userAccounts[email] = { email, passwordHash, gvName, homeroomClass, subjects, classes };
+      sanitizeGvcnFromGvbm();
       persist(K.accounts, userAccounts);
-
-      if (homeroomClass) {
-        bghConfig.gvcn[homeroomClass] = gvName;
-        persist(K.bghCfg, bghConfig);
-      }
+      persist(K.bghCfg, bghConfig);
 
       document.getElementById('accPassInp').value = '';
       renderBghAccountManager();
       renderGvcnAssignmentTable();
+      renderGvbmRulesTable();
       showToast(`💾 Đã lưu tài khoản Gmail cho ${gvName}`);
     }
 
@@ -2385,11 +2468,17 @@
     }
     function setGvcnForClass(cls, gv) {
       bghConfig.gvcn[cls] = gv;
+      sanitizeGvcnFromGvbm();
       persist(K.bghCfg, bghConfig);
-      if (currentView === 'home') renderHomeView();
+      persist(K.accounts, userAccounts);
+      renderGvbmRulesTable();
+      renderBghAccountManager();
+      if (currentView === 'home') {
+        if (currentHomeRoleTab === 'gvbm') renderGvbmHomeList(); else renderHomeView();
+      }
     }
 
-    // --- TAB 5: CHỌN NHANH NHIỀU MÔN, NHIỀU LỚP CHO GVBM ---
+    // --- TAB 5: CHỌN NHANH NHIỀU MÔN, NHIỀU LỚP CHO GVBM (CHỈ HIỆN GVBM) ---
     function updateGvbmQuickSummary() {
       const mCount = document.querySelectorAll('#ruleMonCheckboxes input[type="checkbox"]:checked').length;
       const cCount = document.querySelectorAll('#ruleClassCheckboxes input[type="checkbox"]:checked').length;
@@ -2429,8 +2518,10 @@
     function renderGvbmRulesTableOnly() {
       const filterGv = document.getElementById('gvbmFilterSel')?.value || '';
       const tbody = document.getElementById('gvbmRulesTbody');
+      const gvcnSet = getAllGvcnSet();
       const items = bghConfig.gvbm
         .map((r, idx) => ({ r, idx }))
+        .filter(x => !gvcnSet.has(String(x.r.gv || '').trim().toLowerCase()))
         .filter(x => !filterGv || x.r.gv === filterGv);
 
       tbody.innerHTML = items.length ? items.map(({ r, idx }) =>
@@ -2444,17 +2535,20 @@
     }
 
     function renderGvbmRulesTable() {
+      const gvbmOnlyList = gvList.filter(g => !isGvcnTeacher(g));
       const gvSel = document.getElementById('ruleGvSel');
       const prevGv = gvSel.value;
-      gvSel.innerHTML = gvList.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
-      if (prevGv && gvList.includes(prevGv)) gvSel.value = prevGv;
+      gvSel.innerHTML = gvbmOnlyList.length
+        ? gvbmOnlyList.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('')
+        : '<option value="">-- Chưa có GVBM (tất cả đang là GVCN) --</option>';
+      if (prevGv && gvbmOnlyList.includes(prevGv)) gvSel.value = prevGv;
 
       const fSel = document.getElementById('gvbmFilterSel');
       if (fSel) {
         const prevF = fSel.value;
-        fSel.innerHTML = '<option value="">-- Tất cả giáo viên --</option>' +
-          gvList.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
-        if (prevF && gvList.includes(prevF)) fSel.value = prevF;
+        fSel.innerHTML = '<option value="">-- Tất cả giáo viên bộ môn --</option>' +
+          gvbmOnlyList.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+        if (prevF && gvbmOnlyList.includes(prevF)) fSel.value = prevF;
       }
 
       const monBox = document.getElementById('ruleMonCheckboxes');
@@ -2496,6 +2590,7 @@
       const autoSync = document.getElementById('ruleAutoSyncAcc')?.checked;
 
       if (!gv) { showToast('Vui lòng chọn giáo viên bộ môn.'); return; }
+      if (isGvcnTeacher(gv)) { showToast('Giáo viên này đang là GVCN, không thể thêm vào GVBM.'); return; }
       if (!mons.length || !classes.length) {
         showToast('Vui lòng tick chọn ít nhất 1 môn và 1 lớp.');
         return;
@@ -2521,7 +2616,7 @@
         const allMons = Array.from(new Set(gvRules.map(r => r.mon)));
         const allCls = Array.from(new Set(gvRules.map(r => r.cls))).sort((a, b) => a.localeCompare(b, 'vi'));
         Object.values(userAccounts).forEach(acc => {
-          if (acc.gvName === gv) {
+          if (acc.gvName === gv && !acc.homeroomClass) {
             acc.subjects = allMons;
             acc.classes = allCls;
           }
@@ -2572,6 +2667,9 @@
       if (p.storeData && typeof p.storeData === 'object') { storeData = p.storeData; persist(K.store, storeData); }
       if (p.sigStore && typeof p.sigStore === 'object') { sigStore = p.sigStore; persist(K.sigs, sigStore); }
       if (Array.isArray(p.breakWeeks)) { breakWeeks = p.breakWeeks; persist(K.breaks, breakWeeks); }
+      sanitizeGvcnFromGvbm();
+      persist(K.bghCfg, bghConfig);
+      persist(K.accounts, userAccounts);
       if (currentUser && !isBgh()) syncCurrentUserAssignments();
       refreshToolbarClassSelect();
       initWeekDropdown();
@@ -2727,6 +2825,7 @@
     }
 
     async function saveAllCurrentData() {
+      sanitizeGvcnFromGvbm();
       persist(K.store, storeData);
       persist(K.classes, ALL_CLASSES);
       persist(K.gvlist, gvList);
