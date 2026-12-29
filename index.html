@@ -4450,5 +4450,81 @@
   }, 500);
 })();
 </script>
+  <script>
+(function() {
+  function mountSyIntoTopbarNow() {
+    const wrap = document.getElementById('sySelectorWrap');
+    if (!wrap) return false;
+
+    // Ưu tiên gắn ngay cạnh cụm chọn Tuần / Hôm nay trên thanh đầu trang
+    const weekSelect = document.querySelector('select[id*="tuan" i], select[id*="week" i]');
+    const anchor =
+      (weekSelect && weekSelect.parentElement) ||
+      document.querySelector('.toolbar, .header-controls, .top-controls, header, nav');
+
+    if (!anchor) return false;
+
+    if (wrap.parentElement !== anchor) {
+      anchor.appendChild(wrap);
+    }
+    wrap.style.display = 'inline-flex';
+    wrap.style.marginLeft = '6px';
+    wrap.style.verticalAlign = 'middle';
+    wrap.dataset.mounted = '1';
+
+    const sel = document.getElementById('sySelect');
+    if (sel && sel.options.length === 0 && typeof initSchoolYearSelector === 'function') {
+      try { initSchoolYearSelector(); } catch (e) {}
+    }
+    if (sel && sel.options.length === 0) {
+      sel.innerHTML = [
+        '<option value="2028-2029">2028-2029</option>',
+        '<option value="2027-2028">2027-2028</option>',
+        '<option value="2026-2027" selected>2026-2027 (Hiện tại)</option>',
+        '<option value="2025-2026">2025-2026</option>',
+        '<option value="2024-2025">2024-2025</option>'
+      ].join('');
+      window.currentSchoolYear = window.currentSchoolYear || '2026-2027';
+    }
+    return true;
+  }
+
+  // Tự động gắn kèm schoolYear vào mọi request fetch tới Apps Script (/exec)
+  if (!window.__syFetchPatched && typeof window.fetch === 'function') {
+    const origFetch = window.fetch.bind(window);
+    window.fetch = function(input, init) {
+      try {
+        const sy = String(window.currentSchoolYear || '').trim();
+        const urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+        if (/^\d{4}-\d{4}$/.test(sy) && urlStr.includes('script.google.com')) {
+          const url = new URL(urlStr);
+          if (!url.searchParams.get('schoolYear')) {
+            url.searchParams.set('schoolYear', sy);
+          }
+          input = typeof input === 'string' ? url.toString() : new Request(url.toString(), input);
+
+          if (init && typeof init.body === 'string') {
+            try {
+              const parsed = JSON.parse(init.body);
+              if (parsed && typeof parsed === 'object' && !parsed.schoolYear) {
+                parsed.schoolYear = sy;
+                init = Object.assign({}, init, { body: JSON.stringify(parsed) });
+              }
+            } catch (e) {}
+          }
+        }
+      } catch (e) {}
+      return origFetch(input, init);
+    };
+    window.__syFetchPatched = true;
+  }
+
+  const timer = setInterval(() => {
+    if (mountSyIntoTopbarNow()) clearInterval(timer);
+  }, 400);
+  document.addEventListener('DOMContentLoaded', mountSyIntoTopbarNow);
+  window.addEventListener('load', mountSyIntoTopbarNow);
+})();
+</script>
 </body>
 </html>
