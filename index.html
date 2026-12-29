@@ -3736,5 +3736,505 @@
     }, true);
   })();
   </script>
+  <!-- =========================================================================
+     PHÂN CÔNG GIÁO VIÊN (.XLSX) — TÍCH HỢP TAB 2 & ĐỒNG BỘ 5 TAB BGH
+     ========================================================================= -->
+<style>
+  .pc-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 10px 0 12px;
+    padding: 8px 10px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+  }
+  .pc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .pc-icon-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .pc-icon-action:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .pc-icon-action.download { color: #0f766e; border-color: #99f6e4; background: #f0fdfa; }
+  .pc-icon-action.download:hover { background: #ccfbf1; }
+  .pc-icon-action.upload { color: #ffffff; background: #1a56db; border-color: #1a56db; }
+  .pc-icon-action.upload:hover { background: #1648b8; }
+  .pc-icon-action.add { color: #1e40af; border-color: #bfdbfe; background: #eff6ff; }
+  .pc-icon-action.add:hover { background: #dbeafe; }
+
+  .pc-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    margin-bottom: 12px;
+  }
+  .pc-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .pc-table th, .pc-table td {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  .pc-table th { background: #f1f5f9; font-weight: 700; color: #0f172a; white-space: nowrap; }
+  .pc-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    cursor: pointer;
+    margin-right: 4px;
+  }
+  .pc-icon-btn.edit:hover { background: #eff6ff; border-color: #3b82f6; }
+  .pc-icon-btn.del:hover { background: #fef2f2; border-color: #ef4444; }
+  .pc-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    padding: 16px;
+  }
+  .pc-modal-backdrop.open { display: flex; }
+  .pc-modal {
+    width: 100%;
+    max-width: 520px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+  }
+  .pc-field { margin-bottom: 10px; }
+  .pc-field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+  .pc-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+</style>
+
+<div id="pcAssignmentBlock" style="display:none;">
+  <div class="pc-toolbar">
+    <div class="pc-actions">
+      <button type="button" class="pc-icon-action download"
+        onclick="downloadAssignmentTemplateXlsx()"
+        title="Tải biểu mẫu Excel (.xlsx)" aria-label="Tải biểu mẫu Excel (.xlsx)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+      </button>
+
+      <label class="pc-icon-action upload"
+        title="Upload file Excel (.xlsx) phân công" aria-label="Upload file Excel (.xlsx) phân công">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <input type="file" id="pcExcelUploadInput" accept=".xlsx" style="display:none;" onchange="handleAssignmentExcelUpload(event)" />
+      </label>
+
+      <button type="button" class="pc-icon-action add"
+        onclick="openAssignmentEditor(-1)"
+        title="Thêm dòng phân công" aria-label="Thêm dòng phân công">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
+    </div>
+    <div id="pcAssignmentCount" style="font-size:12px; color:#475569; font-weight:600;"></div>
+  </div>
+
+  <div class="pc-table-wrap">
+    <table class="pc-table">
+      <thead>
+        <tr>
+          <th style="width:52px;">STT</th>
+          <th>Họ và tên</th>
+          <th>Chủ nhiệm Lớp</th>
+          <th>Bộ môn được phân công (cách nhau dấu phẩy)</th>
+          <th>Các lớp giảng dạy (cách nhau dấu phẩy)</th>
+          <th>Tài khoản Gmail của giáo viên</th>
+          <th style="width:92px;">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody id="pcAssignmentTbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="pcEditModal" class="pc-modal-backdrop" onclick="if(event.target===this) closeAssignmentEditor()">
+  <div class="pc-modal">
+    <h3 id="pcModalTitle" style="margin:0 0 12px; font-size:16px;">Chỉnh sửa phân công giáo viên</h3>
+    <div class="pc-field">
+      <label>Họ và tên</label>
+      <input type="text" id="pcInputName" placeholder="Ví dụ: Nguyễn Văn Chiến" />
+    </div>
+    <div class="pc-field">
+      <label>Chủ nhiệm Lớp</label>
+      <input type="text" id="pcInputHomeroom" placeholder="Ví dụ: 4A4 (để trống nếu không chủ nhiệm)" />
+    </div>
+    <div class="pc-field">
+      <label>Bộ môn được phân công (cách nhau dấu phẩy)</label>
+      <input type="text" id="pcInputSubjects" placeholder="Ví dụ: Toán, Tiếng Việt, HĐTN" />
+    </div>
+    <div class="pc-field">
+      <label>Các lớp giảng dạy (cách nhau dấu phẩy)</label>
+      <input type="text" id="pcInputClasses" placeholder="Ví dụ: 4A4, 5A3" />
+    </div>
+    <div class="pc-field">
+      <label>Tài khoản Gmail của giáo viên</label>
+      <input type="email" id="pcInputEmail" placeholder="Ví dụ: giaovien@gmail.com" />
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <button type="button" class="pc-icon-action" style="width:auto; padding:0 12px;" onclick="closeAssignmentEditor()">Hủy</button>
+      <button type="button" class="pc-icon-action upload" style="width:auto; padding:0 14px;" onclick="saveAssignmentEditor()">Lưu dòng</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const PC_HEADERS = [
+    'STT',
+    'Họ và tên',
+    'Chủ nhiệm Lớp',
+    'Bộ môn được phân công (cách nhau dấu phẩy)',
+    'Các lớp giảng dạy (cách nhau dấu phẩy)',
+    'Tài khoản Gmail của giáo viên'
+  ];
+  let pcEditingIndex = -1;
+
+  function splitCsvItems(val) {
+    if (!val) return [];
+    if (Array.isArray(val)) return val.map(s => String(s || '').trim()).filter(Boolean);
+    return String(val).split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+  }
+
+  function getAssignmentRows() {
+    const accs = (typeof userAccounts === 'object' && userAccounts) ? Object.values(userAccounts) : [];
+    const gvcnMap = (typeof bghConfig === 'object' && bghConfig && bghConfig.gvcn) ? bghConfig.gvcn : {};
+    const gvbmList = (typeof bghConfig === 'object' && bghConfig && Array.isArray(bghConfig.gvbm)) ? bghConfig.gvbm : [];
+
+    const byName = new Map();
+    accs.forEach(acc => {
+      const name = String(acc.gvName || acc.name || '').trim();
+      if (!name) return;
+      byName.set(name.toLowerCase(), {
+        name,
+        homeroom: String(acc.homeroomClass || '').trim(),
+        subjects: splitCsvItems(acc.subjects),
+        classes: splitCsvItems(acc.classes),
+        email: String(acc.email || acc.gmail || '').trim()
+      });
+    });
+
+    Object.entries(gvcnMap).forEach(([cls, gvName]) => {
+      const name = String(gvName || '').trim();
+      if (!name) return;
+      const key = name.toLowerCase();
+      const row = byName.get(key) || { name, homeroom: '', subjects: [], classes: [], email: '' };
+      if (!row.homeroom) row.homeroom = String(cls).trim();
+      byName.set(key, row);
+    });
+
+    gvbmList.forEach(item => {
+      const name = String((item && item.gv) || '').trim();
+      if (!name) return;
+      const key = name.toLowerCase();
+      const row = byName.get(key) || { name, homeroom: '', subjects: [], classes: [], email: '' };
+      if (item.mon && !row.subjects.includes(item.mon)) row.subjects.push(String(item.mon).trim());
+      if (item.lop && !row.classes.includes(item.lop)) row.classes.push(String(item.lop).trim());
+      byName.set(key, row);
+    });
+
+    return Array.from(byName.values());
+  }
+
+  function refreshAllBghTabs() {
+    const fns = [
+      'renderClassList',
+      'renderClasses',
+      'renderTeacherList',
+      'renderTeachers',
+      'renderAccountList',
+      'renderGmailAccounts',
+      'renderGvcnList',
+      'renderGvcnConfig',
+      'renderGvbmList',
+      'renderGvbmConfig',
+      'renderBghModal'
+    ];
+    fns.forEach(fnName => {
+      if (typeof window[fnName] === 'function') {
+        try { window[fnName](); } catch (e) {}
+      }
+    });
+    if (typeof renderAssignmentSheetTable === 'function') {
+      renderAssignmentSheetTable();
+    }
+  }
+
+  function applyAssignmentRows(rows) {
+    if (typeof userAccounts !== 'object' || !userAccounts) window.userAccounts = {};
+    if (typeof bghConfig !== 'object' || !bghConfig) window.bghConfig = {};
+
+    const classSet = new Set(Array.isArray(bghConfig.classes) ? bghConfig.classes : []);
+    const teacherSet = new Set(Array.isArray(bghConfig.teachers) ? bghConfig.teachers : []);
+    const nextGvcn = {};
+    const nextGvbm = [];
+    const nextAccounts = Object.assign({}, userAccounts);
+
+    rows.forEach((r, idx) => {
+      const name = String(r.name || '').trim();
+      if (!name) return;
+
+      const homeroom = String(r.homeroom || '').trim();
+      const subjects = splitCsvItems(r.subjects);
+      const classes = splitCsvItems(r.classes);
+      const email = String(r.email || '').trim().toLowerCase();
+
+      if (homeroom) classSet.add(homeroom);
+      classes.forEach(lop => classSet.add(lop));
+      teacherSet.add(name);
+
+      const accountKey = email || ('gv_' + (idx + 1) + '_' + name.toLowerCase().replace(/\s+/g, '_'));
+      nextAccounts[accountKey] = Object.assign({}, nextAccounts[accountKey] || {}, {
+        gvName: name,
+        homeroomClass: homeroom,
+        subjects,
+        classes,
+        email
+      });
+
+      if (homeroom) nextGvcn[homeroom] = name;
+
+      if (subjects.length > 0) {
+        if (classes.length > 0) {
+          classes.forEach(lop => {
+            subjects.forEach(mon => nextGvbm.push({ gv: name, mon, lop }));
+          });
+        } else {
+          subjects.forEach(mon => nextGvbm.push({ gv: name, mon, lop: '' }));
+        }
+      }
+    });
+
+    bghConfig.classes = Array.from(classSet).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+    bghConfig.teachers = Array.from(teacherSet).sort((a, b) => a.localeCompare(b, 'vi'));
+    bghConfig.gvcn = nextGvcn;
+    bghConfig.gvbm = nextGvbm;
+    window.userAccounts = nextAccounts;
+
+    if (typeof K === 'object' && typeof persist === 'function') {
+      if (K.bghConfig) persist(K.bghConfig, bghConfig);
+      if (K.accounts) persist(K.accounts, userAccounts);
+    }
+
+    refreshAllBghTabs();
+  }
+
+  function escapeHtmlSafe(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  window.renderAssignmentSheetTable = function() {
+    const tbody = document.getElementById('pcAssignmentTbody');
+    const countEl = document.getElementById('pcAssignmentCount');
+    if (!tbody) return;
+    const rows = getAssignmentRows();
+    if (countEl) countEl.textContent = `Excel phân công: ${rows.length} GV`;
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b; padding:14px;">Chưa có dữ liệu. Bấm icon tải mẫu (.xlsx) hoặc icon upload Excel (.xlsx).</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rows.map((r, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td><strong>${escapeHtmlSafe(r.name)}</strong></td>
+        <td>${escapeHtmlSafe(r.homeroom || '—')}</td>
+        <td>${escapeHtmlSafe((r.subjects || []).join(', '))}</td>
+        <td>${escapeHtmlSafe((r.classes || []).join(', '))}</td>
+        <td>${escapeHtmlSafe(r.email)}</td>
+        <td>
+          <button type="button" class="pc-icon-btn edit" title="Chỉnh sửa" onclick="openAssignmentEditor(${i})">✏️</button>
+          <button type="button" class="pc-icon-btn del" title="Xóa" onclick="deleteAssignmentRow(${i})">🗑️</button>
+        </td>
+      </tr>
+    `).join('');
+  };
+
+  window.openAssignmentEditor = function(index) {
+    pcEditingIndex = index;
+    const rows = getAssignmentRows();
+    const row = index >= 0 ? rows[index] : { name: '', homeroom: '', subjects: [], classes: [], email: '' };
+    document.getElementById('pcModalTitle').textContent = index >= 0 ? 'Chỉnh sửa phân công giáo viên' : 'Thêm phân công giáo viên';
+    document.getElementById('pcInputName').value = row.name || '';
+    document.getElementById('pcInputHomeroom').value = row.homeroom || '';
+    document.getElementById('pcInputSubjects').value = (row.subjects || []).join(', ');
+    document.getElementById('pcInputClasses').value = (row.classes || []).join(', ');
+    document.getElementById('pcInputEmail').value = row.email || '';
+    document.getElementById('pcEditModal').classList.add('open');
+  };
+
+  window.closeAssignmentEditor = function() {
+    document.getElementById('pcEditModal').classList.remove('open');
+    pcEditingIndex = -1;
+  };
+
+  window.saveAssignmentEditor = function() {
+    const name = document.getElementById('pcInputName').value.trim();
+    if (!name) { alert('Vui lòng nhập Họ và tên giáo viên.'); return; }
+    const rows = getAssignmentRows();
+    const nextRow = {
+      name,
+      homeroom: document.getElementById('pcInputHomeroom').value.trim(),
+      subjects: splitCsvItems(document.getElementById('pcInputSubjects').value),
+      classes: splitCsvItems(document.getElementById('pcInputClasses').value),
+      email: document.getElementById('pcInputEmail').value.trim()
+    };
+    if (pcEditingIndex >= 0 && pcEditingIndex < rows.length) rows[pcEditingIndex] = nextRow;
+    else rows.push(nextRow);
+    applyAssignmentRows(rows);
+    closeAssignmentEditor();
+    if (typeof showToast === 'function') showToast('✅ Đã cập nhật phân công giáo viên.');
+  };
+
+  window.deleteAssignmentRow = function(index) {
+    const rows = getAssignmentRows();
+    const target = rows[index];
+    if (!target || !confirm(`Xóa phân công của "${target.name}"?`)) return;
+    rows.splice(index, 1);
+    applyAssignmentRows(rows);
+    if (typeof showToast === 'function') showToast('🗑️ Đã xóa dòng phân công.');
+  };
+
+  window.downloadAssignmentTemplateXlsx = async function() {
+    if (!window.ExcelJS) { alert('Không tải được thư viện ExcelJS.'); return; }
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('PhanCongGiaoVien');
+    ws.addRow(PC_HEADERS);
+    ws.addRow([1, 'Nguyễn Văn Chiến', '4A4', 'Toán, Tiếng Việt, HĐTN', '4A4', 'gv4a4@gmail.com']);
+    ws.addRow([2, 'Phan Thị Hậu', '5A3', 'Toán, Tiếng Việt', '5A3', 'gv5a3@gmail.com']);
+
+    const headerRow = ws.getRow(1);
+    headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1A56DB' } };
+    ws.columns = [
+      { width: 8 }, { width: 26 }, { width: 18 },
+      { width: 38 }, { width: 32 }, { width: 32 }
+    ];
+
+    const buffer = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Bieu_Mau_Phan_Cong_Giao_Vien.xlsx';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  window.handleAssignmentExcelUpload = async function(event) {
+    const file = event && event.target && event.target.files && event.target.files[0];
+    if (!file) return;
+    if (!window.ExcelJS) { alert('Không tải được thư viện ExcelJS.'); return; }
+    try {
+      const buffer = await file.arrayBuffer();
+      const wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(buffer);
+      const ws = wb.worksheets[0];
+      if (!ws) throw new Error('File Excel không có sheet dữ liệu.');
+
+      const imported = [];
+      ws.eachRow((row, rowNumber) => {
+        if (rowNumber === 1) return;
+        const vals = row.values || [];
+        const name = String(vals[2] || '').trim();
+        if (!name) return;
+        imported.push({
+          name,
+          homeroom: String(vals[3] || '').trim(),
+          subjects: splitCsvItems(vals[4] || ''),
+          classes: splitCsvItems(vals[5] || ''),
+          email: String(vals[6] || '').trim()
+        });
+      });
+
+      if (!imported.length) {
+        alert('Không tìm thấy dòng giáo viên hợp lệ trong file Excel.');
+        return;
+      }
+      applyAssignmentRows(imported);
+      if (typeof showToast === 'function') {
+        showToast(`📤 Đã nhập & đồng bộ ${imported.length} giáo viên lên các tab 1–5.`);
+      }
+    } catch (err) {
+      alert('Lỗi đọc file Excel: ' + err.message);
+    } finally {
+      event.target.value = '';
+    }
+  };
+
+  function mountIntoTab2() {
+    const block = document.getElementById('pcAssignmentBlock');
+    if (!block || block.dataset.mounted === 'tab2') return;
+
+    const addGvBtn = Array.from(document.querySelectorAll('button'))
+      .find(b => b.textContent && b.textContent.includes('Thêm giáo viên'));
+    if (addGvBtn && addGvBtn.parentElement) {
+      addGvBtn.parentElement.insertAdjacentElement('afterend', block);
+      block.style.display = 'block';
+      block.dataset.mounted = 'tab2';
+      renderAssignmentSheetTable();
+      return;
+    }
+
+    const bghLabel = Array.from(document.querySelectorAll('div, h4, h3, p, strong'))
+      .find(el => el.textContent && el.textContent.trim().startsWith('Ban Giám hiệu:'));
+    if (bghLabel && bghLabel.parentElement) {
+      bghLabel.parentElement.insertBefore(block, bghLabel);
+      block.style.display = 'block';
+      block.dataset.mounted = 'tab2';
+      renderAssignmentSheetTable();
+    }
+  }
+
+  setInterval(mountIntoTab2, 500);
+})();
+</script>
 </body>
 </html>
