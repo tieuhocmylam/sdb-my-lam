@@ -4526,5 +4526,314 @@
   window.addEventListener('load', mountSyIntoTopbarNow);
 })();
 </script>
+  <script>
+(function() {
+  function mountSyIntoTopbarNow() {
+    const wrap = document.getElementById('sySelectorWrap');
+    if (!wrap) return false;
+
+    // Ưu tiên gắn ngay cạnh cụm chọn Tuần / Hôm nay trên thanh đầu trang
+    const weekSelect = document.querySelector('select[id*="tuan" i], select[id*="week" i]');
+    const anchor =
+      (weekSelect && weekSelect.parentElement) ||
+      document.querySelector('.toolbar, .header-controls, .top-controls, header, nav');
+
+    if (!anchor) return false;
+
+    if (wrap.parentElement !== anchor) {
+      anchor.appendChild(wrap);
+    }
+    wrap.style.display = 'inline-flex';
+    wrap.style.marginLeft = '6px';
+    wrap.style.verticalAlign = 'middle';
+    wrap.dataset.mounted = '1';
+
+    const sel = document.getElementById('sySelect');
+    if (sel && sel.options.length === 0 && typeof initSchoolYearSelector === 'function') {
+      try { initSchoolYearSelector(); } catch (e) {}
+    }
+    if (sel && sel.options.length === 0) {
+      sel.innerHTML = [
+        '<option value="2028-2029">2028-2029</option>',
+        '<option value="2027-2028">2027-2028</option>',
+        '<option value="2026-2027" selected>2026-2027 (Hiện tại)</option>',
+        '<option value="2025-2026">2025-2026</option>',
+        '<option value="2024-2025">2024-2025</option>'
+      ].join('');
+      window.currentSchoolYear = window.currentSchoolYear || '2026-2027';
+    }
+    return true;
+  }
+
+  // Tự động gắn kèm schoolYear vào mọi request fetch tới Apps Script (/exec)
+  if (!window.__syFetchPatched && typeof window.fetch === 'function') {
+    const origFetch = window.fetch.bind(window);
+    window.fetch = function(input, init) {
+      try {
+        const sy = String(window.currentSchoolYear || '').trim();
+        const urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+        if (/^\d{4}-\d{4}$/.test(sy) && urlStr.includes('script.google.com')) {
+          const url = new URL(urlStr);
+          if (!url.searchParams.get('schoolYear')) {
+            url.searchParams.set('schoolYear', sy);
+          }
+          input = typeof input === 'string' ? url.toString() : new Request(url.toString(), input);
+
+          if (init && typeof init.body === 'string') {
+            try {
+              const parsed = JSON.parse(init.body);
+              if (parsed && typeof parsed === 'object' && !parsed.schoolYear) {
+                parsed.schoolYear = sy;
+                init = Object.assign({}, init, { body: JSON.stringify(parsed) });
+              }
+            } catch (e) {}
+          }
+        }
+      } catch (e) {}
+      return origFetch(input, init);
+    };
+    window.__syFetchPatched = true;
+  }
+
+  const timer = setInterval(() => {
+    if (mountSyIntoTopbarNow()) clearInterval(timer);
+  }, 400);
+  document.addEventListener('DOMContentLoaded', mountSyIntoTopbarNow);
+  window.addEventListener('load', mountSyIntoTopbarNow);
+})();
+</script>
+  <!-- =========================================================================
+     GIAO DIỆN CHUẨN: HERO ẢNH + KHẨU HIỆU + THỜI TIẾT + BẢN ĐỒ MỸ LÂM
+     ========================================================================= -->
+<style>
+  .ml-hero {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 12px auto 14px;
+    max-width: 1220px;
+    min-height: 150px;
+    background:
+      linear-gradient(110deg, rgba(15, 23, 42, 0.84) 0%, rgba(26, 86, 219, 0.78) 60%, rgba(14, 116, 144, 0.72) 100%),
+      url('https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1400&q=70') center/cover no-repeat;
+    color: #ffffff;
+    padding: 20px 24px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .ml-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    margin-bottom: 8px;
+  }
+  .ml-hero h1 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.25;
+    font-weight: 800;
+  }
+  .ml-hero-slogan {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: #e0f2fe;
+    font-style: italic;
+  }
+  .ml-side-rail {
+    position: fixed;
+    top: 118px;
+    width: 248px;
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .ml-side-left { left: 12px; }
+  .ml-side-right { right: 12px; }
+  .ml-card {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    font-size: 13px;
+    color: #0f172a;
+  }
+  .ml-card-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #1e3a8a;
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ml-weather-temp {
+    font-size: 28px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.1;
+  }
+  .ml-map-frame {
+    width: 100%;
+    height: 230px;
+    border: 0;
+    border-radius: 8px;
+    background: #e2e8f0;
+  }
+  .ml-map-link {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #1a56db;
+    text-decoration: none;
+  }
+  .ml-map-link:hover { text-decoration: underline; }
+
+  /* Chỉ bật 2 cột cố định khi màn hình đủ rộng để không đè danh sách lớp */
+  @media (max-width: 1560px) {
+    .ml-side-rail { display: none !important; }
+  }
+  @media print {
+    .ml-side-rail, .ml-hero { display: none !important; }
+  }
+</style>
+
+<section id="mlHeroBanner" class="ml-hero" style="display:none;">
+  <div>
+    <div class="ml-hero-badge">🏫 PHƯỜNG MỸ LÂM • TỈNH TUYÊN QUANG</div>
+    <h1>TRƯỜNG TIỂU HỌC MỸ LÂM</h1>
+    <p class="ml-hero-slogan">“Kỷ cương – Tình thương – Trách nhiệm – Sáng tạo chuyển đổi số”</p>
+  </div>
+  <div style="text-align:right; font-size:13px; color:#f8fafc;">
+    <div id="mlHeroYear">Năm học: 2026–2027</div>
+    <div id="mlHeroClock" style="opacity:0.9; margin-top:2px;"></div>
+  </div>
+</section>
+
+<aside id="mlSideLeft" class="ml-side-rail ml-side-left" style="display:none;">
+  <div class="ml-card">
+    <div class="ml-card-title">
+      <span>🌤️ Thời tiết Mỹ Lâm</span>
+      <span style="font-size:11px; color:#64748b;">Tuyên Quang</span>
+    </div>
+    <div style="display:flex; align-items:baseline; justify-content:space-between;">
+      <div id="mlWeatherTemp" class="ml-weather-temp">--°C</div>
+      <div id="mlWeatherDesc" style="font-size:12px; color:#334155; text-align:right;">Đang cập nhật...</div>
+    </div>
+    <div id="mlWeatherMeta" style="margin-top:8px; font-size:12px; color:#475569;"></div>
+  </div>
+
+  <div class="ml-card">
+    <div class="ml-card-title"><span>📌 Thông điệp nhà trường</span></div>
+    <div style="font-size:12px; line-height:1.5; color:#334155;">
+      Ghi sổ đầu bài đúng tiết, ký duyệt đầy đủ cuối tuần, đồng bộ dữ liệu an toàn theo từng năm học.
+    </div>
+  </div>
+</aside>
+
+<aside id="mlSideRight" class="ml-side-rail ml-side-right" style="display:none;">
+  <div class="ml-card">
+    <div class="ml-card-title">
+      <span>🗺️ Bản đồ Mỹ Lâm</span>
+      <span style="font-size:11px; color:#64748b;">OSM</span>
+    </div>
+    <iframe
+      class="ml-map-frame"
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      src="https://www.openstreetmap.org/export/embed.html?bbox=105.215%2C21.755%2C105.335%2C21.845&layer=mapnik&marker=21.800%2C105.275">
+    </iframe>
+    <a class="ml-map-link" target="_blank" rel="noopener"
+       href="https://www.google.com/maps/search/?api=1&query=Phuong+My+Lam+Tuyen+Quang">
+      Mở bản đồ chi tiết Google Maps →
+    </a>
+  </div>
+</aside>
+
+<script>
+(function() {
+  const WEATHER_LABELS = {
+    0: 'Quang đãng', 1: 'Ít mây', 2: 'Mây rải rác', 3: 'Nhiều mây',
+    45: 'Sương mù', 51: 'Mưa phùn nhẹ', 61: 'Mưa nhỏ', 63: 'Mưa vừa',
+    80: 'Mưa rào nhẹ', 95: 'Dông'
+  };
+
+  function mountPortalLayout() {
+    const hero = document.getElementById('mlHeroBanner');
+    const left = document.getElementById('mlSideLeft');
+    const right = document.getElementById('mlSideRight');
+    if (!hero || hero.dataset.mounted === '1') return false;
+
+    const mainHeading = Array.from(document.querySelectorAll('h1, h2, div'))
+      .find(el => el.textContent && el.textContent.includes('SỔ GHI ĐẦU BÀI ĐIỆN TỬ') && el.offsetHeight > 40 && el.offsetHeight < 180);
+
+    if (mainHeading && mainHeading.parentElement) {
+      mainHeading.parentElement.insertBefore(hero, mainHeading);
+      hero.style.display = 'flex';
+      hero.dataset.mounted = '1';
+      if (left) left.style.display = 'flex';
+      if (right) right.style.display = 'flex';
+      return true;
+    }
+    return false;
+  }
+
+  async function loadMyLamWeather() {
+    const tempEl = document.getElementById('mlWeatherTemp');
+    const descEl = document.getElementById('mlWeatherDesc');
+    const metaEl = document.getElementById('mlWeatherMeta');
+    if (!tempEl) return;
+
+    try {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=21.80&longitude=105.275&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FBangkok';
+      const res = await fetch(url);
+      const data = await res.json();
+      const cur = data && data.current;
+      if (!cur) return;
+
+      tempEl.textContent = `${Math.round(cur.temperature_2m)}°C`;
+      descEl.textContent = WEATHER_LABELS[cur.weather_code] || 'Thời tiết ổn định';
+      metaEl.textContent = `Độ ẩm: ${cur.relative_humidity_2m}% • Gió: ${Math.round(cur.wind_speed_10m)} km/h`;
+    } catch (e) {
+      descEl.textContent = 'Không tải được thời tiết';
+    }
+  }
+
+  function updateClockAndYear() {
+    const clockEl = document.getElementById('mlHeroClock');
+    const yearEl = document.getElementById('mlHeroYear');
+    if (clockEl) {
+      const now = new Date();
+      clockEl.textContent = now.toLocaleString('vi-VN', { weekday: 'long', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+    if (yearEl && window.currentSchoolYear) {
+      yearEl.textContent = `Năm học: ${window.currentSchoolYear}`;
+    }
+  }
+
+  const timer = setInterval(() => {
+    if (mountPortalLayout()) {
+      clearInterval(timer);
+      loadMyLamWeather();
+      updateClockAndYear();
+    }
+  }, 500);
+  setInterval(updateClockAndYear, 30000);
+})();
+</script>
 </body>
 </html>
