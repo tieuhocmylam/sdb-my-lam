@@ -4835,5 +4835,78 @@
   setInterval(updateClockAndYear, 30000);
 })();
 </script>
+  <!-- =========================================================================
+     CÂN ĐỐI LẠI VỊ TRÍ THỜI TIẾT, THÔNG ĐIỆP & BẢN ĐỒ MỸ LÂM
+     ========================================================================= -->
+<style>
+  .ml-side-rail {
+    top: 295px !important;
+    width: 236px !important;
+    max-height: calc(100vh - 315px) !important;
+    gap: 10px !important;
+  }
+  .ml-side-left { left: 12px !important; }
+  .ml-side-right { right: 12px !important; }
+  .ml-side-rail .ml-card {
+    padding: 10px 12px !important;
+    border-radius: 12px !important;
+  }
+  .ml-side-rail .ml-map-frame {
+    height: 195px !important;
+  }
+
+  /* Tự động canh top theo đúng đáy banner xanh để luôn cân đối mọi độ phân giải */
+  @media (min-width: 1561px) {
+    body.ml-balanced-layout .app-main,
+    body.ml-balanced-layout main,
+    body.ml-balanced-layout .main-content {
+      padding-left: 256px;
+      padding-right: 256px;
+    }
+  }
+</style>
+
+<script>
+(function() {
+  function balanceSideRails() {
+    const left = document.getElementById('mlSideLeft');
+    const right = document.getElementById('mlSideRight');
+    const hero = document.getElementById('mlHeroBanner');
+    if (!left || !right) return;
+
+    // Đảm bảo Thông điệp nhà trường luôn nằm cùng cột trái dưới Thời tiết
+    const cardsLeft = left.querySelectorAll('.ml-card');
+    if (cardsLeft.length >= 2) {
+      left.style.display = 'flex';
+    }
+
+    // Tính vị trí top theo đáy banner xanh (hoặc thanh trạng thái) + 12px
+    let baseTop = 295;
+    if (hero && hero.offsetHeight > 0) {
+      const rect = hero.getBoundingClientRect();
+      if (rect.bottom > 120) {
+        baseTop = Math.round(rect.bottom + 12);
+      }
+    }
+
+    const clampedTop = Math.max(240, Math.min(baseTop, 420));
+    left.style.top = clampedTop + 'px';
+    right.style.top = clampedTop + 'px';
+    left.style.maxHeight = `calc(100vh - ${clampedTop + 20}px)`;
+    right.style.maxHeight = `calc(100vh - ${clampedTop + 20}px)`;
+
+    if (window.innerWidth > 1560) {
+      document.body.classList.add('ml-balanced-layout');
+    } else {
+      document.body.classList.remove('ml-balanced-layout');
+    }
+  }
+
+  setInterval(balanceSideRails, 600);
+  window.addEventListener('resize', balanceSideRails);
+  window.addEventListener('scroll', balanceSideRails, { passive: true });
+  document.addEventListener('DOMContentLoaded', balanceSideRails);
+})();
+</script>
 </body>
 </html>
