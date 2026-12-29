@@ -1955,6 +1955,7 @@
       wd.fromDate = document.getElementById('inputFromDate').value.trim();
       wd.toDate = document.getElementById('inputToDate').value.trim();
       persist(K.store, storeData);
+      pushDateRangeToDrive(currentLop, currentTuan, wd.fromDate, wd.toDate);
       renderLedger();
     }
 
@@ -1972,6 +1973,7 @@
       if (!currentLop) return;
       propagateSubjectFromWeek(currentLop, currentTuan, slotKey, newMon);
       persist(K.store, storeData);
+      pushSubjectCascadeToDrive(currentLop, currentTuan, slotKey, newMon);
       renderLedger();
       showToast(`✅ Đã cập nhật môn "${newMon || '(trống)'}" từ Tuần ${currentTuan} đến Tuần 35`);
     }
@@ -1981,15 +1983,16 @@
       const wd = ensureWeekData(currentLop, currentTuan);
       wd.bghRemark = document.getElementById('bghRemarkInput').value.trim();
       persist(K.store, storeData);
+      pushBghRemarkToDrive(currentLop, currentTuan, wd.bghRemark, wd.bghLeader);
       showToast('💾 Đã lưu nhận xét của Ban giám hiệu.');
     }
-
-    function onChangeBghLeader(name) {
-      if (!currentLop) return;
-      const wd = ensureWeekData(currentLop, currentTuan);
-      wd.bghLeader = name;
-      persist(K.store, storeData);
-      renderLedger();
+      function onChangeBghLeader(name) {
+  if (!currentLop) return;
+  const wd = ensureWeekData(currentLop, currentTuan);
+  wd.bghLeader = name;
+  persist(K.store, storeData);
+  pushBghRemarkToDrive(currentLop, currentTuan, wd.bghRemark, wd.bghLeader);
+  renderLedger();
     }
 
     // =========================================================================
@@ -2017,6 +2020,108 @@
 
       document.getElementById('slotModal').classList.add('open');
     }
+    // Gửi dữ liệu lẻ lên Apps Script kèm cơ chế tự động thử lại tối đa 5 lần khi 100 máy cùng bấm lưu
+    async function postAtomicToDrive(payload, successLabel) {
+      if (!gdriveConfig.gasUrl) return { ok: false, localOnly: true };
+      const bodyStr = JSON.stringify(Object.assign({
+        folderId: gdriveConfig.folderId || '',
+        fileName: gdriveConfig.fileName || 'So_Dau_Bai_TH_My_Lam_Master.json'
+      }, payload));
+
+      setStatus('syncing', 'Đang đồng bộ (tự động xếp hàng nếu đông)...');
+      const maxRetries = 5;
+
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+          const res = await fetch(gdriveConfig.gasUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: bodyStr
+          });
+          const text = await res.text();
+          let json = null;
+          try { json = JSON.parse(text); } catch (e) {}
+
+          if (json && json.ok) {
+            setStatus('online', (successLabel || 'Đã đồng bộ') + ' lúc ' + new Date().toLocaleTimeString('vi-VN'));
+            return json;
+          }
+
+          if (json && json.busy && attempt < maxRetries) {
+            const waitMs = 600 * attempt + Math.floor(Math.random() * 700);
+            setStatus('syncing', `Hàng đợi đang bận, tự thử lại lần ${attempt + 1}/${maxRetries}...`);
+            await new Promise(r => setTimeout(r, waitMs));
+            continue;
+          }
+
+          throw new Error((json && json.message) || `Lỗi phản hồi HTTP ${res.status}`);
+        } catch (err) {
+          if (attempt < maxRetries) {
+            const waitMs = 700 * attempt + Math.floor(Math.random() * 600);
+            await new Promise(r => setTimeout(r, waitMs));
+            continue;
+          }
+          setStatus('error', 'Chưa đồng bộ được: ' + err.message);
+          showToast('⚠️ Đã lưu tạm trên máy. Vui lòng thử bấm lưu lại sau vài giây.');
+          return { ok: false, error: err.message };
+        }
+      }
+      return { ok: false };
+    }
+
+    async function pushSingleSlotToDrive(cls, week, slotKey, slotData, propagateMon) {
+      const wd = ensureWeekData(cls, week);
+      const payload = {
+        action: 'saveSlot',
+        weekKey: `${cls}_${week}`,
+        weekMeta: {
+          fromDate: wd.fromDate || '',
+          toDate: wd.toDate || '',
+          slots: {},
+          bghRemark: wd.bghRemark || '',
+          bghLeader: wd.bghLeader || ''
+        },
+        slotKey,
+        slotData
+      };
+      if (propagateMon !== undefined) {
+        payload.cls = cls;
+        payload.startWeek = week;
+        payload.propagateMon = propagateMon;
+      }
+      return postAtomicToDrive(payload, 'Đã đồng bộ tiết học');
+    }
+
+    async function pushSubjectCascadeToDrive(cls, startWeek, slotKey, newMon) {
+      return postAtomicToDrive({
+        action: 'saveSubjectCascade',
+        cls,
+        startWeek,
+        slotKey,
+        newMon
+      }, 'Đã đồng bộ Môn/HĐ đến Tuần 35');
+    }
+
+    async function pushBghRemarkToDrive(cls, week, bghRemark, bghLeader) {
+      const wd = ensureWeekData(cls, week);
+      return postAtomicToDrive({
+        action: 'saveBghRemark',
+        weekKey: `${cls}_${week}`,
+        weekMeta: { fromDate: wd.fromDate || '', toDate: wd.toDate || '' },
+        bghRemark,
+        bghLeader
+      }, 'Đã đồng bộ nhận xét BGH');
+    }
+
+    async function pushDateRangeToDrive(cls, week, fromDate, toDate) {
+      return postAtomicToDrive({
+        action: 'saveDateRange',
+        weekKey: `${cls}_${week}`,
+        fromDate,
+        toDate
+      }, 'Đã đồng bộ ngày tuần học');
+    }
 
     function saveCurrentSlot() {
       if (!currentEditingSlot) return;
@@ -2042,6 +2147,14 @@
       }
 
       persist(K.store, storeData);
+            pushSingleSlotToDrive(
+        cls,
+        currentTuan,
+        slotKey,
+        wd.slots[slotKey],
+        newMon !== prevMon ? newMon : undefined
+      );
+
       closeModal('slotModal');
       if (currentView === 'gvbm') renderGvbmLedger(); else renderLedger();
       showToast(newMon !== prevMon
@@ -2055,6 +2168,7 @@
       const wd = ensureWeekData(cls, currentTuan);
       delete wd.slots[slotKey];
       persist(K.store, storeData);
+      pushSingleSlotToDrive(cls, currentTuan, slotKey, null);
       closeModal('slotModal');
       if (currentView === 'gvbm') renderGvbmLedger(); else renderLedger();
       showToast('🗑️ Đã xóa nội dung tiết học.');
