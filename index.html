@@ -4236,5 +4236,219 @@
   setInterval(mountIntoTab2, 500);
 })();
 </script>
+  <!-- =========================================================================
+     CHỌN NĂM HỌC THEO THỜI GIAN THỰC & TÁCH DỮ LIỆU THEO NĂM
+     ========================================================================= -->
+<style>
+  .sy-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .sy-bar select {
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1a56db;
+    cursor: pointer;
+    outline: none;
+  }
+</style>
+
+<div id="sySelectorWrap" class="sy-bar" style="display:none;" title="Chọn năm học (tự động cập nhật theo thời gian thực)">
+  <span>📅 Năm học:</span>
+  <select id="sySelect" onchange="switchSchoolYear(this.value)"></select>
+</div>
+
+<script>
+(function() {
+  const SY_STORAGE_KEY = 'SDB_SCHOOL_YEARS_STORE_V1';
+  const SY_ACTIVE_KEY = 'SDB_ACTIVE_SCHOOL_YEAR_V1';
+
+  function getCurrentRealSchoolYear(nowDate) {
+    const d = nowDate instanceof Date ? nowDate : new Date();
+    const y = d.getFullYear();
+    const m = d.getMonth() + 1;
+    return m >= 8 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
+  }
+
+  function loadYearStore() {
+    try {
+      const raw = localStorage.getItem(SY_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveYearStore(map) {
+    try {
+      localStorage.setItem(SY_STORAGE_KEY, JSON.stringify(map));
+    } catch (e) {}
+  }
+
+  function buildSchoolYearOptions(storeMap) {
+    const now = new Date();
+    const currentSy = getCurrentRealSchoolYear(now);
+    const startYear = Number(currentSy.split('-')[0]);
+    const set = new Set();
+
+    // Tự động tạo 2 năm trước, năm hiện tại và 2 năm tiếp theo theo thời gian thực
+    for (let y = startYear - 2; y <= startYear + 2; y++) {
+      set.add(`${y}-${y + 1}`);
+    }
+    // Giữ thêm các năm học đã từng có dữ liệu
+    Object.keys(storeMap || {}).forEach(k => {
+      if (/^\d{4}-\d{4}$/.test(k)) set.add(k);
+    });
+
+    return {
+      currentSy,
+      list: Array.from(set).sort((a, b) => b.localeCompare(a))
+    };
+  }
+
+  function snapshotCurrentData() {
+    return {
+      storeData: (typeof storeData === 'object' && storeData) ? JSON.parse(JSON.stringify(storeData)) : {},
+      bghConfig: (typeof bghConfig === 'object' && bghConfig) ? JSON.parse(JSON.stringify(bghConfig)) : {},
+      userAccounts: (typeof userAccounts === 'object' && userAccounts) ? JSON.parse(JSON.stringify(userAccounts)) : {},
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  function hydrateYearData(snapshot) {
+    if (!snapshot) return;
+    if (snapshot.storeData && typeof storeData === 'object') {
+      Object.keys(storeData).forEach(k => delete storeData[k]);
+      Object.assign(storeData, JSON.parse(JSON.stringify(snapshot.storeData)));
+      if (typeof K === 'object' && K.store && typeof persist === 'function') {
+        persist(K.store, storeData);
+      }
+    }
+    if (snapshot.bghConfig && typeof bghConfig === 'object') {
+      Object.keys(bghConfig).forEach(k => delete bghConfig[k]);
+      Object.assign(bghConfig, JSON.parse(JSON.stringify(snapshot.bghConfig)));
+      if (typeof K === 'object' && K.bghConfig && typeof persist === 'function') {
+        persist(K.bghConfig, bghConfig);
+      }
+    }
+    if (snapshot.userAccounts && typeof userAccounts === 'object') {
+      Object.keys(userAccounts).forEach(k => delete userAccounts[k]);
+      Object.assign(userAccounts, JSON.parse(JSON.stringify(snapshot.userAccounts)));
+      if (typeof K === 'object' && K.accounts && typeof persist === 'function') {
+        persist(K.accounts, userAccounts);
+      }
+    }
+  }
+
+  function renderAllViewsAfterYearSwitch() {
+    const fns = [
+      'renderLedger',
+      'renderGvbmLedger',
+      'renderAssignmentSheetTable',
+      'refreshAllBghTabs'
+    ];
+    fns.forEach(name => {
+      if (typeof window[name] === 'function') {
+        try { window[name](); } catch (e) {}
+      }
+    });
+  }
+
+  function initSchoolYearSelector() {
+    const storeMap = loadYearStore();
+    const { currentSy, list } = buildSchoolYearOptions(storeMap);
+
+    let activeSy = localStorage.getItem(SY_ACTIVE_KEY) || currentSy;
+    if (!list.includes(activeSy)) {
+      list.unshift(activeSy);
+    }
+
+    // Lưu chụp dữ liệu ban đầu cho năm hiện tại nếu chưa có
+    if (!storeMap[activeSy] && typeof storeData === 'object') {
+      storeMap[activeSy] = snapshotCurrentData();
+      saveYearStore(storeMap);
+    }
+
+    window.currentSchoolYear = activeSy;
+
+    const select = document.getElementById('sySelect');
+    if (select) {
+      select.innerHTML = list.map(sy => {
+        const tag = sy === currentSy ? ' (Hiện tại)' : '';
+        return `<option value="${sy}" ${sy === activeSy ? 'selected' : ''}>${sy}${tag}</option>`;
+      }).join('');
+    }
+  }
+
+  window.switchSchoolYear = function(nextSy) {
+    if (!nextSy || nextSy === window.currentSchoolYear) return;
+    const storeMap = loadYearStore();
+
+    // 1. Lưu chụp dữ liệu năm đang mở trước khi chuyển
+    if (window.currentSchoolYear) {
+      storeMap[window.currentSchoolYear] = snapshotCurrentData();
+    }
+
+    // 2. Nạp dữ liệu của năm được chọn (nếu chưa có thì khởi tạo rỗng an toàn)
+    const targetSnap = storeMap[nextSy] || {
+      storeData: {},
+      bghConfig: (typeof bghConfig === 'object' && bghConfig)
+        ? {
+            classes: Array.isArray(bghConfig.classes) ? [...bghConfig.classes] : [],
+            teachers: [],
+            gvbmConfig: [],
+            gvcn: {},
+            gvbm: []
+          }
+        : {},
+      userAccounts: {}
+    };
+
+    window.currentSchoolYear = nextSy;
+    localStorage.setItem(SY_ACTIVE_KEY, nextSy);
+    hydrateYearData(targetSnap);
+    storeMap[nextSy] = snapshotCurrentData();
+    saveYearStore(storeMap);
+
+    renderAllViewsAfterYearSwitch();
+    if (typeof showToast === 'function') {
+      showToast(`📅 Đã chuyển sang năm học ${nextSy}.`);
+    }
+  };
+
+  // Tự động lưu chụp định kỳ vào kho theo năm học để không mất dữ liệu khi đổi năm
+  setInterval(() => {
+    if (!window.currentSchoolYear || typeof storeData !== 'object') return;
+    const storeMap = loadYearStore();
+    storeMap[window.currentSchoolYear] = snapshotCurrentData();
+    saveYearStore(storeMap);
+  }, 15000);
+
+  // Gắn bộ chọn năm học vào thanh công cụ/header
+  const mountSyTimer = setInterval(() => {
+    const wrap = document.getElementById('sySelectorWrap');
+    if (!wrap || wrap.dataset.mounted === '1') return;
+    const header = document.querySelector('header, .topbar, .app-header, nav');
+    if (header) {
+      header.appendChild(wrap);
+      wrap.style.display = 'inline-flex';
+      wrap.dataset.mounted = '1';
+      initSchoolYearSelector();
+      clearInterval(mountSyTimer);
+    }
+  }, 500);
+})();
+</script>
 </body>
 </html>
