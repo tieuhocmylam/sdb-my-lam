@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sổ Ghi Đầu Bài Điện Tử - Trường Tiểu học Mỹ Lâm (Bản Chính thức)</title>
+  <title>Sổ Ghi Đầu Bài Điện Tử - Trường Tiểu học Mỹ Lâm </title>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -91,19 +91,20 @@
     }
     .brand-title { font-weight: 700; font-size: 14.5px; line-height: 1.2; }
     .brand-sub { font-size: 11px; color: #94a3b8; }
-    .official-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #ecfdf5;
-      color: #065f46;
-      border: 1px solid #10b981;
-      font-size: 11px;
-      font-weight: 800;
-      margin-left: 6px;
-    }
-
+    .official-badge,
+.ml-official-badge {
+  display: none !important;
+}
+.brand-logo-img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
     .controls-group { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
     .control-item {
       display: flex;
@@ -482,7 +483,7 @@
       <div class="login-brand">
         <div class="badge">🏫 TRƯỜNG TIỂU HỌC MỸ LÂM</div>
         <h2>SỔ GHI ĐẦU BÀI ĐIỆN TỬ</h2>
-        <p>Phường Mỹ Lâm, Tỉnh Tuyên Quang • Bản Chính thức</p>
+        <p>Phường Mỹ Lâm, Tỉnh Tuyên Quang</p>
       </div>
       <div class="form-group" style="margin-bottom:12px;">
         <label for="loginUsername">👤 Tài khoản</label>
@@ -512,12 +513,11 @@
   <!-- THANH CÔNG CỤ ĐIỀU KHIỂN -->
   <div class="toolbar no-print">
     <div class="brand">
-      <div class="brand-badge">SĐB A4</div>
+            <img src="./logchien.png" alt="Logo Giáo dục Tuyên Quang" class="brand-logo-img">
       <div>
-        <div class="brand-title">SỔ GHI ĐẦU BÀI ĐIỆN TỬ <span class="official-badge">BẢN CHÍNH THỨC</span></div>
+        <div class="brand-title">SỔ GHI ĐẦU BÀI ĐIỆN TỬ</div>
         <div class="brand-sub">Trường Tiểu học Mỹ Lâm • Phường Mỹ Lâm, Tỉnh Tuyên Quang</div>
       </div>
-    </div>
 
     <div class="controls-group">
       <button type="button" class="btn btn-home active-home" id="btnNavHome" onclick="goHome()">🏠 Trang chủ</button>
