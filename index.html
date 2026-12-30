@@ -474,6 +474,18 @@
       tbody.day-group.page-break-before { break-before: page; page-break-before: always; }
       .mon-inline-select, .bgh-signer-select { border: none !important; padding: 0 !important; appearance: none; }
     }
+  /* Ẩn thanh đồng bộ nổi ở cuối màn hình */
+body > div[style*="position: fixed"][style*="bottom"],
+body > div[style*="position:fixed"][style*="bottom"],
+[class*="sync-bar"][style*="fixed"],
+[class*="bottom-bar"][style*="fixed"],
+.floating-sync-bar,
+.sync-float-bar,
+.bottom-sync-bar {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
   </style>
 </head>
 <body>
