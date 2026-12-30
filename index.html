@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sổ Ghi Đầu Bài Điện Tử - Trường Tiểu học Mỹ Lâm</title>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
@@ -312,7 +314,7 @@
       justify-content: space-between;
     }
     .ml-weather-temp { font-size: 26px; font-weight: 800; color: #0f172a; line-height: 1.1; }
-    .ml-map-frame { width: 100%; height: 195px; border: 0; border-radius: 8px; background: #e2e8f0; }
+    .ml-map-canvas { width: 100%; height: 195px; border-radius: 8px; background: #e2e8f0; position: relative; overflow: hidden; }
     .ml-map-link { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700; color: #1a56db; text-decoration: none; }
 
     .grade-section {
@@ -584,16 +586,14 @@
 
   <aside id="mlSideRight" class="ml-side-rail ml-side-right no-print">
     <div class="ml-card">
-      <div class="ml-card-title"><span>🗺️ Bản đồ Mỹ Lâm</span><span style="font-size:11px; color:#64748b;">Maps</span></div>
-      <div id="mlMapFallback" style="display:none; padding:14px 10px; border-radius:8px; background:#f1f5f9; border:1px dashed #94a3b8; text-align:center; font-size:12px; color:#334155;">
-        Không tải được khung nhúng bản đồ trên mạng hiện tại.
+      <div class="ml-card-title"><span>🗺️ Bản đồ Mỹ Lâm</span><span style="font-size:11px; color:#64748b;">21.80, 105.28</span></div>
+      <div id="mlMapCanvas" class="ml-map-canvas"></div>
+      <div id="mlMapFallback" style="display:none; padding:12px 10px; border-radius:8px; background:#f1f5f9; border:1px dashed #94a3b8; font-size:12px; color:#334155; margin-top:6px;">
+        <div><strong>Phường Mỹ Lâm, Tuyên Quang</strong></div>
+        <div>Tọa độ: 21.800°N, 105.275°E</div>
       </div>
-      <iframe id="mlMapFrame" class="ml-map-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-        src="https://maps.google.com/maps?q=Phuong+My+Lam,Tuyen+Quang&t=&z=14&ie=UTF8&iwloc=&output=embed"
-        onload="clearTimeout(window.__mlMapTimer);"
-        onerror="showMlMapFallback();"></iframe>
       <a class="ml-map-link" target="_blank" rel="noopener"
-         href="https://www.google.com/maps/search/?api=1&query=Phuong+My+Lam+Tuyen+Quang">Mở bản đồ chi tiết Google Maps →</a>
+         href="https://www.google.com/maps/search/?api=1&query=21.800,105.275">Mở bản đồ chi tiết Google Maps →</a>
     </div>
   </aside>
 
@@ -1192,6 +1192,7 @@
     if (!Array.isArray(syncQueue)) syncQueue = [];
     let isDrainingQueue = false;
     let isPullingDrive = false;
+    let mlMapInstance = null;
 
     function persist(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
     function escapeHtml(str) {
@@ -1256,7 +1257,7 @@
       const list = [];
       for (let y = MIN_START_YEAR; y <= endStart; y++) list.push(`${y}-${y + 1}`);
       const sel = document.getElementById('sySelect');
-      if (sel) sel.innerHTML = list.map(sy => `<option value="${sy}" ${sy === currentSchoolYear ? 'selected' : ''}>${sy}${sy === realSy ? ' (Hiện tại)' : ''}</option>`).join('');
+      if (sel) sel.innerHTML = list.map(sy => `<option value="${sy}" ${sy === currentSchoolYear ? 'selected' : ''}>${sy}</option>`).join('');
       const badge = document.getElementById('homeYearBadge');
       if (badge) badge.textContent = `Năm học ${currentSchoolYear}`;
       const heroYear = document.getElementById('mlHeroYear');
@@ -1436,8 +1437,8 @@
     }
 
     function initWeekDropdown() {
-      const sel = document.getElementById('selectTuan'), real = detectCurrentSchoolWeek();
-      sel.innerHTML = Array.from({ length: 35 }, (_, i) => i + 1).map(w => `<option value="${w}" ${w === currentTuan ? 'selected' : ''}>Tuần ${w}${w === real ? ' (Hiện tại)' : ''}</option>`).join('');
+      const sel = document.getElementById('selectTuan');
+      sel.innerHTML = Array.from({ length: 35 }, (_, i) => i + 1).map(w => `<option value="${w}" ${w === currentTuan ? 'selected' : ''}>Tuần ${w}</option>`).join('');
       document.getElementById('homeWeekBadge').textContent = `Tuần ${currentTuan}`;
     }
     function jumpToCurrentWeek() { currentTuan = detectCurrentSchoolWeek(); document.getElementById('selectTuan').value = String(currentTuan); onFilterChange(); }
@@ -1467,6 +1468,7 @@
       document.getElementById('mlSideLeft').style.display = show ? 'flex' : 'none';
       document.getElementById('mlSideRight').style.display = show ? 'flex' : 'none';
       document.body.classList.toggle('ml-balanced-layout', show);
+      if (show && mlMapInstance) setTimeout(() => mlMapInstance.invalidateSize(), 150);
     }
     function goHome() {
       currentView = 'home';
@@ -1476,6 +1478,7 @@
       document.getElementById('btnNavHome').classList.add('active-home');
       document.getElementById('selectLop').value = ''; currentLop = '';
       updateSideRailsVisibility();
+      initMyLamMap();
       if (currentHomeRoleTab === 'gvbm') renderGvbmHomeList(); else renderHomeView();
     }
     function switchHomeRoleTab(role) {
@@ -1958,8 +1961,7 @@
     async function downloadAssignmentTemplateXlsx() {
       const wb = new ExcelJS.Workbook();
       const ws = wb.addWorksheet('PhanCong');
-      const headers = ['Họ tên', 'Vai trò', 'Lớp CN', 'Môn dạy', 'Lớp dạy', 'Gmail'];
-      ws.addRow(headers);
+      ws.addRow(['Họ tên', 'Vai trò', 'Lớp CN', 'Môn dạy', 'Lớp dạy', 'Gmail']);
       ws.getRow(1).font = { name: 'Times New Roman', size: 11, bold: true };
 
       const accByGv = {};
@@ -2201,17 +2203,48 @@
         document.getElementById('mlWeatherMeta').textContent = `Độ ẩm: ${cur.relative_humidity_2m}% • Gió: ${Math.round(cur.wind_speed_10m)} km/h`;
       } catch (e) { document.getElementById('mlWeatherDesc').textContent = 'Không tải được'; }
     }
-    function showMlMapFallback() {
-      const frame = document.getElementById('mlMapFrame');
-      const box = document.getElementById('mlMapFallback');
-      if (frame) frame.style.display = 'none';
-      if (box) box.style.display = 'block';
+
+    function initMyLamMap() {
+      const box = document.getElementById('mlMapCanvas');
+      const fb = document.getElementById('mlMapFallback');
+      if (!box) return;
+      if (!window.L) { if (fb) fb.style.display = 'block'; return; }
+
+      if (!mlMapInstance) {
+        mlMapInstance = L.map(box, { zoomControl: true, attributionControl: false }).setView([21.80, 105.275], 14);
+        const sources = [
+          'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+          'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+        ];
+        let srcIdx = 0;
+        let loaded = 0;
+
+        const attachLayer = () => {
+          const layer = L.tileLayer(sources[srcIdx], { maxZoom: 18, subdomains: 'abc' });
+          let layerErrors = 0;
+          layer.on('tileload', () => {
+            loaded++;
+            if (fb) fb.style.display = 'none';
+          });
+          layer.on('tileerror', () => {
+            layerErrors++;
+            if (loaded === 0 && layerErrors >= 3 && srcIdx + 1 < sources.length) {
+              mlMapInstance.removeLayer(layer);
+              srcIdx++;
+              attachLayer();
+            } else if (loaded === 0 && fb) {
+              fb.style.display = 'block';
+            }
+          });
+          layer.addTo(mlMapInstance);
+        };
+
+        attachLayer();
+        L.marker([21.80, 105.275]).addTo(mlMapInstance).bindPopup('TH Mỹ Lâm');
+      }
+      setTimeout(() => { try { mlMapInstance.invalidateSize(); } catch (e) {} }, 250);
     }
-    window.__mlMapTimer = setTimeout(function () {
-      const frame = document.getElementById('mlMapFrame');
-      if (!frame) return;
-      try { if (!frame.contentWindow || frame.clientHeight === 0) showMlMapFallback(); } catch (e) {}
-    }, 3500);
+
     function updateHeroClock() {
       const el = document.getElementById('mlHeroClock');
       if (el) el.textContent = new Date().toLocaleString('vi-VN', { weekday: 'long', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -2219,13 +2252,13 @@
 
     window.addEventListener('online', () => { drainSyncQueue().then(() => pullFromGoogleDrive(false)); });
     window.addEventListener('DOMContentLoaded', async () => {
-      initSchoolYearSelector(); initWeekDropdown(); initGoogleSignIn(); updateHeroClock(); loadMyLamWeather();
+      initSchoolYearSelector(); initWeekDropdown(); initGoogleSignIn(); updateHeroClock(); loadMyLamWeather(); initMyLamMap();
       if (gdriveConfig.gasUrl) {
         setStatus('online', 'Đã cấu hình Google Drive');
         await drainSyncQueue();
         await pullFromGoogleDrive(false);
       } else setStatus('local', 'Lưu cục bộ');
-      restoreSavedSession(); updateSideRailsVisibility();
+      restoreSavedSession(); updateSideRailsVisibility(); initMyLamMap();
     });
     window.addEventListener('resize', updateSideRailsVisibility);
     setInterval(() => {
