@@ -810,6 +810,9 @@
       const d = addDays(new Date(+p[2], +p[1] - 1, +p[0]), offset);
       return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
     }
+    function buildSlotKey(dayIndex, code, tiet) {
+      return `${Number(dayIndex)}_${String(code).toUpperCase()}_${Number(tiet)}`;
+    }
 
     let currentSchoolYear = getRealSchoolYear();
     window.currentSchoolYear = currentSchoolYear;
@@ -1089,15 +1092,6 @@
       else if (currentLop) renderLedger();
     }
     function jumpToCurrentWeek() { currentTuan = detectCurrentSchoolWeek(); initWeekDropdown(); onLedgerWeekChange(currentTuan); }
-    function onFilterChange() {
-      const sel = document.getElementById('ledgerWeekSelect');
-      if (sel) currentTuan = +sel.value || currentTuan;
-      document.getElementById('homeWeekBadge').textContent = `Tuần ${currentTuan}`;
-      if (gdriveConfig.gasUrl) pullFromGoogleDrive(false);
-      if (currentView === 'home') { if (currentHomeRoleTab === 'gvbm') renderGvbmHomeList(); else renderHomeView(); }
-      else if (currentView === 'gvbm' && currentSelectedGvbm) renderGvbmLedger();
-      else if (currentLop) renderLedger();
-    }
     function getAssignedGvcnForClass(cls) { return (bghConfig.gvcn && bghConfig.gvcn[cls]) || ''; }
     function getAssignedTeacherForSubject(cls, mon) { const f = (bghConfig.gvbm || []).find(r => r.cls === cls && r.mon === mon); return f ? f.gv : getAssignedGvcnForClass(cls); }
     function getDaysStructureForClass(cls) {
@@ -1184,7 +1178,7 @@
         const dayText = shortD ? `${d.label}<br>${shortD}` : d.label;
         let isFirst = true;
         const appendSlot = (slotDef, code, idx) => {
-          const slotKey = `${d.dayIndex}_${code}_${idx + 1}`, saved = wd.slots[slotKey] || {};
+          const slotKey = buildSlotKey(d.dayIndex, code, slotDef.tiet || (idx + 1)), saved = wd.slots[slotKey] || {};
           const mon = saved.mon !== undefined ? saved.mon : (slotDef.defaultMon || ''), gv = saved.giaoVien || '';
           const masked = !isBgh() && currentUser?.homeroomClass !== currentLop && !canEditSubjectSlot(currentLop, mon);
           if (!d.isExtra && mon) { total++; if (String(saved.tenBai || '').trim()) filled++; if (gv && String(saved.tenBai || '').trim()) signed++; }
@@ -1193,7 +1187,7 @@
           const sigHtml = (!masked && gv) ? `<div class="sig-cell">${sigStore[gv] ? `<img src="${sigStore[gv]}" class="sig-img">` : `<span class="sig-ink">${escapeHtml(gv.split(' ').pop())}</span>`}<span class="sig-name">${escapeHtml(gv)}</span></div>` : '';
           const opts = ['<option value=""></option>'].concat(SUBJECTS_GDPT2018.map(m => `<option value="${escapeHtml(m)}" ${m === mon ? 'selected' : ''}>${escapeHtml(m)}</option>`)).join('');
           tr.innerHTML += `<td class="text-center">${slotDef.tiet}</td><td class="mon-cell">${masked ? '<span style="color:#94a3b8;font-style:italic;">(Ẩn)</span>' : `<select class="mon-inline-select" onchange="event.stopPropagation(); updateSlotSubject('${slotKey}', this.value)">${opts}</select>`}</td><td class="text-center">${masked ? '' : escapeHtml(saved.tietKHMH || '')}</td><td class="text-left">${masked ? '' : escapeHtml(saved.tenBai || '')}</td><td class="text-left">${masked ? '' : escapeHtml(saved.dieuChinh || '')}</td><td class="text-center">${masked ? '' : escapeHtml(saved.hsVang || '')}</td><td class="text-left">${masked ? '' : escapeHtml(saved.nhanXet || '')}</td><td class="gv-col-cell">${sigHtml}</td>`;
-          if (!masked) tr.addEventListener('click', e => { if (e.target.tagName !== 'SELECT') openSlotEditor(currentLop, slotKey, d.label.replace(/<br>/g, ' '), code === 'S' ? 'Sáng' : 'Chiều', slotDef.tiet, slotDef.defaultMon); });
+          if (!masked) tr.addEventListener('click', e => { if (e.target.tagName !== 'SELECT') openSlotEditor(currentLop, slotKey, d.label.replace(/<br>/g, ' '), code === 'S' ? 'Sáng' : 'Chiều', slotDef.tiet, slotDef.defaultMon, d.dayIndex, code); });
           tbody.appendChild(tr);
         };
         d.morning.forEach((s, i) => appendSlot(s, 'S', i));
@@ -1252,6 +1246,28 @@
       const list = Array.from(s).sort((a, b) => a.localeCompare(b, 'vi'));
       return isBgh() ? list : list.filter(n => currentUser && n === currentUser.gvName);
     }
+    function getGvbmRowsForWeek(gvName, week, visibleClasses) {
+      const rows = [];
+      for (let dIdx = 0; dIdx < 5; dIdx++) {
+        const dBase = DAYS_BASE[dIdx];
+        visibleClasses.forEach(cls => {
+          if (gvbmSkipped.has(cls)) return;
+          const wd = storeData[`${cls}_${week}`];
+          const ds = getDaysStructureForClass(cls)[dIdx];
+          if (!ds) return;
+          [['S', ds.morning], ['C', ds.afternoon]].forEach(([code, list]) => {
+            (list || []).forEach((def, idx) => {
+              const slotKey = buildSlotKey(dIdx, code, def.tiet || (idx + 1));
+              const saved = wd?.slots?.[slotKey] || {};
+              const mon = String(saved.mon !== undefined ? saved.mon : (def.defaultMon || '')).trim();
+              const assignedGv = String(saved.giaoVien || getAssignedTeacherForSubject(cls, mon) || '').trim();
+              if (mon && assignedGv === gvName) rows.push({ dIdx, dBase, cls, slotKey, code, def, mon, saved });
+            });
+          });
+        });
+      }
+      return rows;
+    }
     function renderGvbmHomeList() {
       const box = document.getElementById('homeGvbmContainer');
       const kw = (document.getElementById('homeClassFilterInput').value || '').trim().toLowerCase();
@@ -1279,25 +1295,16 @@
       let total = 0, filled = 0, signed = 0;
       const visibleClasses = getVisibleClasses();
       document.getElementById('gvbmClassPicker').innerHTML = '<strong>Lọc lớp:</strong> ' + visibleClasses.map(c => `<label style="cursor:pointer;"><input type="checkbox" ${gvbmSkipped.has(c) ? '' : 'checked'} onchange="if(gvbmSkipped.has('${c}')) gvbmSkipped.delete('${c}'); else gvbmSkipped.add('${c}'); renderGvbmLedger();"> ${escapeHtml(c)}</label>`).join('');
+      const allRows = getGvbmRowsForWeek(currentSelectedGvbm, currentTuan, visibleClasses);
       for (let dIdx = 0; dIdx < 5; dIdx++) {
-        const dBase = DAYS_BASE[dIdx], dayText = `${dBase.label}<br>${formatShortDate(fromStr, dBase.dateOffset)}`, rows = [];
-        visibleClasses.forEach(cls => {
-          if (gvbmSkipped.has(cls)) return;
-          const wd = storeData[`${cls}_${currentTuan}`], ds = getDaysStructureForClass(cls)[dIdx];
-          if (!ds) return;
-          [['S', ds.morning], ['C', ds.afternoon]].forEach(([code, list]) => (list || []).forEach((def, idx) => {
-            const slotKey = `${dIdx}_${code}_${idx + 1}`, saved = wd?.slots?.[slotKey] || {};
-            const mon = String(saved.mon !== undefined ? saved.mon : (def.defaultMon || '')).trim();
-            if (mon && String(saved.giaoVien || getAssignedTeacherForSubject(cls, mon)).trim() === currentSelectedGvbm) rows.push({ cls, slotKey, code, def, mon, saved });
-          }));
-        });
+        const dBase = DAYS_BASE[dIdx], dayText = `${dBase.label}<br>${formatShortDate(fromStr, dBase.dateOffset)}`, rows = allRows.filter(r => r.dIdx === dIdx);
         const tbody = document.createElement('tbody'); tbody.className = 'day-group' + (dBase.breakBeforePrint ? ' page-break-before' : '');
         if (!rows.length) tbody.innerHTML = `<tr class="slot-row"><td class="day-cell">${dayText}</td><td colspan="9" class="text-center" style="color:#94a3b8;font-style:italic;">Không có tiết</td></tr>`;
         else rows.forEach((r, i) => {
           total++; if (String(r.saved.tenBai || '').trim()) filled++; if (r.saved.giaoVien && String(r.saved.tenBai || '').trim()) signed++;
           const tr = document.createElement('tr'); tr.className = 'slot-row';
           tr.innerHTML = `${i === 0 ? `<td class="day-cell" rowspan="${rows.length}">${dayText}</td>` : ''}<td class="text-center"><b>${escapeHtml(r.cls)}</b></td><td class="text-center">${r.def.tiet}</td><td class="text-center">${escapeHtml(r.mon)}</td><td class="text-center">${escapeHtml(r.saved.tietKHMH || '')}</td><td class="text-left">${escapeHtml(r.saved.tenBai || '')}</td><td class="text-left">${escapeHtml(r.saved.dieuChinh || '')}</td><td class="text-center">${escapeHtml(r.saved.hsVang || '')}</td><td class="text-left">${escapeHtml(r.saved.nhanXet || '')}</td><td class="gv-col-cell">${r.saved.giaoVien ? `<div class="sig-cell">${sigStore[r.saved.giaoVien] ? `<img src="${sigStore[r.saved.giaoVien]}" class="sig-img">` : `<span class="sig-ink">${escapeHtml(r.saved.giaoVien.split(' ').pop())}</span>`}<span class="sig-name">${escapeHtml(r.saved.giaoVien)}</span></div>` : ''}</td>`;
-          tr.onclick = () => openSlotEditor(r.cls, r.slotKey, dBase.label, r.code === 'S' ? 'Sáng' : 'Chiều', r.def.tiet, r.def.defaultMon);
+          tr.onclick = () => openSlotEditor(r.cls, r.slotKey, dBase.label, r.code === 'S' ? 'Sáng' : 'Chiều', r.def.tiet, r.def.defaultMon, dIdx, r.code);
           tbody.appendChild(tr);
         });
         table.appendChild(tbody);
@@ -1320,14 +1327,10 @@
       const drafts = safeJsonParse(localStorage.getItem(DRAFTS_KEY), {});
       const key = `${currentSchoolYear}_${currentEditingSlot.cls}_${currentTuan}_${currentEditingSlot.slotKey}`;
       drafts[key] = {
-        mon: document.getElementById('editMon').value,
-        tietKHMH: document.getElementById('editTietKHMH').value,
-        tenBai: document.getElementById('editTenBai').value,
-        dieuChinh: document.getElementById('editDieuChinh').value,
-        hsVang: document.getElementById('editHsVang').value,
-        nhanXet: document.getElementById('editNhanXet').value,
-        giaoVien: document.getElementById('editGiaoVien').value,
-        updatedAt: Date.now()
+        mon: document.getElementById('editMon').value, tietKHMH: document.getElementById('editTietKHMH').value,
+        tenBai: document.getElementById('editTenBai').value, dieuChinh: document.getElementById('editDieuChinh').value,
+        hsVang: document.getElementById('editHsVang').value, nhanXet: document.getElementById('editNhanXet').value,
+        giaoVien: document.getElementById('editGiaoVien').value, updatedAt: Date.now()
       };
       persist(DRAFTS_KEY, drafts);
     }
@@ -1337,13 +1340,13 @@
       persist(DRAFTS_KEY, drafts);
     }
 
-    function openSlotEditor(cls, slotKey, dayLabel, sessLabel, tiet, defaultMon) {
+    function openSlotEditor(cls, slotKey, dayLabel, sessLabel, tiet, defaultMon, dayIndex, sessionCode) {
       const wd = ensureWeekData(cls, currentTuan), saved = wd.slots[slotKey] || {};
       const drafts = safeJsonParse(localStorage.getItem(DRAFTS_KEY), {});
       const draft = drafts[`${currentSchoolYear}_${cls}_${currentTuan}_${slotKey}`];
       const src = (draft && draft.updatedAt) ? Object.assign({}, saved, draft) : saved;
       const mon = src.mon !== undefined ? src.mon : (defaultMon || '');
-      currentEditingSlot = { cls, slotKey, defaultMon };
+      currentEditingSlot = { cls, slotKey, defaultMon, dayIndex, sessionCode, tiet };
       document.getElementById('slotModalTitle').textContent = `📝 Lớp ${cls} • ${dayLabel} • ${sessLabel} Tiết ${tiet}`;
       document.getElementById('editMon').innerHTML = '<option value="">-- Chọn môn --</option>' + SUBJECTS_GDPT2018.map(m => `<option value="${escapeHtml(m)}" ${m === mon ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('');
       document.getElementById('editTietKHMH').value = src.tietKHMH || '';
@@ -1352,7 +1355,7 @@
       document.getElementById('editHsVang').value = src.hsVang || '';
       document.getElementById('editNhanXet').value = src.nhanXet || '';
       const gvDefault = src.giaoVien || (isBgh() ? getAssignedTeacherForSubject(cls, mon) : (currentUser?.gvName || ''));
-      const gvChoices = isBgh() ? gvList : [currentUser?.gvName || ''].filter(Boolean);
+      const gvChoices = isBgh() ? gvList : Array.from(new Set([currentUser?.gvName, currentSelectedGvbm, gvDefault].filter(Boolean)));
       document.getElementById('editGiaoVien').innerHTML = '<option value="">-- Chọn GV ký --</option>' + gvChoices.map(g => `<option value="${escapeHtml(g)}" ${g === gvDefault ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('');
       document.getElementById('slotModal').classList.add('open');
     }
@@ -1413,7 +1416,8 @@
         mon: newMon, tietKHMH: document.getElementById('editTietKHMH').value.trim(),
         tenBai: document.getElementById('editTenBai').value.trim(), dieuChinh: document.getElementById('editDieuChinh').value.trim(),
         hsVang: document.getElementById('editHsVang').value.trim(), nhanXet: document.getElementById('editNhanXet').value.trim(),
-        giaoVien: document.getElementById('editGiaoVien').value, updatedAt: new Date().toISOString()
+        giaoVien: document.getElementById('editGiaoVien').value || currentSelectedGvbm || currentUser?.gvName || '',
+        updatedAt: new Date().toISOString()
       };
       wd.slots[slotKey] = slotData;
       if (newMon !== prevMon) propagateSubjectFromWeek(cls, currentTuan + 1, slotKey, newMon);
@@ -1424,7 +1428,7 @@
       enqueueDriveSync(payload, 'Đã đồng bộ tiết học');
       closeModal('slotModal');
       if (currentView === 'gvbm') renderGvbmLedger(); else renderLedger();
-      showToast('💾 Đã nhớ tạm & đang đồng bộ ngay!');
+      showToast('💾 Đã đồng bộ tiết sang Sổ lớp & Drive!');
     }
     function clearCurrentSlot() {
       if (!currentEditingSlot) return;
@@ -1612,12 +1616,10 @@
       const ws = wb.addWorksheet('PhanCong');
       ws.addRow(['Họ tên', 'Vai trò', 'Lớp CN', 'Môn dạy', 'Lớp dạy', 'Gmail']);
       ws.getRow(1).font = { name: 'Times New Roman', size: 11, bold: true };
-
       const accByGv = {};
       Object.values(userAccounts || {}).forEach(acc => { if (acc?.gvName) accByGv[String(acc.gvName).trim().toLowerCase()] = acc; });
       const gvcnByGv = {};
       Object.entries(bghConfig.gvcn || {}).forEach(([cls, gv]) => { if (gv) gvcnByGv[String(gv).trim().toLowerCase()] = cls; });
-
       const names = Array.from(new Set([...(gvList || []), ...(bghLeaders || []).map(l => l.name)])).filter(Boolean);
       names.forEach(name => {
         const k = name.trim().toLowerCase();
@@ -1631,93 +1633,55 @@
         ws.addRow([name, role, cnCls, subs, clss, email]);
       });
       if (!names.length) ws.addRow(['Nguyễn Văn A', 'GV', '4A1', '', '', 'nguyenvana@gmail.com']);
-
       ws.columns.forEach(col => { col.width = 24; });
       const buf = await wb.xlsx.writeBuffer();
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-      a.download = `Bieu_Mau_Phan_Cong_${currentSchoolYear}.xlsx`;
-      a.click();
+      a.download = `Bieu_Mau_Phan_Cong_${currentSchoolYear}.xlsx`; a.click();
       showToast('📊 Đã tải biểu mẫu Excel (.XLSX).');
     }
 
     async function importAssignmentTemplateXlsx(e) {
       const file = e?.target?.files?.[0]; if (!file) return;
       try {
-        const wb = new ExcelJS.Workbook();
-        await wb.xlsx.load(await file.arrayBuffer());
+        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
         const defaultHash = await sha256Hex('123456');
         let imported = 0;
-
-        const nextGvcn = {};
-        const nextGvbm = [];
-
+        const nextGvcn = {}, nextGvbm = [];
         wb.eachSheet(ws => {
           for (let r = 2; r <= ws.rowCount; r++) {
-            const row = ws.getRow(r);
-            const name = cellToText(row.getCell(1).value);
+            const row = ws.getRow(r), name = cellToText(row.getCell(1).value);
             if (!name) continue;
             const roleRaw = cellToText(row.getCell(2).value).toUpperCase();
             const cnCls = cellToText(row.getCell(3).value).toUpperCase();
             const subs = cellToText(row.getCell(4).value).split(',').map(s => s.trim()).filter(Boolean);
             const teachCls = cellToText(row.getCell(5).value).split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
             const email = cellToText(row.getCell(6).value).toLowerCase();
-
             if (!gvList.includes(name)) gvList.push(name);
             if (roleRaw.includes('HIỆU TRƯỞNG')) {
               const rLabel = roleRaw.includes('PHÓ') ? 'PHÓ HIỆU TRƯỞNG' : 'HIỆU TRƯỞNG';
               if (!bghLeaders.some(l => l.name === name)) bghLeaders.push({ name, role: rLabel });
             }
-
-            [cnCls, ...teachCls].filter(Boolean).forEach(cls => {
-              if (!ALL_CLASSES.includes(cls)) ALL_CLASSES.push(cls);
-            });
-
-            if (cnCls) {
-              nextGvcn[cnCls] = name;
-            } else {
-              teachCls.forEach(cls => {
-                subs.forEach(mon => {
-                  if (!nextGvbm.some(x => x.cls === cls && x.mon === mon && x.gv === name)) {
-                    nextGvbm.push({ cls, mon, gv: name });
-                  }
-                });
-              });
-            }
-
+            [cnCls, ...teachCls].filter(Boolean).forEach(cls => { if (!ALL_CLASSES.includes(cls)) ALL_CLASSES.push(cls); });
+            if (cnCls) nextGvcn[cnCls] = name;
+            else teachCls.forEach(cls => subs.forEach(mon => { if (!nextGvbm.some(x => x.cls === cls && x.mon === mon && x.gv === name)) nextGvbm.push({ cls, mon, gv: name }); }));
             if (email) {
               const old = userAccounts[email];
-              userAccounts[email] = {
-                email,
-                passwordHash: old?.passwordHash || defaultHash,
-                gvName: name,
-                homeroomClass: cnCls || '',
-                subjects: cnCls ? [] : subs,
-                classes: cnCls ? [] : teachCls
-              };
+              userAccounts[email] = { email, passwordHash: old?.passwordHash || defaultHash, gvName: name, homeroomClass: cnCls || '', subjects: cnCls ? [] : subs, classes: cnCls ? [] : teachCls };
             }
             imported++;
           }
         });
-
         ALL_CLASSES.sort((a, b) => a.localeCompare(b, 'vi'));
         bghConfig.gvcn = Object.assign({}, bghConfig.gvcn || {}, nextGvcn);
         bghConfig.gvbm = nextGvbm.length ? nextGvbm : (bghConfig.gvbm || []);
         sanitizeGvcnFromGvbm();
-
-        persist(K.classes, ALL_CLASSES); persist(K.gvlist, gvList); persist(K.leaders, bghLeaders);
-        persist(K.bghCfg, bghConfig); persist(K.accounts, userAccounts); saveYearSnapshot();
-
-        refreshToolbarClassSelect(); renderBghClassManager(); renderAdminStaffAndLeaders();
-        renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderHomeView();
-
+        persist(K.classes, ALL_CLASSES); persist(K.gvlist, gvList); persist(K.leaders, bghLeaders); persist(K.bghCfg, bghConfig); persist(K.accounts, userAccounts); saveYearSnapshot();
+        refreshToolbarClassSelect(); renderBghClassManager(); renderAdminStaffAndLeaders(); renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderHomeView();
         if (gdriveConfig.gasUrl) await pushToGoogleDrive(false);
         showToast(`📥 Đã đồng bộ ${imported} dòng (Tab 1, 2, 3, 4, 5)!`);
-      } catch (err) {
-        alert('Lỗi đọc file Excel (.XLSX): ' + err.message);
-      } finally {
-        if (e?.target) e.target.value = '';
-      }
+      } catch (err) { alert('Lỗi đọc file Excel (.XLSX): ' + err.message); }
+      finally { if (e?.target) e.target.value = ''; }
     }
 
     function openCleanPrintWindow() { window.print(); }
@@ -1748,49 +1712,124 @@
       const name = wd?.bghLeader || bghLeaders[0]?.name || '';
       return bghLeaders.find(l => l.name === name) || bghLeaders[0] || { name: '', role: 'HIỆU TRƯỞNG' };
     }
+    function addSignatureImageToSheet(wb, ws, dataUrl, colZeroIdx, rowOneIdx, maxW, maxH) {
+      if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) return false;
+      const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i);
+      if (!match) return false;
+      const ext = match[1].toLowerCase() === 'jpg' ? 'jpeg' : match[1].toLowerCase();
+      const imgId = wb.addImage({ base64: match[2], extension: ext });
+      ws.addImage(imgId, { tl: { col: colZeroIdx + 0.12, row: rowOneIdx - 0.92 }, ext: { width: maxW, height: maxH }, editAs: 'oneCell' });
+      return true;
+    }
+
     async function downloadExcel() {
       const from = +document.getElementById('xlsFrom').value || 1, to = +document.getElementById('xlsTo').value || from;
       const skipEmpty = document.getElementById('xlsSkipEmpty').checked, isGvbm = currentView === 'gvbm' && !!currentSelectedGvbm;
       if (!isGvbm && !currentLop) { showToast('Hãy mở 1 lớp hoặc Sổ GVBM trước.'); return; }
       const wb = new ExcelJS.Workbook(), FONT = 'Times New Roman';
       const borderThin = { style: 'thin', color: { argb: 'FF000000' } }, borderMed = { style: 'medium', color: { argb: 'FF000000' } }, borderDot = { style: 'dotted', color: { argb: 'FF4B5563' } };
+      const widthsClass = [12, 7, 15, 7, 34, 28, 9, 18, 22], widthsGvbm = [12, 9, 7, 14, 7, 32, 26, 8, 16, 22];
       let exported = 0;
+
       for (let w = Math.min(from, to); w <= Math.max(from, to); w++) {
-        const monD = mondayOfWeek(w), wd = (!isGvbm && currentLop) ? storeData[`${currentLop}_${w}`] : null;
+        const monD = mondayOfWeek(w), wd = (!isGvbm && currentLop) ? ensureWeekData(currentLop, w) : null;
         const fromStr = wd?.fromDate || fmtVn(monD), toStr = wd?.toDate || fmtVn(addDays(monD, 4));
-        const lastCol = isGvbm ? 'J' : 'I';
-        const ws = wb.addWorksheet(`Tuan ${w}`, { pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
-        const rTop = ws.addRow([isGvbm ? `GVBM: ${currentSelectedGvbm}` : `LỚP: ${currentLop} (${currentSchoolYear})`]); ws.mergeCells(`A${rTop.number}:${lastCol}${rTop.number}`);
-        const rTitle = ws.addRow([`TUẦN: ${w} - SỔ GHI ĐẦU BÀI`]); ws.mergeCells(`A${rTitle.number}:${lastCol}${rTitle.number}`);
-        const rDate = ws.addRow([`Từ ngày: ${fromStr}   Đến ngày: ${toStr}`]); ws.mergeCells(`A${rDate.number}:${lastCol}${rDate.number}`);
+        const colWidths = isGvbm ? widthsGvbm : widthsClass, lastCol = isGvbm ? 'J' : 'I';
+        const ws = wb.addWorksheet(`Tuan ${w}`, {
+          views: [{ showGridLines: true }],
+          pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.3, right: 0.3, top: 0.35, bottom: 0.35, header: 0.2, footer: 0.2 } }
+        });
+        ws.columns = colWidths.map(width => ({ width }));
+
+        const rTop = ws.addRow([isGvbm ? `GVBM: ${currentSelectedGvbm.toUpperCase()}` : `LỚP: ${currentLop}`]);
+        ws.mergeCells(`A${rTop.number}:${lastCol}${rTop.number}`); rTop.getCell(1).font = { name: FONT, size: 11, bold: true };
+        const rTitle = ws.addRow([isGvbm ? `SỔ GHI ĐẦU BÀI GIÁO VIÊN BỘ MÔN - TUẦN ${w}` : `SỔ GHI ĐẦU BÀI - TUẦN ${w}`]);
+        ws.mergeCells(`A${rTitle.number}:${lastCol}${rTitle.number}`); rTitle.getCell(1).font = { name: FONT, size: 13, bold: true }; rTitle.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+        const rDate = ws.addRow([`Từ ngày: ${fromStr}    Đến ngày: ${toStr}`]);
+        ws.mergeCells(`A${rDate.number}:${lastCol}${rDate.number}`); rDate.getCell(1).font = { name: FONT, size: 11, italic: true }; rDate.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+
+        const headers = isGvbm
+          ? ['Thứ, ngày', 'Lớp', 'Tiết TKB', 'Môn/HĐ', 'Tiết KHMH', 'Tên bài học, chủ đề/ HĐGD', 'Nội dung điều chỉnh, bổ sung', 'HS vắng', 'Nhận xét', 'Chữ ký, họ tên GV']
+          : ['Thứ, ngày', 'Tiết theo TKB', 'Môn/HĐ', 'Tiết theo KHMH', 'Tên bài học, chủ đề/ HĐGD; nội dung công việc', 'Nội dung điều chỉnh, bổ sung (nếu có)', 'HS vắng', 'Nhận xét giờ học', 'Chữ ký, họ tên GV'];
+        const rHead = ws.addRow(headers); rHead.height = 30;
+        rHead.eachCell(c => { c.font = { name: FONT, size: 10.5, bold: true }; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = { top: borderMed, bottom: borderThin, left: borderThin, right: borderThin }; });
+        const rNum = ws.addRow(headers.map((_, i) => `(${i + 1})`));
+        rNum.eachCell(c => { c.font = { name: FONT, size: 9.5, italic: true }; c.alignment = { horizontal: 'center', vertical: 'middle' }; c.border = { top: borderThin, bottom: borderMed, left: borderThin, right: borderThin }; });
+
         let total = 0, filled = 0, signed = 0;
-        const days = getDaysStructureForClass(currentLop || '4A4');
-        for (const d of days) {
-          const startRow = ws.rowCount + 1;
-          const list = [...d.morning.map((s, i) => ({ code: 'S', s, i })), ...d.afternoon.map((s, i) => ({ code: 'C', s, i }))];
-          for (const item of list) {
-            const saved = wd?.slots?.[`${d.dayIndex}_${item.code}_${item.i + 1}`] || {};
-            const mon = saved.mon !== undefined ? saved.mon : item.s.defaultMon;
-            if (!d.isExtra && mon) { total++; if (saved.tenBai) filled++; if (saved.giaoVien && saved.tenBai) signed++; }
-            const row = ws.addRow([d.label.replace(/<br>/g, '\n'), item.s.tiet, mon, saved.tietKHMH || '', saved.tenBai || '', saved.dieuChinh || '', saved.hsVang || '', saved.nhanXet || '', saved.giaoVien || '']);
-            row.eachCell(c => { c.font = { name: FONT, size: 10 }; c.border = { top: borderDot, bottom: borderDot, left: borderThin, right: borderThin }; });
+        if (isGvbm) {
+          const allRows = getGvbmRowsForWeek(currentSelectedGvbm, w, getVisibleClasses());
+          for (let dIdx = 0; dIdx < 5; dIdx++) {
+            const dBase = DAYS_BASE[dIdx], dayText = `${dBase.label.replace(/<br>/g, '\n')}\n${formatShortDate(fromStr, dBase.dateOffset)}`;
+            const dayRows = allRows.filter(r => r.dIdx === dIdx), startRow = ws.rowCount + 1;
+            if (!dayRows.length) {
+              const row = ws.addRow([dayText, '', '', '', '', 'Không có tiết', '', '', '', '']); row.height = 24;
+              row.eachCell(c => { c.font = { name: FONT, size: 10, italic: true }; c.border = { top: borderMed, bottom: borderMed, left: borderThin, right: borderThin }; });
+              continue;
+            }
+            for (const r of dayRows) {
+              total++; if (String(r.saved.tenBai || '').trim()) filled++;
+              const gv = r.saved.giaoVien || currentSelectedGvbm;
+              if (gv && String(r.saved.tenBai || '').trim()) signed++;
+              const row = ws.addRow([dayText, r.cls, r.def.tiet, r.mon, r.saved.tietKHMH || '', r.saved.tenBai || '', r.saved.dieuChinh || '', r.saved.hsVang || '', r.saved.nhanXet || '', gv]);
+              const maxLen = Math.max(String(r.saved.tenBai || '').length, String(r.saved.dieuChinh || '').length, String(r.saved.nhanXet || '').length);
+              row.height = Math.max(28, Math.ceil(maxLen / 28) * 16 + 8);
+              row.eachCell((c, ci) => { c.font = { name: FONT, size: 10 }; c.alignment = { horizontal: (ci === 6 || ci === 7 || ci === 9) ? 'left' : 'center', vertical: 'middle', wrapText: true }; c.border = { top: borderDot, bottom: borderDot, left: borderThin, right: borderThin }; });
+              if (gv && sigStore[gv]) addSignatureImageToSheet(wb, ws, sigStore[gv], 9, row.number, 42, 18);
+            }
+            if (ws.rowCount > startRow) ws.mergeCells(startRow, 1, ws.rowCount, 1);
+            ws.getCell(startRow, 1).alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            for (let rr = startRow; rr <= ws.rowCount; rr++) ws.getCell(rr, 1).border = { top: rr === startRow ? borderMed : borderDot, bottom: rr === ws.rowCount ? borderMed : borderDot, left: borderThin, right: borderThin };
           }
-          if (ws.rowCount > startRow) ws.mergeCells(startRow, 1, ws.rowCount, 1);
-          ws.getCell(startRow, 1).border = { top: borderMed, bottom: borderMed, left: borderThin, right: borderThin };
+        } else {
+          const days = getDaysStructureForClass(currentLop);
+          for (const d of days) {
+            const startRow = ws.rowCount + 1, shortD = d.isExtra ? '' : formatShortDate(fromStr, d.dateOffset);
+            const dayText = shortD ? `${d.label.replace(/<br>/g, '\n')}\n${shortD}` : d.label.replace(/<br>/g, '\n');
+            const items = [...d.morning.map((s, i) => ({ code: 'S', s, i })), ...(d.morning.length && d.afternoon.length ? [{ isDivider: true }] : []), ...d.afternoon.map((s, i) => ({ code: 'C', s, i }))];
+            for (const item of items) {
+              if (item.isDivider) {
+                const divRow = ws.addRow(['', '', '', '', '', '', '', '', '']); divRow.height = 8;
+                divRow.eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFAFAFA' } }; c.border = { top: borderDot, bottom: borderDot, left: borderThin, right: borderThin }; });
+                continue;
+              }
+              const slotKey = buildSlotKey(d.dayIndex, item.code, item.s.tiet || (item.i + 1)), saved = wd?.slots?.[slotKey] || {};
+              const mon = saved.mon !== undefined ? saved.mon : item.s.defaultMon, gv = saved.giaoVien || '';
+              if (!d.isExtra && mon) { total++; if (String(saved.tenBai || '').trim()) filled++; if (gv && String(saved.tenBai || '').trim()) signed++; }
+              const row = ws.addRow([dayText, item.s.tiet, mon, saved.tietKHMH || '', saved.tenBai || '', saved.dieuChinh || '', saved.hsVang || '', saved.nhanXet || '', gv]);
+              const maxLen = Math.max(String(saved.tenBai || '').length, String(saved.dieuChinh || '').length, String(saved.nhanXet || '').length);
+              row.height = Math.max(26, Math.ceil(maxLen / 28) * 16 + 8);
+              row.eachCell((c, ci) => { c.font = { name: FONT, size: 10 }; c.alignment = { horizontal: (ci === 5 || ci === 6 || ci === 8) ? 'left' : 'center', vertical: 'middle', wrapText: true }; c.border = { top: borderDot, bottom: borderDot, left: borderThin, right: borderThin }; });
+              if (gv && sigStore[gv]) addSignatureImageToSheet(wb, ws, sigStore[gv], 8, row.number, 42, 18);
+            }
+            if (ws.rowCount > startRow) ws.mergeCells(startRow, 1, ws.rowCount, 1);
+            ws.getCell(startRow, 1).alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            for (let rr = startRow; rr <= ws.rowCount; rr++) ws.getCell(rr, 1).border = { top: rr === startRow ? borderMed : borderDot, bottom: rr === ws.rowCount ? borderMed : borderDot, left: borderThin, right: borderThin };
+          }
         }
+
         if (skipEmpty && filled === 0) { wb.removeWorksheet(ws.id); continue; }
         exported++;
-        const sumRow = ws.addRow([`TỔNG KẾT TUẦN: Tổng số tiết: ${total} | Đã ghi bài: ${filled} | Đã ký: ${signed}`]);
-        ws.mergeCells(`A${sumRow.number}:${lastCol}${sumRow.number}`); sumRow.getCell(1).font = { name: FONT, size: 10.5, bold: true };
+        const sumRow = ws.addRow([`TỔNG KẾT TUẦN: Tổng số tiết: ${total} | Số tiết đã ghi bài: ${filled} | Số tiết đã có chữ ký GV: ${signed}`]);
+        ws.mergeCells(`A${sumRow.number}:${lastCol}${sumRow.number}`); sumRow.getCell(1).font = { name: FONT, size: 10.5, bold: true }; sumRow.height = 24;
+
         const actLd = getActiveBghForExport(currentLop, w, wd, isGvbm);
-        const rSig = ws.addRow([isGvbm ? currentSelectedGvbm : getAssignedGvcnForClass(currentLop), '', '', '', '', actLd.role || 'HIỆU TRƯỞNG', '', '', actLd.name || '']);
-        rSig.font = { name: FONT, size: 10.5, bold: true };
+        const leftName = isGvbm ? currentSelectedGvbm : getAssignedGvcnForClass(currentLop);
+        const rTitleSig = ws.addRow([isGvbm ? 'GIÁO VIÊN BỘ MÔN' : 'GIÁO VIÊN CHỦ NHIỆM', '', '', '', actLd.role || 'HIỆU TRƯỞNG', '', '', '', '']);
+        rTitleSig.font = { name: FONT, size: 10.5, bold: true }; rTitleSig.alignment = { horizontal: 'center', vertical: 'middle' };
+        const rSignImg = ws.addRow(['', '', '', '', '', '', '', '', '']); rSignImg.height = 46;
+        if (leftName && sigStore[leftName]) addSignatureImageToSheet(wb, ws, sigStore[leftName], 0, rSignImg.number, 96, 38);
+        if (actLd?.name && sigStore[actLd.name]) addSignatureImageToSheet(wb, ws, sigStore[actLd.name], isGvbm ? 5 : 4, rSignImg.number, 96, 38);
+        const rNameSig = ws.addRow([leftName || '', '', '', '', actLd?.name || '', '', '', '', '']);
+        rNameSig.font = { name: FONT, size: 10.5, bold: true }; rNameSig.alignment = { horizontal: 'center', vertical: 'middle' };
       }
+
       if (!exported) { showToast('Không có tuần có dữ liệu để xuất.'); return; }
       const buf = await wb.xlsx.writeBuffer();
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-      a.download = `SDB_TH_My_Lam_${currentSchoolYear}_Tuan_${from}-${to}.xlsx`; a.click();
-      closeModal('excelModal'); showToast('✅ Đã xuất Excel (.XLSX)!');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      a.download = isGvbm ? `SDB_GVBM_${currentSelectedGvbm}_${currentSchoolYear}_Tuan_${from}-${to}.xlsx` : `SDB_${currentLop}_${currentSchoolYear}_Tuan_${from}-${to}.xlsx`;
+      a.click(); closeModal('excelModal'); showToast('✅ Đã xuất Excel (.XLSX) đúng mẫu & chữ ký!');
     }
 
     window.exportOfficialYearBackupJson = function() {
@@ -1805,8 +1844,7 @@
       try {
         const data = JSON.parse(await file.text());
         if (parseStartYear(data.schoolYear) >= MIN_START_YEAR) { currentSchoolYear = data.schoolYear; window.currentSchoolYear = currentSchoolYear; }
-        applyMasterBundle(data); initSchoolYearSelector();
-        showToast(`📤 Đã nạp sao lưu ${currentSchoolYear}!`);
+        applyMasterBundle(data); initSchoolYearSelector(); showToast(`📤 Đã nạp sao lưu ${currentSchoolYear}!`);
       } catch (err) { alert('Lỗi nạp JSON: ' + err.message); }
       finally { event.target.value = ''; }
     };
@@ -1845,37 +1883,24 @@
     }
 
     function initMyLamMap() {
-      const box = document.getElementById('mlMapCanvas');
-      const fb = document.getElementById('mlMapFallback');
+      const box = document.getElementById('mlMapCanvas'), fb = document.getElementById('mlMapFallback');
       if (!box) return;
       if (!window.L) { if (fb) fb.style.display = 'block'; return; }
-
       if (!mlMapInstance) {
         mlMapInstance = L.map(box, { zoomControl: true, attributionControl: false }).setView([21.80, 105.275], 14);
-        const sources = [
-          'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-          'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-        ];
-        let srcIdx = 0;
-        let loaded = 0;
-
+        const sources = ['https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'];
+        let srcIdx = 0, loaded = 0;
         const attachLayer = () => {
           const layer = L.tileLayer(sources[srcIdx], { maxZoom: 18, subdomains: 'abc' });
           let layerErrors = 0;
           layer.on('tileload', () => { loaded++; if (fb) fb.style.display = 'none'; });
           layer.on('tileerror', () => {
             layerErrors++;
-            if (loaded === 0 && layerErrors >= 3 && srcIdx + 1 < sources.length) {
-              mlMapInstance.removeLayer(layer);
-              srcIdx++;
-              attachLayer();
-            } else if (loaded === 0 && fb) {
-              fb.style.display = 'block';
-            }
+            if (loaded === 0 && layerErrors >= 3 && srcIdx + 1 < sources.length) { mlMapInstance.removeLayer(layer); srcIdx++; attachLayer(); }
+            else if (loaded === 0 && fb) fb.style.display = 'block';
           });
           layer.addTo(mlMapInstance);
         };
-
         attachLayer();
         L.marker([21.80, 105.275]).addTo(mlMapInstance).bindPopup('TH Mỹ Lâm');
       }
@@ -1890,11 +1915,8 @@
     window.addEventListener('online', () => { drainSyncQueue().then(() => pullFromGoogleDrive(false)); });
     window.addEventListener('DOMContentLoaded', async () => {
       initSchoolYearSelector(); initWeekDropdown(); initGoogleSignIn(); updateHeroClock(); loadMyLamWeather(); initMyLamMap();
-      if (gdriveConfig.gasUrl) {
-        setStatus('online', 'Đã cấu hình Google Drive');
-        await drainSyncQueue();
-        await pullFromGoogleDrive(false);
-      } else setStatus('local', 'Lưu cục bộ');
+      if (gdriveConfig.gasUrl) { setStatus('online', 'Đã cấu hình Google Drive'); await drainSyncQueue(); await pullFromGoogleDrive(false); }
+      else setStatus('local', 'Lưu cục bộ');
       restoreSavedSession(); updateSideRailsVisibility(); initMyLamMap();
     });
     window.addEventListener('resize', updateSideRailsVisibility);
