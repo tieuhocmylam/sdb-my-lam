@@ -66,29 +66,29 @@
       margin-bottom: 12px;
     }
 
-    /* --- THANH CÔNG CỤ ĐIỀU KHIỂN --- */
+    /* --- THANH CÔNG CỤ ĐIỀU KHIỂN (TRÊN CÙNG 1 HÀNG) --- */
     .toolbar {
       position: sticky;
       top: 0;
       z-index: 100;
       background: #0f172a;
       color: #fff;
-      padding: 9px 16px;
+      padding: 8px 16px;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 12px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.25);
     }
-    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
     .brand-badge { display: none !important; }
-    .brand-title { font-weight: 700; font-size: 14.5px; line-height: 1.2; }
-    .brand-sub { font-size: 11px; color: #94a3b8; }
+    .brand-title { font-weight: 700; font-size: 14px; line-height: 1.2; white-space: nowrap; }
+    .brand-sub { font-size: 10.5px; color: #94a3b8; white-space: nowrap; }
     .official-badge, .ml-official-badge { display: none !important; }
     .brand-logo-img {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       object-fit: cover;
       flex-shrink: 0;
@@ -96,16 +96,24 @@
       background: #ffffff;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     }
-    .controls-group { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-left: auto;
+    }
     .control-item {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       background: #1e293b;
-      padding: 4px 9px;
+      padding: 4px 8px;
       border-radius: 6px;
-      font-size: 12.5px;
+      font-size: 12px;
       border: 1px solid #334155;
+      white-space: nowrap;
     }
     .control-item label { color: #cbd5e1; font-weight: 600; }
     .control-item select {
@@ -113,29 +121,30 @@
       color: #fff;
       border: 1px solid #475569;
       border-radius: 4px;
-      padding: 3px 7px;
-      font-size: 12.5px;
+      padding: 2px 6px;
+      font-size: 12px;
       font-weight: 600;
     }
     .sy-bar {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       background: #1e293b;
-      padding: 4px 9px;
+      padding: 4px 8px;
       border-radius: 6px;
-      font-size: 12.5px;
+      font-size: 12px;
       border: 1px solid #334155;
       color: #e2e8f0;
       font-weight: 600;
+      white-space: nowrap;
     }
     .sy-bar select {
       background: #0f172a;
       color: #93c5fd;
       border: 1px solid #475569;
       border-radius: 4px;
-      padding: 3px 7px;
-      font-size: 12.5px;
+      padding: 2px 6px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -143,8 +152,8 @@
     .btn {
       border: none;
       border-radius: 6px;
-      padding: 6px 11px;
-      font-size: 12.5px;
+      padding: 6px 10px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -152,6 +161,7 @@
       gap: 5px;
       transition: all 0.15s;
       color: #fff;
+      white-space: nowrap;
     }
     .btn:hover { filter: brightness(1.1); }
     .btn:active { transform: scale(0.98); }
@@ -168,17 +178,17 @@
     .btn-danger { background: #dc2626; }
     .btn-sm { padding: 4px 8px; font-size: 11.5px; }
 
+    /* --- THANH TRẠNG THÁI (VỊ TRÍ 3 DƯỚI LOGO BÊN TRÁI) --- */
     .status-bar {
       background: #ffffff;
       color: #0f172a;
       border-bottom: 1px solid #d1d5db;
-      padding: 6px 18px;
+      padding: 6px 16px;
       font-size: 12.5px;
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-start;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
     }
     .status-dot {
       display: inline-block;
@@ -263,9 +273,9 @@
 
     .ml-side-rail {
       position: fixed;
-      top: 150px;
+      top: 145px;
       width: 232px;
-      max-height: calc(100vh - 170px);
+      max-height: calc(100vh - 165px);
       overflow-y: auto;
       z-index: 40;
       display: flex;
@@ -453,6 +463,7 @@
     }
 
     @media (max-width: 1180px) {
+      .toolbar { flex-wrap: wrap; }
       .ml-side-rail { display: none !important; }
       body.ml-balanced-layout .home-container { padding-left: 16px; padding-right: 16px; }
     }
@@ -501,7 +512,7 @@
     </div>
   </div>
 
-  <!-- THANH CÔNG CỤ ĐIỀU KHIỂN -->
+  <!-- THANH CÔNG CỤ ĐIỀU KHIỂN (TRÁI: LOGO, PHẢI: CÁC TAB) -->
   <div class="toolbar no-print">
     <div class="brand">
       <img src="./Untitled design.png" alt="Logo Giáo dục Tuyên Quang" class="brand-logo-img">
@@ -520,7 +531,7 @@
       <div class="control-item">
         <label for="selectTuan">Tuần:</label>
         <select id="selectTuan" onchange="onFilterChange()"></select>
-        <button type="button" onclick="jumpToCurrentWeek()" style="background:#2563eb; color:#fff; border:none; border-radius:4px; padding:3px 7px; font-size:11.5px; font-weight:600; cursor:pointer;">📅 Hôm nay</button>
+        <button type="button" onclick="jumpToCurrentWeek()" style="background:#2563eb; color:#fff; border:none; border-radius:4px; padding:2px 7px; font-size:11.5px; font-weight:600; cursor:pointer;">📅 Hôm nay</button>
       </div>
       <button type="button" class="btn btn-sync" id="btnCloudSync" onclick="openGoogleDriveModal()">☁️ Google Drive</button>
       <button type="button" class="btn btn-bgh" id="btnOpenBghModal" onclick="openBghAdminModal()">📋 Phân công GV (BGH)</button>
@@ -529,17 +540,14 @@
     </div>
   </div>
 
-  <!-- THANH TRẠNG THÁI (Vị trí 7 chuyển sang trái trước BGH & Tải từ Drive) -->
+  <!-- THANH TRẠNG THÁI (VỊ TRÍ 3: BÊN DƯỚI LOGO BÊN TRÁI) -->
   <div class="status-bar no-print">
-    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-      <div style="display:inline-flex; align-items:center; color:#0f172a; font-weight:600;">
-        <span id="statusDot" class="status-dot local"></span>
-        <span id="statusText">Sẵn sàng</span>
-      </div>
-      <button type="button" class="btn btn-bgh btn-sm" onclick="openBghAdminModal()">👑 BGH (Toàn quyền)</button>
-      <button type="button" class="btn btn-settings btn-sm" onclick="pullFromGoogleDrive(true)">🔄 Tải từ Drive</button>
-      <span id="currentUserBadge" style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; padding:2px 8px; border-radius:999px; font-weight:600;"></span>
+    <div style="display:inline-flex; align-items:center; color:#0f172a; font-weight:600;">
+      <span id="statusDot" class="status-dot local"></span>
+      <span id="statusText">Sẵn sàng</span>
     </div>
+    <button type="button" class="btn btn-settings btn-sm" onclick="pullFromGoogleDrive(true)">🔄 Tải từ Drive</button>
+    <span id="currentUserBadge" style="display:none;"></span>
   </div>
 
   <select id="selectLop" style="display:none;" onchange="onSelectClassFromToolbar()">
