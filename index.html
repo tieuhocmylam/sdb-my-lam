@@ -25,7 +25,6 @@
       color: #111827;
     }
 
-    /* --- MÀN HÌNH ĐĂNG NHẬP --- */
     .login-overlay {
       position: fixed;
       inset: 0;
@@ -68,7 +67,6 @@
       margin-bottom: 12px;
     }
 
-    /* --- THANH CÔNG CỤ ĐIỀU KHIỂN (TRÊN CÙNG 1 HÀNG) --- */
     .toolbar {
       position: sticky;
       top: 0;
@@ -158,16 +156,8 @@
     .btn-sync { background: #0f766e; }
     .btn-danger { background: #dc2626; }
     .btn-sm { padding: 4px 8px; font-size: 11.5px; }
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      padding: 0;
-      justify-content: center;
-      font-size: 15px;
-      border-radius: 6px;
-    }
+    .icon-btn { width: 34px; height: 34px; padding: 0; justify-content: center; font-size: 15px; border-radius: 6px; }
 
-    /* --- THANH TRẠNG THÁI (VỊ TRÍ 3 DƯỚI LOGO BÊN TRÁI) --- */
     .status-bar {
       background: #ffffff;
       color: #0f172a;
@@ -180,209 +170,69 @@
       gap: 10px;
       flex-wrap: wrap;
     }
-    .status-dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      margin-right: 6px;
-      background: #10b981;
-    }
+    .status-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: #10b981; }
     .status-dot.online { background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
     .status-dot.local { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.2); }
     .status-dot.syncing { background: #3b82f6; animation: pulseDot 1s infinite; }
     .status-dot.error { background: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,0.2); }
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(1.25); }
-    }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.25); } }
 
-    /* --- GIAO DIỆN TRANG CHỦ --- */
     .home-container { max-width: 1160px; margin: 18px auto 40px; padding: 0 16px; }
     body.ml-balanced-layout .home-container { padding-left: 256px; padding-right: 256px; max-width: 1680px; }
     .ml-hero {
-      position: relative;
-      border-radius: 14px;
-      overflow: hidden;
-      margin-bottom: 14px;
-      min-height: 135px;
-      background:
-        linear-gradient(110deg, rgba(15, 23, 42, 0.86) 0%, rgba(26, 86, 219, 0.82) 60%, rgba(14, 116, 144, 0.78) 100%),
+      position: relative; border-radius: 14px; overflow: hidden; margin-bottom: 14px; min-height: 135px;
+      background: linear-gradient(110deg, rgba(15, 23, 42, 0.86) 0%, rgba(26, 86, 219, 0.82) 60%, rgba(14, 116, 144, 0.78) 100%),
         url('https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1400&q=70') center/cover no-repeat;
-      color: #fff;
-      padding: 18px 22px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
+      color: #fff; padding: 18px 22px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
     }
-    .ml-hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      margin-bottom: 6px;
-    }
+    .ml-hero-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); margin-bottom: 6px; }
     .ml-hero h1 { margin: 0; font-size: 20px; font-weight: 800; }
     .ml-hero-slogan { margin: 5px 0 0; font-size: 13px; color: #e0f2fe; font-style: italic; }
 
     .home-hero {
       background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 65%, #2563eb 100%);
-      color: #fff;
-      border-radius: 12px;
-      padding: 18px 22px;
-      box-shadow: 0 6px 20px rgba(30, 58, 138, 0.18);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 16px;
+      color: #fff; border-radius: 12px; padding: 18px 22px; box-shadow: 0 6px 20px rgba(30, 58, 138, 0.18);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px;
     }
     .home-hero h2 { margin: 0 0 5px; font-size: 18px; font-weight: 800; }
     .home-hero p { margin: 0; font-size: 13px; color: #dbeafe; }
-    .home-search-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.14);
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      min-width: 260px;
-    }
+    .home-search-box { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.14); padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.28); min-width: 260px; }
     .home-search-box input { background: transparent; border: none; color: #fff; font-size: 13.5px; width: 100%; }
     .home-search-box input::placeholder { color: #cbd5e1; }
     .home-search-box input:focus { outline: none; }
 
-    .ml-side-rail {
-      position: fixed;
-      top: 145px;
-      width: 232px;
-      max-height: calc(100vh - 165px);
-      overflow-y: auto;
-      z-index: 40;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .ml-side-rail { position: fixed; top: 145px; width: 232px; max-height: calc(100vh - 165px); overflow-y: auto; z-index: 40; display: flex; flex-direction: column; gap: 10px; }
     .ml-side-left { left: 12px; }
     .ml-side-right { right: 12px; }
-    .ml-card {
-      background: #fff;
-      border: 1px solid #dbeafe;
-      border-radius: 12px;
-      padding: 10px 12px;
-      box-shadow: 0 6px 18px rgba(15,23,42,0.08);
-      font-size: 13px;
-      color: #0f172a;
-    }
-    .ml-card-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: #1e3a8a;
-      margin: 0 0 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+    .ml-card { background: #fff; border: 1px solid #dbeafe; border-radius: 12px; padding: 10px 12px; box-shadow: 0 6px 18px rgba(15,23,42,0.08); font-size: 13px; color: #0f172a; }
+    .ml-card-title { font-size: 13px; font-weight: 800; color: #1e3a8a; margin: 0 0 6px; display: flex; align-items: center; justify-content: space-between; }
     .ml-weather-temp { font-size: 26px; font-weight: 800; color: #0f172a; line-height: 1.1; }
     .ml-map-canvas { width: 100%; height: 195px; border-radius: 8px; background: #e2e8f0; position: relative; overflow: hidden; }
     .ml-map-link { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700; color: #1a56db; text-decoration: none; }
 
-    .grade-section {
-      background: #fff;
-      border-radius: 10px;
-      padding: 14px 18px 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-      border: 1px solid #e2e8f0;
-    }
-    .grade-section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1.5px solid #f1f5f9;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-    }
+    .grade-section { background: #fff; border-radius: 10px; padding: 14px 18px 18px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); border: 1px solid #e2e8f0; }
+    .grade-section-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1.5px solid #f1f5f9; padding-bottom: 8px; margin-bottom: 12px; }
     .grade-badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14.5px; color: #1e3a8a; }
     .class-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 11px; }
-    .class-card {
-      border: 1.5px solid #cbd5e1;
-      border-radius: 9px;
-      padding: 12px 13px;
-      background: #f8fafc;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      text-align: left;
-    }
-    .class-card:hover {
-      border-color: #2563eb;
-      background: #eff6ff;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.14);
-    }
+    .class-card { border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 12px 13px; background: #f8fafc; cursor: pointer; transition: all 0.16s ease; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+    .class-card:hover { border-color: #2563eb; background: #eff6ff; transform: translateY(-2px); box-shadow: 0 6px 14px rgba(37, 99, 235, 0.14); }
     .class-card-top { display: flex; align-items: center; justify-content: space-between; }
     .class-card-name { font-size: 17px; font-weight: 800; color: #0f172a; }
-    .class-card-tag {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      color: #475569;
-    }
+    .class-card-tag { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: #e2e8f0; color: #475569; }
     .class-card-tag.has-data { background: #dcfce7; color: #166534; }
     .class-card-gvcn { font-size: 12.5px; color: #334155; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .class-card-action { font-size: 11.5px; font-weight: 600; color: #2563eb; margin-top: 2px; }
 
-    /* --- KHUNG TRANG SỔ ĐẦU BÀI KHỔ NGANG A4 --- */
-    .sheet-wrapper {
-      max-width: 1280px;
-      margin: 14px auto 36px;
-      background: #fff;
-      padding: 16px 22px;
-      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
-      border-radius: 4px;
-      overflow-x: auto;
-    }
+    .sheet-wrapper { max-width: 1280px; margin: 14px auto 36px; background: #fff; padding: 16px 22px; box-shadow: 0 4px 18px rgba(0,0,0,0.08); border-radius: 4px; overflow-x: auto; }
     .ledger-paper { font-family: "Times New Roman", Times, serif; color: #000; width: 100%; min-width: 1060px; }
     .ledger-header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; font-size: 11.5pt; font-weight: bold; }
     .ledger-title-block { text-align: center; margin-bottom: 4px; }
-    .ledger-title-row {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .ledger-title-row { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
     .ledger-title-main { font-size: 13pt; font-weight: bold; text-transform: uppercase; margin: 0; }
-    .ledger-week-select {
-      font-family: "Times New Roman", Times, serif;
-      font-size: 11.5pt;
-      font-weight: bold;
-      color: #0f172a;
-      background: #f8fafc;
-      border: 1px solid #94a3b8;
-      border-radius: 4px;
-      padding: 1px 6px;
-      cursor: pointer;
-    }
+    .ledger-week-select { font-family: "Times New Roman", Times, serif; font-size: 11.5pt; font-weight: bold; color: #0f172a; background: #f8fafc; border: 1px solid #94a3b8; border-radius: 4px; padding: 1px 6px; cursor: pointer; }
     .ledger-date-range { font-size: 11pt; font-style: italic; margin: 2px 0 0; }
-    .ledger-date-range input {
-      font-family: "Times New Roman", Times, serif; font-size: 11pt; font-style: italic;
-      border: none; border-bottom: 1px dashed #9ca3af; text-align: center; width: 92px; color: #000; background: transparent;
-    }
+    .ledger-date-range input { font-family: "Times New Roman", Times, serif; font-size: 11pt; font-style: italic; border: none; border-bottom: 1px dashed #9ca3af; text-align: center; width: 92px; color: #000; background: transparent; }
 
     table.sdb-table { width: 100%; border-collapse: collapse; border: 1.5px solid #000; font-size: 11pt; table-layout: fixed; }
     table.sdb-table th, table.sdb-table td { border-left: 1px solid #000; border-right: 1px solid #000; padding: 3px 5px; vertical-align: middle; word-wrap: break-word; }
@@ -419,20 +269,8 @@
     .sign-img-large { max-height: 46px; max-width: 155px; object-fit: contain; cursor: pointer; mix-blend-mode: multiply; filter: contrast(1.15); }
     .sig-upload-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 1px dashed #2563eb; background: #eff6ff; color: #1d4ed8; font-size: 13px; cursor: pointer; }
     .sign-fullname-line { font-weight: bold; font-size: 11pt; margin-top: 2px; }
-    .bgh-signer-select {
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      border-radius: 4px;
-      font-family: inherit;
-      font-size: 10.5pt;
-      font-weight: 600;
-      color: #0f172a;
-      padding: 1px 6px;
-      cursor: pointer;
-      outline: none;
-    }
+    .bgh-signer-select { border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 4px; font-family: inherit; font-size: 10.5pt; font-weight: 700; color: #0f172a; padding: 1px 6px; cursor: pointer; outline: none; }
 
-    /* --- MODAL & TOAST --- */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); display: none; align-items: center; justify-content: center; z-index: 200; padding: 14px; }
     .modal-backdrop.open { display: flex; }
     .modal-card { background: #fff; color: #0f172a; border-radius: 10px; width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); }
@@ -468,17 +306,9 @@
     .toast { position: fixed; bottom: 20px; right: 16px; background: #111827; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.25); z-index: 400; display: none; }
     .empty-box { padding: 26px; text-align: center; background: #fff; border: 1px dashed #cbd5e1; border-radius: 10px; color: #64748b; font-size: 13.5px; }
 
-    /* Ẩn thanh đồng bộ nổi ở cuối màn hình */
-    .ml-official-bar,
-    .ml-official-btn,
-    .floating-sync-bar,
-    .sync-float-bar,
-    .bottom-sync-bar,
-    body > div[style*="position: fixed"][style*="bottom"],
-    body > div[style*="position:fixed"][style*="bottom"] {
-      display: none !important;
-      visibility: hidden !important;
-      pointer-events: none !important;
+    .ml-official-bar, .ml-official-btn, .floating-sync-bar, .sync-float-bar, .bottom-sync-bar,
+    body > div[style*="position: fixed"][style*="bottom"], body > div[style*="position:fixed"][style*="bottom"] {
+      display: none !important; visibility: hidden !important; pointer-events: none !important;
     }
 
     @media (max-width: 1180px) {
@@ -498,7 +328,6 @@
   </style>
 </head>
 <body>
-  <!-- MÀN HÌNH ĐĂNG NHẬP -->
   <div class="login-overlay" id="loginOverlay">
     <div class="login-card">
       <div class="login-brand">
@@ -506,32 +335,16 @@
         <h2>SỔ GHI ĐẦU BÀI ĐIỆN TỬ</h2>
         <p>Phường Mỹ Lâm, Tỉnh Tuyên Quang</p>
       </div>
-      <div class="form-group" style="margin-bottom:12px;">
-        <label for="loginUsername">👤 Tài khoản</label>
-        <input type="text" id="loginUsername" autocomplete="username">
-      </div>
-      <div class="form-group" style="margin-bottom:12px;">
-        <label for="loginPassword">🔑 Mật khẩu</label>
-        <input type="password" id="loginPassword" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleLoginSubmit()">
-      </div>
-      <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#334155; cursor:pointer; margin-bottom:14px;">
-        <input type="checkbox" id="loginRemember">
-        <span>Giữ phiên trong tab hiện tại (không tự động đăng nhập ngầm)</span>
-      </label>
+      <div class="form-group" style="margin-bottom:12px;"><label for="loginUsername">👤 Tài khoản</label><input type="text" id="loginUsername" autocomplete="username"></div>
+      <div class="form-group" style="margin-bottom:12px;"><label for="loginPassword">🔑 Mật khẩu</label><input type="password" id="loginPassword" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleLoginSubmit()"></div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#334155; cursor:pointer; margin-bottom:14px;"><input type="checkbox" id="loginRemember"><span>Giữ phiên trong tab hiện tại (không tự động đăng nhập ngầm)</span></label>
       <div class="login-error" id="loginErrorMsg"></div>
-      <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px; font-size:14px;" onclick="handleLoginSubmit()">
-        🔐 Đăng nhập hệ thống
-      </button>
-      <div style="display:flex; align-items:center; gap:10px; margin:16px 0 12px; color:#94a3b8; font-size:12px;">
-        <div style="flex:1; height:1px; background:#e2e8f0;"></div>
-        <span>HOẶC</span>
-        <div style="flex:1; height:1px; background:#e2e8f0;"></div>
-      </div>
+      <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px; font-size:14px;" onclick="handleLoginSubmit()">🔐 Đăng nhập hệ thống</button>
+      <div style="display:flex; align-items:center; gap:10px; margin:16px 0 12px; color:#94a3b8; font-size:12px;"><div style="flex:1; height:1px; background:#e2e8f0;"></div><span>HOẶC</span><div style="flex:1; height:1px; background:#e2e8f0;"></div></div>
       <div id="googleSignInBtnWrap" style="display:flex; justify-content:center;"></div>
     </div>
   </div>
 
-  <!-- THANH CÔNG CỤ ĐIỀU KHIỂN (ĐÃ BỎ VỊ TRÍ 1: TUẦN / HÔM NAY) -->
   <div class="toolbar no-print">
     <div class="brand">
       <img src="./Untitled design.png" alt="Logo Giáo dục Tuyên Quang" class="brand-logo-img">
@@ -540,168 +353,99 @@
         <div class="brand-sub">Trường Tiểu học Mỹ Lâm • Phường Mỹ Lâm, Tỉnh Tuyên Quang</div>
       </div>
     </div>
-
     <div class="controls-group">
       <button type="button" class="btn btn-home active-home" id="btnNavHome" onclick="goHome()">🏠 Trang chủ</button>
-      <div class="sy-bar" id="sySelectorWrap">
-        <label for="sySelect">📅 Năm học:</label>
-        <select id="sySelect" onchange="switchSchoolYear(this.value)"></select>
-      </div>
+      <div class="sy-bar" id="sySelectorWrap"><label for="sySelect">📅 Năm học:</label><select id="sySelect" onchange="switchSchoolYear(this.value)"></select></div>
       <button type="button" class="btn btn-sync" id="btnCloudSync" onclick="openGoogleDriveModal()">☁️ Google Drive</button>
       <button type="button" class="btn btn-bgh" id="btnOpenBghModal" onclick="openBghAdminModal()">📋 Phân công GV (BGH)</button>
       <button type="button" class="btn btn-success" onclick="saveAllCurrentData()">💾 Lưu & Đồng bộ</button>
+      <button type="button" class="btn btn-download" onclick="openExcelModal()">📊 Xuất Excel (.XLSX)</button>
       <button type="button" class="btn btn-danger btn-sm" onclick="logoutAccount()" title="Đăng xuất">🚪 Thoát</button>
     </div>
   </div>
 
-  <!-- THANH TRẠNG THÁI (VỊ TRÍ 3 DƯỚI LOGO BÊN TRÁI) -->
   <div class="status-bar no-print">
-    <div style="display:inline-flex; align-items:center; color:#0f172a; font-weight:600;">
-      <span id="statusDot" class="status-dot local"></span>
-      <span id="statusText">Sẵn sàng</span>
-    </div>
+    <div style="display:inline-flex; align-items:center; color:#0f172a; font-weight:600;"><span id="statusDot" class="status-dot local"></span><span id="statusText">Sẵn sàng</span></div>
     <span id="queueBadge" style="font-size:11.5px; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; padding:2px 8px; border-radius:999px; font-weight:600;">Đã đồng bộ</span>
     <button type="button" class="btn btn-settings btn-sm" onclick="pullFromGoogleDrive(true)">🔄 Tải từ Drive</button>
     <span id="currentUserBadge" style="display:none;"></span>
   </div>
 
-  <select id="selectLop" style="display:none;" onchange="onSelectClassFromToolbar()">
-    <option value="" selected>-- Chọn lớp --</option>
-  </select>
+  <select id="selectLop" style="display:none;" onchange="onSelectClassFromToolbar()"><option value="" selected>-- Chọn lớp --</option></select>
 
-  <!-- 2 CỘT THỜI TIẾT, THÔNG ĐIỆP & BẢN ĐỒ MỸ LÂM -->
   <aside id="mlSideLeft" class="ml-side-rail ml-side-left no-print">
     <div class="ml-card">
       <div class="ml-card-title"><span>🌤️ Thời tiết Mỹ Lâm</span><span style="font-size:11px; color:#64748b;">Tuyên Quang</span></div>
-      <div style="display:flex; align-items:baseline; justify-content:space-between;">
-        <div id="mlWeatherTemp" class="ml-weather-temp">--°C</div>
-        <div id="mlWeatherDesc" style="font-size:12px; color:#334155; text-align:right;">Đang cập nhật...</div>
-      </div>
+      <div style="display:flex; align-items:baseline; justify-content:space-between;"><div id="mlWeatherTemp" class="ml-weather-temp">--°C</div><div id="mlWeatherDesc" style="font-size:12px; color:#334155; text-align:right;">Đang cập nhật...</div></div>
       <div id="mlWeatherMeta" style="margin-top:6px; font-size:12px; color:#475569;"></div>
     </div>
-    <div class="ml-card">
-      <div class="ml-card-title"><span>📌 Thông điệp nhà trường</span></div>
-      <div style="font-size:12px; line-height:1.5; color:#334155;">
-        Ghi sổ đầu bài đúng tiết, ký duyệt đầy đủ cuối tuần, đồng bộ dữ liệu an toàn theo từng năm học.
-      </div>
-    </div>
+    <div class="ml-card"><div class="ml-card-title"><span>📌 Thông điệp nhà trường</span></div><div style="font-size:12px; line-height:1.5; color:#334155;">Ghi sổ đầu bài đúng tiết, ký duyệt đầy đủ cuối tuần, đồng bộ dữ liệu an toàn theo từng năm học.</div></div>
   </aside>
 
   <aside id="mlSideRight" class="ml-side-rail ml-side-right no-print">
     <div class="ml-card">
       <div class="ml-card-title"><span>🗺️ Bản đồ Mỹ Lâm</span><span style="font-size:11px; color:#64748b;">21.80, 105.28</span></div>
       <div id="mlMapCanvas" class="ml-map-canvas"></div>
-      <div id="mlMapFallback" style="display:none; padding:12px 10px; border-radius:8px; background:#f1f5f9; border:1px dashed #94a3b8; font-size:12px; color:#334155; margin-top:6px;">
-        <div><strong>Phường Mỹ Lâm, Tuyên Quang</strong></div>
-        <div>Tọa độ: 21.800°N, 105.275°E</div>
-      </div>
-      <a class="ml-map-link" target="_blank" rel="noopener"
-         href="https://www.google.com/maps/search/?api=1&query=21.800,105.275">Mở bản đồ chi tiết Google Maps →</a>
+      <div id="mlMapFallback" style="display:none; padding:12px 10px; border-radius:8px; background:#f1f5f9; border:1px dashed #94a3b8; font-size:12px; color:#334155; margin-top:6px;"><div><strong>Phường Mỹ Lâm, Tuyên Quang</strong></div><div>Tọa độ: 21.800°N, 105.275°E</div></div>
+      <a class="ml-map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=21.800,105.275">Mở bản đồ chi tiết Google Maps →</a>
     </div>
   </aside>
 
-  <!-- TRANG CHỦ -->
   <div class="home-container no-print" id="homeView">
     <section id="mlHeroBanner" class="ml-hero">
-      <div>
-        <div class="ml-hero-badge">🏫 PHƯỜNG MỸ LÂM • TỈNH TUYÊN QUANG</div>
-        <h1>TRƯỜNG TIỂU HỌC MỸ LÂM</h1>
-        <p class="ml-hero-slogan">“Kỷ cương – Tình thương – Trách nhiệm – Sáng tạo chuyển đổi số”</p>
-      </div>
-      <div style="text-align:right; font-size:13px; color:#f8fafc;">
-        <div id="mlHeroYear">Năm học: 2026–2027</div>
-        <div id="mlHeroClock" style="opacity:0.9; margin-top:2px;"></div>
-      </div>
+      <div><div class="ml-hero-badge">🏫 PHƯỜNG MỸ LÂM • TỈNH TUYÊN QUANG</div><h1>TRƯỜNG TIỂU HỌC MỸ LÂM</h1><p class="ml-hero-slogan">“Kỷ cương – Tình thương – Trách nhiệm – Sáng tạo chuyển đổi số”</p></div>
+      <div style="text-align:right; font-size:13px; color:#f8fafc;"><div id="mlHeroYear">Năm học: 2026–2027</div><div id="mlHeroClock" style="opacity:0.9; margin-top:2px;"></div></div>
     </section>
-
     <div class="home-hero">
-      <div>
-        <h2>SỔ GHI ĐẦU BÀI ĐIỆN TỬ — TRƯỜNG TIỂU HỌC MỸ LÂM</h2>
-        <p>Phường Mỹ Lâm, Tỉnh Tuyên Quang • <strong id="homeWeekBadge">Tuần 14</strong> • <strong id="homeYearBadge">Năm học 2026-2027</strong></p>
-      </div>
-      <div class="home-search-box">
-        <span>🔍</span>
-        <input type="text" id="homeClassFilterInput" placeholder="Tìm nhanh tên lớp hoặc giáo viên..." oninput="if(currentHomeRoleTab==='gvbm'){renderGvbmHomeList();}else{renderHomeView();}">
-      </div>
+      <div><h2>SỔ GHI ĐẦU BÀI ĐIỆN TỬ — TRƯỜNG TIỂU HỌC MỸ LÂM</h2><p>Phường Mỹ Lâm, Tỉnh Tuyên Quang • <strong id="homeWeekBadge">Tuần 14</strong> • <strong id="homeYearBadge">Năm học 2026-2027</strong></p></div>
+      <div class="home-search-box"><span>🔍</span><input type="text" id="homeClassFilterInput" placeholder="Tìm nhanh tên lớp hoặc giáo viên..." oninput="if(currentHomeRoleTab==='gvbm'){renderGvbmHomeList();}else{renderHomeView();}"></div>
     </div>
-
     <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;" id="homeRoleTabs">
       <button type="button" id="tabHomeGvcn" onclick="switchHomeRoleTab('gvcn')" style="padding:9px 16px; border-radius:8px; border:2px solid #1e3a8a; background:#1e3a8a; color:#fff; font-weight:700; cursor:pointer; font-size:13.5px;">🏫 Sổ GV Chủ nhiệm</button>
       <button type="button" id="tabHomeGvbm" onclick="switchHomeRoleTab('gvbm')" style="padding:9px 16px; border-radius:8px; border:2px solid #cbd5e1; background:#fff; color:#1e293b; font-weight:700; cursor:pointer; font-size:13.5px;">📘 Sổ Giáo viên Bộ môn</button>
     </div>
-
     <div id="homeGradesContainer"></div>
     <div id="homeGvbmContainer" style="display:none;"></div>
   </div>
 
-  <!-- SỔ ĐẦU BÀI LỚP (GVCN) -->
   <div class="sheet-wrapper" id="ledgerView" style="display:none;">
     <div class="ledger-paper" id="printableLedger">
-      <div class="ledger-header-top">
-        <div id="topLeftClass">LỚP: ...</div>
-        <div style="font-size:10.5pt; font-weight:normal; font-style:italic;" class="no-print">(Nhấp vào từng dòng tiết học để ghi tên bài, nhận xét & chữ ký)</div>
-      </div>
+      <div class="ledger-header-top"><div id="topLeftClass">LỚP: ...</div><div style="font-size:10.5pt; font-weight:normal; font-style:italic;" class="no-print">(Nhấp vào từng dòng tiết học để ghi tên bài, nhận xét & chữ ký)</div></div>
       <div class="ledger-title-block">
-        <div class="ledger-title-row">
-          <div class="ledger-title-main" id="headerTitleMain">SỔ GHI ĐẦU BÀI - TUẦN</div>
-          <select id="ledgerWeekSelect" class="ledger-week-select no-print" onchange="onLedgerWeekChange(this.value)"></select>
-        </div>
-        <div class="ledger-date-range">
-          Từ ngày: <input type="text" id="inputFromDate" onchange="onDateRangeChange()"> &nbsp;&nbsp;
-          Đến ngày: <input type="text" id="inputToDate" onchange="onDateRangeChange()">
-        </div>
+        <div class="ledger-title-row"><div class="ledger-title-main" id="headerTitleMain">SỔ GHI ĐẦU BÀI - TUẦN</div><select id="ledgerWeekSelect" class="ledger-week-select no-print" onchange="onLedgerWeekChange(this.value)"></select></div>
+        <div class="ledger-date-range">Từ ngày: <input type="text" id="inputFromDate" onchange="onDateRangeChange()"> &nbsp;&nbsp; Đến ngày: <input type="text" id="inputToDate" onchange="onDateRangeChange()"></div>
       </div>
       <table class="sdb-table" id="sdbTable">
         <thead>
           <tr>
-            <th style="width:7.5%;">Thứ, ngày</th>
-            <th style="width:4.5%;">Tiết<br>theo<br>TKB</th>
-            <th style="width:9.5%;">Môn/HĐ</th>
-            <th style="width:4.5%;">Tiết<br>theo<br>KHMH</th>
-            <th style="width:24%;">Tên bài học, chủ đề/ HĐGD;<br>nội dung công việc</th>
-            <th style="width:20%;">Nội dung điều chỉnh, bổ sung<br>(nếu có)</th>
-            <th style="width:5.5%;">HS vắng</th>
-            <th style="width:12.5%;">Nhận xét giờ học</th>
-            <th style="width:12%;">Chữ ký, họ tên GV</th>
+            <th style="width:7.5%;">Thứ, ngày</th><th style="width:4.5%;">Tiết<br>theo<br>TKB</th><th style="width:9.5%;">Môn/HĐ</th><th style="width:4.5%;">Tiết<br>theo<br>KHMH</th>
+            <th style="width:24%;">Tên bài học, chủ đề/ HĐGD;<br>nội dung công việc</th><th style="width:20%;">Nội dung điều chỉnh, bổ sung<br>(nếu có)</th><th style="width:5.5%;">HS vắng</th><th style="width:12.5%;">Nhận xét giờ học</th><th style="width:12%;">Chữ ký, họ tên GV</th>
           </tr>
-          <tr class="col-num-row">
-            <td>(1)</td><td>(2)</td><td>(3)</td><td>(4)</td><td>(5)</td><td>(6)</td><td>(7)</td><td>(8)</td><td>(9)</td>
-          </tr>
+          <tr class="col-num-row"><td>(1)</td><td>(2)</td><td>(3)</td><td>(4)</td><td>(5)</td><td>(6)</td><td>(7)</td><td>(8)</td><td>(9)</td></tr>
         </thead>
       </table>
       <div class="ledger-footer">
-        <div class="summary-title">
-          TỔNG KẾT TUẦN: &nbsp; Tổng số tiết: <span id="sumTotalLessons">0</span> &nbsp;|&nbsp;
-          Số tiết đã ghi bài: <span id="sumFilledLessons">0</span> &nbsp;|&nbsp;
-          Số tiết đã có chữ ký GV: <span id="sumSignedLessons">0</span>
-        </div>
+        <div class="summary-title">TỔNG KẾT TUẦN: &nbsp; Tổng số tiết: <span id="sumTotalLessons">0</span> &nbsp;|&nbsp; Số tiết đã ghi bài: <span id="sumFilledLessons">0</span> &nbsp;|&nbsp; Số tiết đã có chữ ký GV: <span id="sumSignedLessons">0</span></div>
         <div class="sign-grid">
           <div>
-            <div class="sign-box-title">Giáo viên chủ nhiệm</div><br>
-            <div class="sign-box-sub">(Ký, ghi rõ họ tên)</div>
-            <div class="sign-space" id="gvcnSignSpace"></div>
-            <div class="sign-fullname-line" id="gvcnFullName"></div>
+            <div class="sign-box-title">Giáo viên chủ nhiệm</div><br><div class="sign-box-sub">(Ký, ghi rõ họ tên)</div>
+            <div class="sign-space" id="gvcnSignSpace"></div><div class="sign-fullname-line" id="gvcnFullName"></div>
           </div>
           <div>
             <div class="sign-box-sub" id="signDateLocation">Mỹ Lâm, ngày ... tháng ... năm ...</div>
             <div class="sign-box-title">Nhận xét của Ban giám hiệu</div>
-            <div class="bgh-remark-row">
-              <input type="text" class="bgh-remark-input" id="bghRemarkInput" placeholder="Nhập nhận xét của Ban giám hiệu...">
-              <button type="button" class="bgh-save-icon-btn no-print" onclick="saveBghRemark()" title="Lưu nhận xét">💾</button>
-            </div>
-            <div style="display:flex; align-items:center; justify-content:center; gap:6px;">
-              <strong id="bghRoleLabel">HIỆU TRƯỞNG</strong>
+            <div class="bgh-remark-row"><input type="text" class="bgh-remark-input" id="bghRemarkInput" placeholder="Nhập nhận xét của Ban giám hiệu..."><button type="button" class="bgh-save-icon-btn no-print" onclick="saveBghRemark()" title="Lưu nhận xét">💾</button></div>
+            <div style="display:flex; align-items:center; justify-content:center;">
+              <strong id="bghRoleLabel" style="display:none;">HIỆU TRƯỞNG</strong>
               <select id="selectBghLeader" class="bgh-signer-select no-print" onchange="onChangeBghLeader(this.value)"></select>
             </div>
-            <div class="sign-space" id="bghSignSpace"></div>
-            <div class="sign-fullname-line" id="bghFullName"></div>
+            <div class="sign-space" id="bghSignSpace"></div><div class="sign-fullname-line" id="bghFullName"></div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN -->
   <div class="sheet-wrapper" id="gvbmLedgerView" style="display:none;">
     <div class="no-print" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px 14px; margin-bottom:12px;">
       <div>
@@ -717,10 +461,7 @@
     </div>
     <div class="no-print" id="gvbmClassPicker" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-bottom:10px; font-size:13px;"></div>
     <div class="ledger-paper" id="printableGvbmLedger">
-      <div class="ledger-header-top">
-        <div id="gvbmTopLeftLabel">SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN</div>
-        <div style="font-size:10.5pt; font-weight:normal; font-style:italic;" class="no-print">(Nhấp trực tiếp vào dòng tiết học để ghi bài)</div>
-      </div>
+      <div class="ledger-header-top"><div id="gvbmTopLeftLabel">SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN</div><div style="font-size:10.5pt; font-weight:normal; font-style:italic;" class="no-print">(Nhấp trực tiếp vào dòng tiết học để ghi bài)</div></div>
       <div class="ledger-title-block">
         <div class="ledger-title-main" id="gvbmHeaderTitleMain">SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN - TUẦN 14</div>
         <div class="ledger-date-range" id="gvbmHeaderDateRange">Từ ngày: ... Đến ngày: ...</div>
@@ -728,54 +469,35 @@
       <table class="sdb-table" id="gvbmSdbTable">
         <thead>
           <tr>
-            <th style="width:7%;">Thứ, ngày</th>
-            <th style="width:5.5%;">Lớp</th>
-            <th style="width:4%;">Tiết<br>TKB</th>
-            <th style="width:9%;">Môn/HĐ</th>
-            <th style="width:4.5%;">Tiết<br>KHMH</th>
-            <th style="width:23%;">Tên bài học, chủ đề/ HĐGD</th>
-            <th style="width:19%;">Nội dung điều chỉnh, bổ sung</th>
-            <th style="width:5%;">HS vắng</th>
-            <th style="width:11%;">Nhận xét</th>
-            <th style="width:12%;">Chữ ký, họ tên GV</th>
+            <th style="width:7%;">Thứ, ngày</th><th style="width:5.5%;">Lớp</th><th style="width:4%;">Tiết<br>TKB</th><th style="width:9%;">Môn/HĐ</th><th style="width:4.5%;">Tiết<br>KHMH</th>
+            <th style="width:23%;">Tên bài học, chủ đề/ HĐGD</th><th style="width:19%;">Nội dung điều chỉnh, bổ sung</th><th style="width:5%;">HS vắng</th><th style="width:11%;">Nhận xét</th><th style="width:12%;">Chữ ký, họ tên GV</th>
           </tr>
         </thead>
       </table>
       <div class="ledger-footer">
-        <div class="summary-title">
-          TỔNG KẾT TUẦN: Tổng số tiết: <span id="gvbmSumTotalLessons">0</span> |
-          Đã ghi bài: <span id="gvbmSumFilledLessons">0</span> |
-          Đã ký: <span id="gvbmSumSignedLessons">0</span>
-        </div>
+        <div class="summary-title">TỔNG KẾT TUẦN: Tổng số tiết: <span id="gvbmSumTotalLessons">0</span> | Đã ghi bài: <span id="gvbmSumFilledLessons">0</span> | Đã ký: <span id="gvbmSumSignedLessons">0</span></div>
         <div class="sign-grid">
           <div>
-            <div class="sign-box-title">Giáo viên bộ môn</div><br>
-            <div class="sign-box-sub">(Ký, ghi rõ họ tên)</div>
-            <div class="sign-space" id="gvbmFooterSignSpace"></div>
-            <div class="sign-fullname-line" id="gvbmFooterFullName"></div>
+            <div class="sign-box-title">Giáo viên bộ môn</div><br><div class="sign-box-sub">(Ký, ghi rõ họ tên)</div>
+            <div class="sign-space" id="gvbmFooterSignSpace"></div><div class="sign-fullname-line" id="gvbmFooterFullName"></div>
           </div>
           <div>
             <div class="sign-box-sub" id="gvbmSignDateLocation">Mỹ Lâm, ngày ... tháng ... năm ...</div>
             <div class="sign-box-title">Xác nhận của Ban giám hiệu</div><br>
             <div style="display:flex; align-items:center; justify-content:center; gap:6px; margin-top:4px;">
-              <strong id="gvbmBghRoleLabel">HIỆU TRƯỞNG</strong>
-              <select id="selectGvbmBghLeader" class="no-print" style="font-size:11px;" onchange="onChangeGvbmBghLeader(this.value)"></select>
+              <strong id="gvbmBghRoleLabel" style="display:none;">HIỆU TRƯỞNG</strong>
+              <select id="selectGvbmBghLeader" class="bgh-signer-select no-print" onchange="onChangeGvbmBghLeader(this.value)"></select>
             </div>
-            <div class="sign-space" id="gvbmBghSignSpace"></div>
-            <div class="sign-fullname-line" id="gvbmBghFullName"></div>
+            <div class="sign-space" id="gvbmBghSignSpace"></div><div class="sign-fullname-line" id="gvbmBghFullName"></div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL SỬA TIẾT HỌC -->
   <div class="modal-backdrop" id="slotModal">
     <div class="modal-card">
-      <div class="modal-header dark">
-        <h3 id="slotModalTitle">📝 Ghi sổ tiết học</h3>
-        <button type="button" class="modal-close" onclick="closeModal('slotModal')">&times;</button>
-      </div>
+      <div class="modal-header dark"><h3 id="slotModalTitle">📝 Ghi sổ tiết học</h3><button type="button" class="modal-close" onclick="closeModal('slotModal')">&times;</button></div>
       <div class="modal-body">
         <div class="form-grid">
           <div class="form-group"><label>📚 Môn / Hoạt động giáo dục</label><select id="editMon"></select></div>
@@ -795,13 +517,9 @@
     </div>
   </div>
 
-  <!-- MODAL PHÂN CÔNG GV (BGH) -->
   <div class="modal-backdrop" id="bghAdminModal">
     <div class="modal-card wide">
-      <div class="modal-header dark">
-        <h3>📋 Phân công Giáo viên & Quản trị Hệ thống (Ban Giám hiệu)</h3>
-        <button type="button" class="modal-close" onclick="closeModal('bghAdminModal')">&times;</button>
-      </div>
+      <div class="modal-header dark"><h3>📋 Phân công Giáo viên & Quản trị Hệ thống (Ban Giám hiệu)</h3><button type="button" class="modal-close" onclick="closeModal('bghAdminModal')">&times;</button></div>
       <div class="modal-body">
         <div class="tabs">
           <button type="button" class="tab-btn active" onclick="switchBghTab('classes', this)">🏫 1. Quản lý Lớp</button>
@@ -818,10 +536,7 @@
             <button type="button" class="btn btn-primary" onclick="addClassByBgh()">➕ Thêm lớp</button>
           </div>
           <div id="adminClassesContainer" style="padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; min-height:80px;"></div>
-          <div class="tab-action-bar">
-            <span class="tab-action-hint">💡 Nhấn dấu <strong>×</strong> trên thẻ lớp để xóa ngay.</span>
-            <button type="button" class="btn btn-success" onclick="saveSectionData('classes')">💾 Lưu danh sách lớp</button>
-          </div>
+          <div class="tab-action-bar"><span class="tab-action-hint">💡 Nhấn dấu <strong>×</strong> trên thẻ lớp để xóa ngay.</span><button type="button" class="btn btn-success" onclick="saveSectionData('classes')">💾 Lưu danh sách lớp</button></div>
         </div>
 
         <div class="tab-panel" id="bghTab_staff">
@@ -837,24 +552,14 @@
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
               <button type="button" class="btn btn-download icon-btn" onclick="downloadAssignmentTemplateXlsx()" title="Tải biểu mẫu Excel (.XLSX): Họ tên | Vai trò | Lớp CN | Môn dạy | Lớp dạy | Gmail">📊</button>
-              <label class="btn btn-success icon-btn" style="cursor:pointer; margin:0;" title="Up file biểu mẫu Excel (.XLSX) để đồng bộ các tab 1,2,3,4,5">
-                📥
-                <input type="file" id="staffExcelImportInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;" onchange="importAssignmentTemplateXlsx(event)">
-              </label>
+              <label class="btn btn-success icon-btn" style="cursor:pointer; margin:0;" title="Up file biểu mẫu Excel (.XLSX) để đồng bộ các tab 1,2,3,4,5">📥<input type="file" id="staffExcelImportInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;" onchange="importAssignmentTemplateXlsx(event)"></label>
             </div>
           </div>
-
-          <div style="margin-bottom:12px;">
-            <strong style="font-size:13px; color:#9d174d;">👑 Ban Giám hiệu:</strong>
-            <div id="bghLeadersList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:8px; margin-top:6px;"></div>
-          </div>
+          <div style="margin-bottom:12px;"><strong style="font-size:13px; color:#9d174d;">👑 Ban Giám hiệu:</strong><div id="bghLeadersList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:8px; margin-top:6px;"></div></div>
           <strong style="font-size:13px; color:#1e3a8a;">👨‍🏫 Danh sách Giáo viên:</strong>
           <div class="gv-list-grid" id="adminStaffGrid" style="margin-top:6px;"></div>
           <input type="file" id="adminSigFileInput" accept="image/*" style="display:none;" onchange="handleAdminSigUpload(event)">
-          <div class="tab-action-bar">
-            <span class="tab-action-hint">📊 Tải biểu mẫu `.XLSX` • 📥 Up file `.XLSX` tự động đồng bộ các tab 1, 2, 3, 4, 5.</span>
-            <button type="button" class="btn btn-success" onclick="saveSectionData('staff')">💾 Lưu GV & Chữ ký</button>
-          </div>
+          <div class="tab-action-bar"><span class="tab-action-hint">📊 Tải biểu mẫu `.XLSX` • 📥 Up file `.XLSX` tự động đồng bộ các tab 1, 2, 3, 4, 5.</span><button type="button" class="btn btn-success" onclick="saveSectionData('staff')">💾 Lưu GV & Chữ ký</button></div>
         </div>
 
         <div class="tab-panel" id="bghTab_accounts">
@@ -867,33 +572,15 @@
               <div class="form-group"><label>📚 Bộ môn (cách nhau dấu phẩy)</label><input type="text" id="accSubjectsInp" placeholder="VD: Tin học, Công nghệ"></div>
               <div class="form-group"><label>🗂️ Các lớp dạy (cách nhau dấu phẩy)</label><input type="text" id="accClassesInp" placeholder="VD: 3A1, 4A1, 5A1"></div>
             </div>
-            <div style="margin-top:10px; display:flex; justify-content:flex-end;">
-              <button type="button" class="btn btn-primary" onclick="createOrUpdateTeacherAccount()">➕ Thêm / Cập nhật Gmail</button>
-            </div>
+            <div style="margin-top:10px; display:flex; justify-content:flex-end;"><button type="button" class="btn btn-primary" onclick="createOrUpdateTeacherAccount()">➕ Thêm / Cập nhật Gmail</button></div>
           </div>
-          <div style="overflow-x:auto;">
-            <table class="admin-table">
-              <thead><tr><th>📧 Gmail</th><th>👨‍🏫 Giáo viên</th><th>🏫 Lớp CN</th><th>📚 Bộ môn / Lớp dạy</th><th style="width:100px;">⚙️ Thao tác</th></tr></thead>
-              <tbody id="adminAccountsTbody"></tbody>
-            </table>
-          </div>
-          <div class="tab-action-bar">
-            <span class="tab-action-hint">🔒 Mật khẩu được băm SHA-256 trước khi lưu.</span>
-            <button type="button" class="btn btn-success" onclick="saveSectionData('accounts')">💾 Lưu tài khoản Gmail</button>
-          </div>
+          <div style="overflow-x:auto;"><table class="admin-table"><thead><tr><th>📧 Gmail</th><th>👨‍🏫 Giáo viên</th><th>🏫 Lớp CN</th><th>📚 Bộ môn / Lớp dạy</th><th style="width:100px;">⚙️ Thao tác</th></tr></thead><tbody id="adminAccountsTbody"></tbody></table></div>
+          <div class="tab-action-bar"><span class="tab-action-hint">🔒 Mật khẩu được băm SHA-256 trước khi lưu.</span><button type="button" class="btn btn-success" onclick="saveSectionData('accounts')">💾 Lưu tài khoản Gmail</button></div>
         </div>
 
         <div class="tab-panel" id="bghTab_gvcn">
-          <div style="overflow-x:auto; max-height:330px;">
-            <table class="admin-table">
-              <thead><tr><th>🏫 Lớp</th><th>👨‍🏫 Giáo viên chủ nhiệm</th></tr></thead>
-              <tbody id="gvcnAssignmentTbody"></tbody>
-            </table>
-          </div>
-          <div class="tab-action-bar">
-            <span class="tab-action-hint">💡 Chọn GVCN cho từng lớp rồi nhấn Lưu.</span>
-            <button type="button" class="btn btn-success" onclick="saveSectionData('gvcn')">💾 Lưu phân công GVCN</button>
-          </div>
+          <div style="overflow-x:auto; max-height:330px;"><table class="admin-table"><thead><tr><th>🏫 Lớp</th><th>👨‍🏫 Giáo viên chủ nhiệm</th></tr></thead><tbody id="gvcnAssignmentTbody"></tbody></table></div>
+          <div class="tab-action-bar"><span class="tab-action-hint">💡 Chọn GVCN cho từng lớp rồi nhấn Lưu.</span><button type="button" class="btn btn-success" onclick="saveSectionData('gvcn')">💾 Lưu phân công GVCN</button></div>
         </div>
 
         <div class="tab-panel" id="bghTab_gvbm">
@@ -904,86 +591,45 @@
               <span id="gvbmQuickSummary" style="font-size:12px; color:#0f766e; font-weight:600;"></span>
             </div>
             <div style="margin-bottom:10px;">
-              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:5px;">
-                <strong style="font-size:12.5px;">📚 2. Chọn môn:</strong>
-                <div style="display:flex; gap:6px;">
-                  <button type="button" class="btn btn-settings btn-sm" onclick="toggleAllGvbmSubjects(true)">Chọn tất cả</button>
-                  <button type="button" class="btn btn-settings btn-sm" onclick="toggleAllGvbmSubjects(false)">Bỏ chọn</button>
-                </div>
-              </div>
+              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:5px;"><strong style="font-size:12.5px;">📚 2. Chọn môn:</strong><div style="display:flex; gap:6px;"><button type="button" class="btn btn-settings btn-sm" onclick="toggleAllGvbmSubjects(true)">Chọn tất cả</button><button type="button" class="btn btn-settings btn-sm" onclick="toggleAllGvbmSubjects(false)">Bỏ chọn</button></div></div>
               <div id="ruleMonCheckboxes" style="display:flex; flex-wrap:wrap; gap:6px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:8px; max-height:110px; overflow-y:auto;"></div>
             </div>
             <div style="margin-bottom:10px;">
-              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:5px;">
-                <strong style="font-size:12.5px;">🏫 3. Chọn lớp:</strong>
-                <div style="display:flex; gap:6px;">
-                  <button type="button" class="btn btn-settings btn-sm" onclick="toggleAllGvbmClasses(true)">Chọn tất cả</button>
-                  <button type="button" class="btn btn-settings btn-sm" onclick="toggleAllGvbmClasses(false)">Bỏ chọn</button>
-                </div>
-              </div>
+              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:5px;"><strong style="font-size:12.5px;">🏫 3. Chọn lớp:</strong><div style="display:flex; gap:6px;"><button type="button" class="btn btn-settings btn-sm" onclick="toggleAllGvbmClasses(true)">Chọn tất cả</button><button type="button" class="btn btn-settings btn-sm" onclick="toggleAllGvbmClasses(false)">Bỏ chọn</button></div></div>
               <div id="ruleClassCheckboxes" style="display:flex; flex-direction:column; gap:6px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:8px; max-height:150px; overflow-y:auto;"></div>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; cursor:pointer;">
-                <input type="checkbox" id="ruleAutoSyncAcc" checked> Tự động cập nhật môn & lớp vào tài khoản Gmail
-              </label>
+              <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; cursor:pointer;"><input type="checkbox" id="ruleAutoSyncAcc" checked> Tự động cập nhật môn & lớp vào tài khoản Gmail</label>
               <button type="button" class="btn btn-primary" onclick="addGvbmRule()">➕ Thêm phân công</button>
             </div>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <div style="display:flex; align-items:center; gap:6px;">
-              <label style="font-size:12.5px; font-weight:600;">🔍 Lọc theo GV:</label>
-              <select id="gvbmFilterSel" onchange="renderGvbmRulesTableOnly()" style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:6px;"></select>
-            </div>
+            <div style="display:flex; align-items:center; gap:6px;"><label style="font-size:12.5px; font-weight:600;">🔍 Lọc theo GV:</label><select id="gvbmFilterSel" onchange="renderGvbmRulesTableOnly()" style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:6px;"></select></div>
             <button type="button" class="btn btn-danger btn-sm" onclick="clearGvbmRulesOfSelectedTeacher()">🗑️ Xóa hết phân công GV đang chọn</button>
           </div>
-          <div style="overflow-x:auto; max-height:240px;">
-            <table class="admin-table">
-              <thead><tr><th>🏫 Lớp</th><th>📚 Môn học</th><th>👨‍🏫 GVBM</th><th style="width:80px;">🗑️ Xóa</th></tr></thead>
-              <tbody id="gvbmRulesTbody"></tbody>
-            </table>
-          </div>
-          <div class="tab-action-bar">
-            <span class="tab-action-hint">💡 Đã tự động loại trừ GVCN.</span>
-            <button type="button" class="btn btn-success" onclick="saveSectionData('gvbm')">💾 Lưu phân công GVBM</button>
-          </div>
+          <div style="overflow-x:auto; max-height:240px;"><table class="admin-table"><thead><tr><th>🏫 Lớp</th><th>📚 Môn học</th><th>👨‍🏫 GVBM</th><th style="width:80px;">🗑️ Xóa</th></tr></thead><tbody id="gvbmRulesTbody"></tbody></table></div>
+          <div class="tab-action-bar"><span class="tab-action-hint">💡 Đã tự động loại trừ GVCN.</span><button type="button" class="btn btn-success" onclick="saveSectionData('gvbm')">💾 Lưu phân công GVBM</button></div>
         </div>
 
         <div class="tab-panel" id="bghTab_backup">
           <div style="margin-bottom:14px;">
             <label style="font-weight:700; font-size:13px;">📅 Ngày Thứ hai các tuần nghỉ (YYYY-MM-DD):</label>
-            <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">
-              <input type="text" id="breakWeeksInput" style="flex:1; min-width:220px; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px;" placeholder="VD: 2027-02-08, 2027-02-15">
-              <button type="button" class="btn btn-success" onclick="saveBreakWeeks()">💾 Lưu tuần nghỉ</button>
-            </div>
+            <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;"><input type="text" id="breakWeeksInput" style="flex:1; min-width:220px; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px;" placeholder="VD: 2027-02-08, 2027-02-15"><button type="button" class="btn btn-success" onclick="saveBreakWeeks()">💾 Lưu tuần nghỉ</button></div>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button type="button" class="btn btn-download" onclick="exportOfficialYearBackupJson()">💾 Sao lưu JSON</button>
-            <label class="btn btn-warning" style="cursor:pointer;">
-              📂 Nạp JSON
-              <input type="file" id="mlOfficialJsonInput" accept=".json" style="display:none;" onchange="importOfficialYearBackupJson(event)">
-            </label>
+            <label class="btn btn-warning" style="cursor:pointer;">📂 Nạp JSON<input type="file" id="mlOfficialJsonInput" accept=".json" style="display:none;" onchange="importOfficialYearBackupJson(event)"></label>
           </div>
-          <div class="tab-action-bar">
-            <span class="tab-action-hint">☁️ Đồng bộ trực tiếp lên Google Drive theo năm học.</span>
-            <button type="button" class="btn btn-success" onclick="saveAllCurrentData()">💾 Lưu & Đồng bộ Drive</button>
-          </div>
+          <div class="tab-action-bar"><span class="tab-action-hint">☁️ Đồng bộ trực tiếp lên Google Drive theo năm học.</span><button type="button" class="btn btn-success" onclick="saveAllCurrentData()">💾 Lưu & Đồng bộ Drive</button></div>
         </div>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-settings" onclick="closeModal('bghAdminModal')">✖️ Đóng</button>
-        <button type="button" class="btn btn-success" onclick="saveAllCurrentData()">💾 Lưu tất cả & Đồng bộ Drive</button>
-      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-settings" onclick="closeModal('bghAdminModal')">✖️ Đóng</button><button type="button" class="btn btn-success" onclick="saveAllCurrentData()">💾 Lưu tất cả & Đồng bộ Drive</button></div>
     </div>
   </div>
 
-  <!-- MODAL GOOGLE DRIVE -->
   <div class="modal-backdrop" id="googleDriveModal">
     <div class="modal-card">
-      <div class="modal-header">
-        <h3>☁️ Cấu hình Đồng bộ Google Drive (Trường Tiểu học Mỹ Lâm)</h3>
-        <button type="button" class="modal-close" onclick="closeModal('googleDriveModal')">&times;</button>
-      </div>
+      <div class="modal-header"><h3>☁️ Cấu hình Đồng bộ Google Drive (Trường Tiểu học Mỹ Lâm)</h3><button type="button" class="modal-close" onclick="closeModal('googleDriveModal')">&times;</button></div>
       <div class="modal-body">
         <div class="gdrive-box">
           <div class="gdrive-box-title">📁 Kết nối Google Apps Script Web App</div>
@@ -992,44 +638,29 @@
             <div class="form-group"><label for="cfgDriveFolderId">📂 Folder ID</label><input type="text" id="cfgDriveFolderId"></div>
             <div class="form-group"><label for="cfgDriveFileName">📄 Tên tệp gốc</label><input type="text" id="cfgDriveFileName"></div>
           </div>
-          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <button type="button" class="btn btn-sync" onclick="testGoogleDriveConnection()">🔗 Kiểm tra kết nối</button>
-            <span id="gdriveTestStatus" style="font-size:12.5px; font-weight:600;"></span>
-          </div>
+          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;"><button type="button" class="btn btn-sync" onclick="testGoogleDriveConnection()">🔗 Kiểm tra kết nối</button><span id="gdriveTestStatus" style="font-size:12.5px; font-weight:600;"></span></div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
           <button type="button" class="btn btn-primary btn-sm" onclick="pullFromGoogleDrive(true)">⬇️ Tải từ Drive</button>
           <button type="button" class="btn btn-success btn-sm" onclick="pushToGoogleDrive(true)">⬆️ Đẩy lên Drive</button>
         </div>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-settings" onclick="closeModal('googleDriveModal')">✖️ Đóng</button>
-        <button type="button" class="btn btn-primary" onclick="saveGoogleDriveConfig()">💾 Lưu cấu hình</button>
-      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-settings" onclick="closeModal('googleDriveModal')">✖️ Đóng</button><button type="button" class="btn btn-primary" onclick="saveGoogleDriveConfig()">💾 Lưu cấu hình</button></div>
     </div>
   </div>
 
-  <!-- MODAL XUẤT EXCEL -->
   <div class="modal-backdrop" id="excelModal">
     <div class="modal-card" style="max-width:440px;">
-      <div class="modal-header dark">
-        <h3>📊 Xuất Sổ Đầu Bài ra Excel (.XLSX)</h3>
-        <button type="button" class="modal-close" onclick="closeModal('excelModal')">&times;</button>
-      </div>
+      <div class="modal-header dark"><h3>📊 Xuất Sổ Đầu Bài ra Excel (.XLSX)</h3><button type="button" class="modal-close" onclick="closeModal('excelModal')">&times;</button></div>
       <div class="modal-body">
         <div class="form-group" style="margin-bottom:10px;"><label>📅 Chọn nhanh theo tháng:</label><select id="xlsMonth" onchange="pickExcelMonth(this.value)"></select></div>
         <div class="form-grid">
           <div class="form-group"><label>Từ tuần:</label><select id="xlsFrom"></select></div>
           <div class="form-group"><label>Đến tuần:</label><select id="xlsTo"></select></div>
         </div>
-        <label style="display:flex; align-items:center; gap:8px; margin-top:12px; font-size:13px;">
-          <input type="checkbox" id="xlsSkipEmpty" checked> Bỏ qua tuần chưa ghi bài
-        </label>
+        <label style="display:flex; align-items:center; gap:8px; margin-top:12px; font-size:13px;"><input type="checkbox" id="xlsSkipEmpty" checked> Bỏ qua tuần chưa ghi bài</label>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-settings" onclick="closeModal('excelModal')">✖️ Hủy</button>
-        <button type="button" class="btn btn-success" onclick="downloadExcel()">📥 Tải Excel (.XLSX)</button>
-      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-settings" onclick="closeModal('excelModal')">✖️ Hủy</button><button type="button" class="btn btn-success" onclick="downloadExcel()">📥 Tải Excel (.XLSX)</button></div>
     </div>
   </div>
 
@@ -1457,11 +1088,7 @@
       if (currentView === 'gvbm' && currentSelectedGvbm) renderGvbmLedger();
       else if (currentLop) renderLedger();
     }
-    function jumpToCurrentWeek() {
-      currentTuan = detectCurrentSchoolWeek();
-      initWeekDropdown();
-      onLedgerWeekChange(currentTuan);
-    }
+    function jumpToCurrentWeek() { currentTuan = detectCurrentSchoolWeek(); initWeekDropdown(); onLedgerWeekChange(currentTuan); }
     function onFilterChange() {
       const sel = document.getElementById('ledgerWeekSelect');
       if (sel) currentTuan = +sel.value || currentTuan;
@@ -1498,8 +1125,7 @@
       document.getElementById('gvbmLedgerView').style.display = 'none';
       document.getElementById('btnNavHome').classList.add('active-home');
       document.getElementById('selectLop').value = ''; currentLop = '';
-      updateSideRailsVisibility();
-      initMyLamMap();
+      updateSideRailsVisibility(); initMyLamMap();
       if (currentHomeRoleTab === 'gvbm') renderGvbmHomeList(); else renderHomeView();
     }
     function switchHomeRoleTab(role) {
@@ -2079,20 +1705,11 @@
         bghConfig.gvbm = nextGvbm.length ? nextGvbm : (bghConfig.gvbm || []);
         sanitizeGvcnFromGvbm();
 
-        persist(K.classes, ALL_CLASSES);
-        persist(K.gvlist, gvList);
-        persist(K.leaders, bghLeaders);
-        persist(K.bghCfg, bghConfig);
-        persist(K.accounts, userAccounts);
-        saveYearSnapshot();
+        persist(K.classes, ALL_CLASSES); persist(K.gvlist, gvList); persist(K.leaders, bghLeaders);
+        persist(K.bghCfg, bghConfig); persist(K.accounts, userAccounts); saveYearSnapshot();
 
-        refreshToolbarClassSelect();
-        renderBghClassManager();
-        renderAdminStaffAndLeaders();
-        renderBghAccountManager();
-        renderGvcnAssignmentTable();
-        renderGvbmRulesTable();
-        renderHomeView();
+        refreshToolbarClassSelect(); renderBghClassManager(); renderAdminStaffAndLeaders();
+        renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderHomeView();
 
         if (gdriveConfig.gasUrl) await pushToGoogleDrive(false);
         showToast(`📥 Đã đồng bộ ${imported} dòng (Tab 1, 2, 3, 4, 5)!`);
@@ -2245,10 +1862,7 @@
         const attachLayer = () => {
           const layer = L.tileLayer(sources[srcIdx], { maxZoom: 18, subdomains: 'abc' });
           let layerErrors = 0;
-          layer.on('tileload', () => {
-            loaded++;
-            if (fb) fb.style.display = 'none';
-          });
+          layer.on('tileload', () => { loaded++; if (fb) fb.style.display = 'none'; });
           layer.on('tileerror', () => {
             layerErrors++;
             if (loaded === 0 && layerErrors >= 3 && srcIdx + 1 < sources.length) {
