@@ -178,11 +178,11 @@
     .btn-danger { background: #dc2626; }
     .btn-sm { padding: 4px 8px; font-size: 11.5px; }
     .icon-btn {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       padding: 0;
       justify-content: center;
-      font-size: 14px;
+      font-size: 15px;
       border-radius: 6px;
     }
 
@@ -449,8 +449,7 @@
     .admin-table { width: 100%; border-collapse: collapse; font-size: 12.5px; color: #0f172a; }
     .admin-table th, .admin-table td { border: 1px solid #e5e7eb; padding: 6px 8px; text-align: left; }
     .admin-table th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
-    .admin-table input, .admin-table select { width: 100%; padding: 4px 6px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 4px; color: #0f172a; background: #fff; }
-    .gv-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; max-height: 240px; overflow-y: auto; padding: 4px; }
+    .gv-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; max-height: 280px; overflow-y: auto; padding: 4px; }
     .gv-card { border: 1px solid #e5e7eb; border-radius: 7px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #fff; color: #0f172a; }
     .pill { display: inline-flex; align-items: center; gap: 4px; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; border-radius: 999px; padding: 4px 10px; font-size: 12.5px; font-weight: 700; margin: 3px; }
     .pill button { background: none; border: none; color: #dc2626; font-weight: 800; font-size: 14px; cursor: pointer; }
@@ -458,25 +457,6 @@
     .gdrive-box-title { font-weight: 800; color: #166534; font-size: 13.5px; margin-bottom: 10px; }
     .toast { position: fixed; bottom: 20px; right: 16px; background: #111827; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.25); z-index: 400; display: none; }
     .empty-box { padding: 26px; text-align: center; background: #fff; border: 1px dashed #cbd5e1; border-radius: 10px; color: #64748b; font-size: 13.5px; }
-
-    .quick-paste-box {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-    .quick-paste-box textarea {
-      width: 100%;
-      min-height: 88px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 8px;
-      background: #fff;
-      color: #0f172a;
-    }
 
     /* Ẩn thanh đồng bộ nổi ở cuối màn hình */
     .ml-official-bar,
@@ -839,7 +819,7 @@
         </div>
 
         <div class="tab-panel" id="bghTab_staff">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; background:#f1f5f9; padding:8px 10px; border-radius:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; background:#f1f5f9; padding:8px 10px; border-radius:8px;">
             <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1;">
               <input type="text" id="newStaffNameInp" placeholder="Nhập họ tên giáo viên / CBQL" style="flex:1; min-width:200px; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px;" onkeydown="if(event.key==='Enter') addStaffMember()">
               <select id="newStaffRoleSel" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px;">
@@ -847,52 +827,14 @@
                 <option value="HIỆU TRƯỞNG">👑 Ban Giám hiệu — Hiệu trưởng</option>
                 <option value="PHÓ HIỆU TRƯỞNG">⭐ Ban Giám hiệu — Phó Hiệu trưởng</option>
               </select>
-              <button type="button" class="btn btn-primary" onclick="addStaffMember()">➕ Thêm</button>
+              <button type="button" class="btn btn-primary" onclick="addStaffMember()">➕ Thêm giáo viên</button>
             </div>
-            <div style="display:flex; gap:5px; align-items:center;">
-              <button type="button" class="btn btn-download icon-btn" onclick="downloadAssignmentTemplateXlsx()" title="Xuất biểu mẫu phân công (.XLSX)">📊</button>
-              <label class="btn btn-success icon-btn" style="cursor:pointer; margin:0;" title="Tải / Nạp biểu mẫu phân công (.XLSX)">
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="btn btn-download icon-btn" onclick="downloadAssignmentTemplateXlsx()" title="Tải biểu mẫu Excel (.XLSX): Họ tên | Vai trò | Lớp CN | Môn dạy | Lớp dạy | Gmail">📊</button>
+              <label class="btn btn-success icon-btn" style="cursor:pointer; margin:0;" title="Up file biểu mẫu Excel (.XLSX) để đồng bộ các tab 1,2,3,4,5">
                 📥
-                <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;" onchange="importAssignmentTemplateXlsx(event)">
+                <input type="file" id="staffExcelImportInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;" onchange="importAssignmentTemplateXlsx(event)">
               </label>
-              <button type="button" class="btn btn-primary icon-btn" onclick="downloadAssignmentTemplateCsv()" title="Tải biểu mẫu (.CSV)">📄</button>
-              <button type="button" class="btn btn-settings icon-btn" onclick="toggleStaffQuickPaste()" title="Nhập nhanh copy/dán danh sách">📋</button>
-              <button type="button" class="btn btn-bgh icon-btn" onclick="toggleStaffAssignMatrix()" title="Ẩn/hiện Biểu phân công 1,3,4,5">📑</button>
-              <button type="button" class="btn btn-danger icon-btn" onclick="clearStaffAssignmentTemplate()" title="Xóa biểu mẫu / phân công đã nạp">🗑️</button>
-            </div>
-          </div>
-
-          <div class="quick-paste-box" id="staffQuickPasteBox" style="display:none;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
-              <strong style="font-size:12.5px; color:#1e3a8a;">📋 Nhập nhanh copy/dán danh sách (đồng bộ Tab 1, 3, 4, 5)</strong>
-              <span style="font-size:11.5px; color:#475569;">Định dạng mỗi dòng: <code>Họ tên | Vai trò | Lớp CN | Môn dạy | Lớp dạy | Gmail</code></span>
-            </div>
-            <textarea id="staffQuickPasteArea" placeholder="VD:&#10;Nguyễn Văn A | GV | 4A1 | | | nguyenvana@gmail.com&#10;Trần Thị B | GV | | Tin học, Công nghệ | 3A1, 4A1, 5A1 | tranthib@gmail.com"></textarea>
-            <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-settings btn-sm" onclick="fillStaffQuickPasteSample()">✨ Mẫu ví dụ</button>
-              <button type="button" class="btn btn-success btn-sm" onclick="applyStaffQuickPasteAndSync()">⚡ Áp dụng & Đồng bộ 1,3,4,5</button>
-            </div>
-          </div>
-
-          <!-- BIỂU PHÂN CÔNG TRỰC TIẾP TRONG TAB 2 -->
-          <div id="staffAssignMatrixBox" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; margin-bottom:12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-              <strong style="font-size:13px; color:#0f172a;">📑 Biểu phân công nhanh (Đồng bộ Lớp, Gmail, GVCN, GVBM)</strong>
-              <button type="button" class="btn btn-success btn-sm" onclick="applyStaffMatrixAndSync()">⚡ Lưu & Đồng bộ 1,3,4,5</button>
-            </div>
-            <div style="overflow-x:auto; max-height:220px;">
-              <table class="admin-table">
-                <thead>
-                  <tr>
-                    <th style="width:20%;">Giáo viên</th>
-                    <th style="width:12%;">Lớp CN</th>
-                    <th style="width:24%;">Môn dạy (cách dấu phẩy)</th>
-                    <th style="width:22%;">Lớp dạy (cách dấu phẩy)</th>
-                    <th style="width:22%;">Gmail</th>
-                  </tr>
-                </thead>
-                <tbody id="staffAssignMatrixTbody"></tbody>
-              </table>
             </div>
           </div>
 
@@ -904,8 +846,8 @@
           <div class="gv-list-grid" id="adminStaffGrid" style="margin-top:6px;"></div>
           <input type="file" id="adminSigFileInput" accept="image/*" style="display:none;" onchange="handleAdminSigUpload(event)">
           <div class="tab-action-bar">
-            <span class="tab-action-hint">📤 Nhấn nút xanh để tải ảnh chữ ký. Dùng icon góc trên để xuất/nạp/xóa biểu mẫu.</span>
-            <button type="button" class="btn btn-success" onclick="saveSectionData('staff')">💾 Lưu & Đồng bộ</button>
+            <span class="tab-action-hint">📊 Tải biểu mẫu `.XLSX` • 📥 Up file `.XLSX` tự động đồng bộ các tab 1, 2, 3, 4, 5.</span>
+            <button type="button" class="btn btn-success" onclick="saveSectionData('staff')">💾 Lưu GV & Chữ ký</button>
           </div>
         </div>
 
@@ -936,13 +878,6 @@
         </div>
 
         <div class="tab-panel" id="bghTab_gvcn">
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-            <button type="button" class="btn btn-primary btn-sm" onclick="downloadAssignmentTemplateXlsx()">📊 Tải biểu phân công (.XLSX)</button>
-            <label class="btn btn-success btn-sm" style="cursor:pointer; margin:0;">
-              📥 Up biểu phân công (.XLSX)
-              <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;" onchange="importAssignmentTemplateXlsx(event)">
-            </label>
-          </div>
           <div style="overflow-x:auto; max-height:330px;">
             <table class="admin-table">
               <thead><tr><th>🏫 Lớp</th><th>👨‍🏫 Giáo viên chủ nhiệm</th></tr></thead>
@@ -956,13 +891,6 @@
         </div>
 
         <div class="tab-panel" id="bghTab_gvbm">
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-            <button type="button" class="btn btn-primary btn-sm" onclick="downloadAssignmentTemplateXlsx()">📊 Tải biểu phân công (.XLSX)</button>
-            <label class="btn btn-success btn-sm" style="cursor:pointer; margin:0;">
-              📥 Up biểu phân công (.XLSX)
-              <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;" onchange="importAssignmentTemplateXlsx(event)">
-            </label>
-          </div>
           <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:12px;">
             <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
               <label style="font-weight:700; font-size:13px; color:#1e3a8a;">👨‍🏫 1. Chọn GVBM:</label>
@@ -1028,16 +956,6 @@
             <label class="btn btn-warning" style="cursor:pointer;">
               📂 Nạp JSON
               <input type="file" id="mlOfficialJsonInput" accept=".json" style="display:none;" onchange="importOfficialYearBackupJson(event)">
-            </label>
-            <button type="button" class="btn btn-primary" onclick="downloadAssignmentTemplateXlsx()">📊 Tải biểu phân công (.XLSX)</button>
-            <label class="btn btn-success" style="cursor:pointer;">
-              📥 Up biểu phân công (.XLSX)
-              <input type="file" id="bghAssignXlsxInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;" onchange="importAssignmentTemplateXlsx(event)">
-            </label>
-            <button type="button" class="btn btn-settings btn-sm" onclick="downloadAssignmentTemplateCsv()">📄 Tải mẫu (.CSV)</button>
-            <label class="btn btn-settings btn-sm" style="cursor:pointer;">
-              📤 Up mẫu (.CSV)
-              <input type="file" accept=".csv,text/csv" style="display:none;" onchange="importAssignmentTemplateCsv(event)">
             </label>
           </div>
           <div class="tab-action-bar">
@@ -1922,7 +1840,7 @@
     function openBghAdminModal() {
       if (!isBgh()) return;
       sanitizeGvcnFromGvbm();
-      renderBghClassManager(); renderAdminStaffAndLeaders(); renderStaffAssignMatrix(); renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable();
+      renderBghClassManager(); renderAdminStaffAndLeaders(); renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable();
       document.getElementById('breakWeeksInput').value = breakWeeks.join(', ');
       document.getElementById('bghAdminModal').classList.add('open');
     }
@@ -1930,7 +1848,6 @@
       document.querySelectorAll('#bghAdminModal .tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('#bghAdminModal .tab-panel').forEach(p => p.classList.remove('active'));
       btn.classList.add('active'); document.getElementById('bghTab_' + tabName).classList.add('active');
-      if (tabName === 'staff') renderStaffAssignMatrix();
     }
     async function saveSectionData(section) {
       sanitizeGvcnFromGvbm(); saveYearSnapshot();
@@ -1949,12 +1866,12 @@
       inp.value.split(/[,;]+/).map(s => s.trim().toUpperCase()).filter(Boolean).forEach(c => { if (!ALL_CLASSES.includes(c)) ALL_CLASSES.push(c); });
       ALL_CLASSES.sort((a, b) => a.localeCompare(b, 'vi'));
       persist(K.classes, ALL_CLASSES); saveYearSnapshot(); inp.value = '';
-      refreshToolbarClassSelect(); renderBghClassManager(); renderStaffAssignMatrix(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderBghAccountManager(); renderHomeView();
+      refreshToolbarClassSelect(); renderBghClassManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderBghAccountManager(); renderHomeView();
     }
     function deleteClassByBgh(cls) {
       ALL_CLASSES = ALL_CLASSES.filter(c => c !== cls); delete bghConfig.gvcn[cls]; bghConfig.gvbm = bghConfig.gvbm.filter(r => r.cls !== cls);
       persist(K.classes, ALL_CLASSES); persist(K.bghCfg, bghConfig); saveYearSnapshot();
-      refreshToolbarClassSelect(); renderBghClassManager(); renderStaffAssignMatrix(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderBghAccountManager(); renderHomeView();
+      refreshToolbarClassSelect(); renderBghClassManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderBghAccountManager(); renderHomeView();
     }
     function renderAdminStaffAndLeaders() {
       document.getElementById('bghLeadersList').innerHTML = bghLeaders.map(ld => `<div style="background:#fff;border:1px solid #f9a8d4;border-radius:6px;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:10.5px;color:#9d174d;font-weight:700;">👑 ${escapeHtml(ld.role)}</div><div style="font-size:12.5px;font-weight:700;">${escapeHtml(ld.name)}</div></div><div style="display:flex;gap:4px;"><button type="button" class="btn btn-bgh btn-sm" onclick="triggerAdminSigUpload('${escapeHtml(ld.name)}')">📤</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteLeader('${escapeHtml(ld.name)}')">🗑️</button></div></div>`).join('');
@@ -1966,171 +1883,15 @@
       if (!gvList.includes(name)) gvList.push(name);
       if (role !== 'GV' && !bghLeaders.some(l => l.name === name)) bghLeaders.push({ name, role });
       persist(K.gvlist, gvList); persist(K.leaders, bghLeaders); saveYearSnapshot(); document.getElementById('newStaffNameInp').value = '';
-      renderAdminStaffAndLeaders(); renderStaffAssignMatrix(); renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable();
+      renderAdminStaffAndLeaders(); renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable();
     }
     function deleteLeader(name) { bghLeaders = bghLeaders.filter(l => l.name !== name); persist(K.leaders, bghLeaders); saveYearSnapshot(); renderAdminStaffAndLeaders(); }
-    function deleteStaffMember(name) { gvList = gvList.filter(g => g !== name); bghLeaders = bghLeaders.filter(l => l.name !== name); persist(K.gvlist, gvList); persist(K.leaders, bghLeaders); saveYearSnapshot(); renderAdminStaffAndLeaders(); renderStaffAssignMatrix(); }
+    function deleteStaffMember(name) { gvList = gvList.filter(g => g !== name); bghLeaders = bghLeaders.filter(l => l.name !== name); persist(K.gvlist, gvList); persist(K.leaders, bghLeaders); saveYearSnapshot(); renderAdminStaffAndLeaders(); }
     function triggerAdminSigUpload(gvName) { pendingAdminSigGv = gvName; const inp = document.getElementById('adminSigFileInput'); inp.value = ''; inp.click(); }
     function handleAdminSigUpload(e) {
       const file = e.target.files[0]; if (!file || !pendingAdminSigGv) return;
       const r = new FileReader(); r.onload = ev => { sigStore[pendingAdminSigGv] = ev.target.result; persist(K.sigs, sigStore); saveYearSnapshot(); renderAdminStaffAndLeaders(); if (currentView === 'ledger') renderLedger(); };
       r.readAsDataURL(file);
-    }
-
-    function toggleStaffQuickPaste() {
-      const box = document.getElementById('staffQuickPasteBox');
-      if (box) box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
-    }
-    function toggleStaffAssignMatrix() {
-      const box = document.getElementById('staffAssignMatrixBox');
-      if (!box) return;
-      const show = box.style.display === 'none';
-      box.style.display = show ? 'block' : 'none';
-      if (show) renderStaffAssignMatrix();
-    }
-    function renderStaffAssignMatrix() {
-      const tbody = document.getElementById('staffAssignMatrixTbody');
-      if (!tbody) return;
-      const accByGv = {};
-      Object.values(userAccounts || {}).forEach(acc => {
-        if (acc?.gvName) accByGv[String(acc.gvName).trim().toLowerCase()] = acc;
-      });
-      const gvcnByGv = {};
-      Object.entries(bghConfig.gvcn || {}).forEach(([cls, gv]) => {
-        if (gv) gvcnByGv[String(gv).trim().toLowerCase()] = cls;
-      });
-
-      const list = gvList.length ? gvList : [];
-      tbody.innerHTML = list.length ? list.map((gv, i) => {
-        const k = String(gv).trim().toLowerCase();
-        const acc = accByGv[k] || {};
-        const cnCls = gvcnByGv[k] || acc.homeroomClass || '';
-        const rules = (bghConfig.gvbm || []).filter(r => String(r.gv || '').trim().toLowerCase() === k);
-        const subs = Array.from(new Set([...(acc.subjects || []), ...rules.map(r => r.mon).filter(Boolean)])).join(', ');
-        const clss = Array.from(new Set([...(acc.classes || []), ...rules.map(r => r.cls).filter(Boolean)])).join(', ');
-        const email = acc.email || '';
-        return `<tr data-gv-idx="${i}">
-          <td><strong>${escapeHtml(gv)}</strong></td>
-          <td><input type="text" class="mx-cn" value="${escapeHtml(cnCls)}" placeholder="VD: 4A4"></td>
-          <td><input type="text" class="mx-subs" value="${escapeHtml(subs)}" placeholder="Tin học, Công nghệ"></td>
-          <td><input type="text" class="mx-clss" value="${escapeHtml(clss)}" placeholder="3A1, 4A1, 5A1"></td>
-          <td><input type="email" class="mx-email" value="${escapeHtml(email)}" placeholder="gv@gmail.com"></td>
-        </tr>`;
-      }).join('') : '<tr><td colspan="5" class="text-center" style="color:#64748b;">Chưa có giáo viên nào.</td></tr>';
-    }
-    async function applyStaffMatrixAndSync() {
-      const rows = Array.from(document.querySelectorAll('#staffAssignMatrixTbody tr[data-gv-idx]'));
-      if (!rows.length) return;
-      const defaultHash = await sha256Hex('123456');
-      bghConfig.gvcn = {};
-      bghConfig.gvbm = [];
-
-      rows.forEach(tr => {
-        const idx = Number(tr.getAttribute('data-gv-idx'));
-        const gv = gvList[idx];
-        if (!gv) return;
-        const cnCls = String(tr.querySelector('.mx-cn')?.value || '').trim().toUpperCase();
-        const subs = String(tr.querySelector('.mx-subs')?.value || '').split(',').map(s => s.trim()).filter(Boolean);
-        const clss = String(tr.querySelector('.mx-clss')?.value || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
-        const email = String(tr.querySelector('.mx-email')?.value || '').trim().toLowerCase();
-
-        [cnCls, ...clss].filter(Boolean).forEach(c => { if (!ALL_CLASSES.includes(c)) ALL_CLASSES.push(c); });
-        if (cnCls) {
-          bghConfig.gvcn[cnCls] = gv;
-        } else {
-          clss.forEach(c => subs.forEach(m => {
-            if (!bghConfig.gvbm.some(r => r.cls === c && r.mon === m && r.gv === gv)) bghConfig.gvbm.push({ cls: c, mon: m, gv });
-          }));
-        }
-        if (email) {
-          const old = userAccounts[email];
-          userAccounts[email] = {
-            email,
-            passwordHash: old?.passwordHash || defaultHash,
-            gvName: gv,
-            homeroomClass: cnCls || '',
-            subjects: cnCls ? [] : subs,
-            classes: cnCls ? [] : clss
-          };
-        }
-      });
-
-      ALL_CLASSES.sort((a, b) => a.localeCompare(b, 'vi'));
-      sanitizeGvcnFromGvbm();
-      await syncAccountsFromAssignments();
-      persist(K.classes, ALL_CLASSES); persist(K.bghCfg, bghConfig); persist(K.accounts, userAccounts); saveYearSnapshot();
-      refreshToolbarClassSelect(); renderBghClassManager(); renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderHomeView();
-      if (gdriveConfig.gasUrl) await pushToGoogleDrive(false);
-      showToast('⚡ Đã lưu & đồng bộ Biểu phân công (1, 3, 4, 5)!');
-    }
-
-    function fillStaffQuickPasteSample() {
-      const area = document.getElementById('staffQuickPasteArea');
-      if (!area) return;
-      area.value = [
-        'Nguyễn Văn A | GV | 4A1 | | | nguyenvana@gmail.com',
-        'Trần Thị B | GV | | Tin học, Công nghệ | 3A1, 4A1, 5A1 | tranthib@gmail.com'
-      ].join('\n');
-    }
-    async function syncAccountsFromAssignments() {
-      const gvcnByTeacher = {};
-      Object.entries(bghConfig.gvcn || {}).forEach(([cls, gv]) => {
-        const k = String(gv || '').trim().toLowerCase();
-        if (k) gvcnByTeacher[k] = cls;
-      });
-      Object.values(userAccounts || {}).forEach(acc => {
-        if (!acc || !acc.gvName) return;
-        const gvNorm = String(acc.gvName).trim().toLowerCase();
-        if (gvcnByTeacher[gvNorm]) { acc.homeroomClass = gvcnByTeacher[gvNorm]; acc.subjects = []; acc.classes = []; }
-        else {
-          const subs = new Set(acc.subjects || []), clss = new Set(acc.classes || []);
-          (bghConfig.gvbm || []).forEach(r => { if (String(r.gv || '').trim().toLowerCase() === gvNorm) { if (r.mon) subs.add(r.mon); if (r.cls) clss.add(r.cls); } });
-          acc.homeroomClass = ''; acc.subjects = Array.from(subs); acc.classes = Array.from(clss).sort((a, b) => a.localeCompare(b, 'vi'));
-        }
-      });
-    }
-    async function applyStaffQuickPasteAndSync() {
-      const raw = String(document.getElementById('staffQuickPasteArea')?.value || '').trim();
-      if (!raw) { showToast('Hãy dán danh sách trước.'); return; }
-      const defaultHash = await sha256Hex('123456');
-      let count = 0;
-      raw.split(/\r?\n/).forEach(line => {
-        const t = line.trim(); if (!t) return;
-        const parts = t.includes('|') ? t.split('|') : t.split('\t');
-        const name = String(parts[0] || '').trim(); if (!name) return;
-        const role = String(parts[1] || 'GV').trim().toUpperCase();
-        const cnCls = String(parts[2] || '').trim().toUpperCase();
-        const subs = String(parts[3] || '').split(',').map(s => s.trim()).filter(Boolean);
-        const teachCls = String(parts[4] || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
-        const email = String(parts[5] || '').trim().toLowerCase();
-        if (!gvList.includes(name)) gvList.push(name);
-        if (role.includes('HIỆU TRƯỞNG')) {
-          const rLabel = role.includes('PHÓ') ? 'PHÓ HIỆU TRƯỞNG' : 'HIỆU TRƯỞNG';
-          if (!bghLeaders.some(l => l.name === name)) bghLeaders.push({ name, role: rLabel });
-        }
-        [cnCls, ...teachCls].filter(Boolean).forEach(cls => { if (!ALL_CLASSES.includes(cls)) ALL_CLASSES.push(cls); });
-        if (cnCls) bghConfig.gvcn[cnCls] = name;
-        else teachCls.forEach(cls => subs.forEach(mon => { if (!bghConfig.gvbm.some(r => r.cls === cls && r.mon === mon && r.gv === name)) bghConfig.gvbm.push({ cls, mon, gv: name }); }));
-        if (email) {
-          const old = userAccounts[email];
-          userAccounts[email] = { email, passwordHash: old?.passwordHash || defaultHash, gvName: name, homeroomClass: cnCls || '', subjects: cnCls ? [] : subs, classes: cnCls ? [] : teachCls };
-        }
-        count++;
-      });
-      ALL_CLASSES.sort((a, b) => a.localeCompare(b, 'vi'));
-      sanitizeGvcnFromGvbm(); await syncAccountsFromAssignments();
-      persist(K.classes, ALL_CLASSES); persist(K.gvlist, gvList); persist(K.leaders, bghLeaders); persist(K.bghCfg, bghConfig); persist(K.accounts, userAccounts); saveYearSnapshot();
-      refreshToolbarClassSelect(); renderBghClassManager(); renderAdminStaffAndLeaders(); renderStaffAssignMatrix(); renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderHomeView();
-      if (gdriveConfig.gasUrl) await pushToGoogleDrive(false);
-      showToast(`⚡ Đã nhập & đồng bộ ${count} dòng (Tab 1, 3, 4, 5)!`);
-    }
-    function clearStaffAssignmentTemplate() {
-      if (!confirm('Xóa toàn bộ bảng phân công GVCN, GVBM và danh sách nhập nhanh? (Danh sách lớp & chữ ký vẫn giữ)')) return;
-      bghConfig.gvcn = {}; bghConfig.gvbm = [];
-      const area = document.getElementById('staffQuickPasteArea'); if (area) area.value = '';
-      persist(K.bghCfg, bghConfig); saveYearSnapshot();
-      renderStaffAssignMatrix(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderHomeView();
-      showToast('🗑️ Đã xóa biểu phân công.');
     }
 
     function renderBghAccountManager() {
@@ -2147,18 +1908,18 @@
       if (homeroomClass) bghConfig.gvcn[homeroomClass] = gvName;
       userAccounts[email] = { email, passwordHash: pw ? await sha256Hex(pw) : userAccounts[email].passwordHash, gvName, homeroomClass, subjects, classes };
       sanitizeGvcnFromGvbm(); persist(K.accounts, userAccounts); persist(K.bghCfg, bghConfig); saveYearSnapshot(); document.getElementById('accPassInp').value = '';
-      renderBghAccountManager(); renderStaffAssignMatrix(); renderGvcnAssignmentTable(); renderGvbmRulesTable();
+      renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable();
     }
     function deleteTeacherAccount(email) { delete userAccounts[email]; persist(K.accounts, userAccounts); saveYearSnapshot(); renderBghAccountManager(); }
     function renderGvcnAssignmentTable() {
       document.getElementById('gvcnAssignmentTbody').innerHTML = ALL_CLASSES.map(cls => `<tr><td><b>🏫 Lớp ${escapeHtml(cls)}</b></td><td><select onchange="setGvcnForClass('${escapeHtml(cls)}', this.value)" style="width:100%;"><option value="">-- Chưa phân công --</option>` + gvList.map(g => `<option value="${escapeHtml(g)}" ${g === bghConfig.gvcn[cls] ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('') + `</select></td></tr>`).join('');
     }
-    function setGvcnForClass(cls, gv) { bghConfig.gvcn[cls] = gv; sanitizeGvcnFromGvbm(); persist(K.bghCfg, bghConfig); persist(K.accounts, userAccounts); saveYearSnapshot(); renderStaffAssignMatrix(); renderGvbmRulesTable(); renderHomeView(); }
+    function setGvcnForClass(cls, gv) { bghConfig.gvcn[cls] = gv; sanitizeGvcnFromGvbm(); persist(K.bghCfg, bghConfig); persist(K.accounts, userAccounts); saveYearSnapshot(); renderGvbmRulesTable(); renderHomeView(); }
     function updateGvbmQuickSummary() { const m = document.querySelectorAll('#ruleMonCheckboxes input:checked').length, c = document.querySelectorAll('#ruleClassCheckboxes input:checked').length; document.getElementById('gvbmQuickSummary').textContent = `Đang chọn: ${m} môn × ${c} lớp = ${m * c}`; }
     function toggleAllGvbmSubjects(ch) { document.querySelectorAll('#ruleMonCheckboxes input').forEach(cb => cb.checked = ch); updateGvbmQuickSummary(); }
     function toggleAllGvbmClasses(ch) { document.querySelectorAll('#ruleClassCheckboxes input').forEach(cb => cb.checked = ch); updateGvbmQuickSummary(); }
     function syncGvbmQuickFilter() { const gv = document.getElementById('ruleGvSel').value; document.getElementById('gvbmFilterSel').value = gv; renderGvbmRulesTableOnly(); updateGvbmQuickSummary(); }
-    function deleteGvbmRuleAt(idx) { bghConfig.gvbm.splice(idx, 1); persist(K.bghCfg, bghConfig); saveYearSnapshot(); renderGvbmRulesTableOnly(); renderStaffAssignMatrix(); }
+    function deleteGvbmRuleAt(idx) { bghConfig.gvbm.splice(idx, 1); persist(K.bghCfg, bghConfig); saveYearSnapshot(); renderGvbmRulesTableOnly(); }
     function renderGvbmRulesTableOnly() {
       const f = document.getElementById('gvbmFilterSel')?.value || '', gvcnSet = getAllGvcnSet();
       const items = bghConfig.gvbm.map((r, i) => ({ r, i })).filter(x => !gvcnSet.has(String(x.r.gv || '').trim().toLowerCase()) && (!f || x.r.gv === f));
@@ -2178,112 +1939,143 @@
       const classes = Array.from(document.querySelectorAll('#ruleClassCheckboxes input:checked')).map(cb => cb.value);
       if (!gv || isGvcnTeacher(gv) || !mons.length || !classes.length) { showToast('Chọn GVBM, môn và lớp.'); return; }
       classes.forEach(cls => mons.forEach(mon => { if (!bghConfig.gvbm.some(r => r.cls === cls && r.mon === mon && r.gv === gv)) bghConfig.gvbm.push({ cls, mon, gv }); }));
-      persist(K.bghCfg, bghConfig); saveYearSnapshot(); renderGvbmRulesTableOnly(); renderStaffAssignMatrix();
+      persist(K.bghCfg, bghConfig); saveYearSnapshot(); renderGvbmRulesTableOnly();
     }
     function clearGvbmRulesOfSelectedTeacher() {
       const gv = document.getElementById('gvbmFilterSel').value || document.getElementById('ruleGvSel').value;
       bghConfig.gvbm = bghConfig.gvbm.filter(r => r.gv !== gv);
-      persist(K.bghCfg, bghConfig); saveYearSnapshot(); renderGvbmRulesTableOnly(); renderStaffAssignMatrix();
+      persist(K.bghCfg, bghConfig); saveYearSnapshot(); renderGvbmRulesTableOnly();
     }
     function saveBreakWeeks() { breakWeeks = document.getElementById('breakWeeksInput').value.split(',').map(s => s.trim()).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s)); persist(K.breaks, breakWeeks); saveYearSnapshot(); initWeekDropdown(); showToast('💾 Đã lưu tuần nghỉ.'); }
 
-    async function downloadAssignmentTemplateXlsx() {
-      const wb = new ExcelJS.Workbook();
-      const wsGvcn = wb.addWorksheet('GVCN');
-      wsGvcn.addRow(['Lop', 'GiaoVienCN']);
-      wsGvcn.getRow(1).font = { name: 'Times New Roman', size: 11, bold: true };
-      const classesToExport = ALL_CLASSES.length ? ALL_CLASSES : ['1A1', '1A2', '2A1', '3A1', '4A1', '5A1'];
-      classesToExport.forEach(cls => wsGvcn.addRow([cls, getAssignedGvcnForClass(cls) || '']));
-      const wsGvbm = wb.addWorksheet('GVBM');
-      wsGvbm.addRow(['Lop', 'Mon', 'GiaoVienBM']);
-      wsGvbm.getRow(1).font = { name: 'Times New Roman', size: 11, bold: true };
-      (bghConfig.gvbm || []).forEach(r => wsGvbm.addRow([r.cls || '', r.mon || '', r.gv || '']));
-      if (!(bghConfig.gvbm || []).length) wsGvbm.addRow(['4A4', 'Tin học', '']);
-      [wsGvcn, wsGvbm].forEach(ws => ws.columns.forEach(col => { col.width = 24; }));
-      const buf = await wb.xlsx.writeBuffer();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-      a.download = `Bieu_Mau_Phan_Cong_GV_${currentSchoolYear}.xlsx`; a.click();
-      showToast('📊 Đã xuất biểu phân công (.XLSX).');
-    }
     function cellToText(val) {
       if (val === null || val === undefined) return '';
       if (typeof val === 'object' && Array.isArray(val.richText)) return val.richText.map(p => p.text || '').join('').trim();
       if (typeof val === 'object' && val.text) return String(val.text).trim();
       return String(val).trim();
     }
+
+    async function downloadAssignmentTemplateXlsx() {
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('PhanCong');
+      const headers = ['Họ tên', 'Vai trò', 'Lớp CN', 'Môn dạy', 'Lớp dạy', 'Gmail'];
+      ws.addRow(headers);
+      ws.getRow(1).font = { name: 'Times New Roman', size: 11, bold: true };
+
+      const accByGv = {};
+      Object.values(userAccounts || {}).forEach(acc => { if (acc?.gvName) accByGv[String(acc.gvName).trim().toLowerCase()] = acc; });
+      const gvcnByGv = {};
+      Object.entries(bghConfig.gvcn || {}).forEach(([cls, gv]) => { if (gv) gvcnByGv[String(gv).trim().toLowerCase()] = cls; });
+
+      const names = Array.from(new Set([...(gvList || []), ...(bghLeaders || []).map(l => l.name)])).filter(Boolean);
+      names.forEach(name => {
+        const k = name.trim().toLowerCase();
+        const leader = (bghLeaders || []).find(l => String(l.name || '').trim().toLowerCase() === k);
+        const role = leader ? leader.role : 'GV';
+        const cnCls = gvcnByGv[k] || accByGv[k]?.homeroomClass || '';
+        const rules = (bghConfig.gvbm || []).filter(r => String(r.gv || '').trim().toLowerCase() === k);
+        const subs = Array.from(new Set([...(accByGv[k]?.subjects || []), ...rules.map(r => r.mon).filter(Boolean)])).join(', ');
+        const clss = Array.from(new Set([...(accByGv[k]?.classes || []), ...rules.map(r => r.cls).filter(Boolean)])).join(', ');
+        const email = accByGv[k]?.email || '';
+        ws.addRow([name, role, cnCls, subs, clss, email]);
+      });
+      if (!names.length) ws.addRow(['Nguyễn Văn A', 'GV', '4A1', '', '', 'nguyenvana@gmail.com']);
+
+      ws.columns.forEach(col => { col.width = 24; });
+      const buf = await wb.xlsx.writeBuffer();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      a.download = `Bieu_Mau_Phan_Cong_${currentSchoolYear}.xlsx`;
+      a.click();
+      showToast('📊 Đã tải biểu mẫu Excel (.XLSX).');
+    }
+
     async function importAssignmentTemplateXlsx(e) {
       const file = e?.target?.files?.[0]; if (!file) return;
       try {
-        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
+        const wb = new ExcelJS.Workbook();
+        await wb.xlsx.load(await file.arrayBuffer());
+        const defaultHash = await sha256Hex('123456');
         let imported = 0;
+
+        const nextGvcn = {};
+        const nextGvbm = [];
+
         wb.eachSheet(ws => {
-          const title = String(ws.name || '').trim().toLowerCase(), headers = [];
-          ws.getRow(1).eachCell({ includeEmpty: true }, (cell, col) => { headers[col] = cellToText(cell.value).toLowerCase(); });
           for (let r = 2; r <= ws.rowCount; r++) {
-            const row = ws.getRow(r), c1 = cellToText(row.getCell(1).value), c2 = cellToText(row.getCell(2).value), c3 = cellToText(row.getCell(3).value), c4 = cellToText(row.getCell(4).value);
-            if (!c1 && !c2 && !c3 && !c4) continue;
-            const h1 = headers[1] || '', isCombined = h1.includes('loai') || h1.includes('loại') || /^(gvcn|gvbm)$/i.test(c1);
-            if (isCombined) {
-              const type = c1.toUpperCase(), cls = c2.toUpperCase(), mon = c3, gv = c4;
-              if (!cls || !gv) continue;
-              if (!ALL_CLASSES.includes(cls)) ALL_CLASSES.push(cls); if (!gvList.includes(gv)) gvList.push(gv);
-              if (type === 'GVCN') { bghConfig.gvcn[cls] = gv; imported++; }
-              else if (type === 'GVBM' && mon && !bghConfig.gvbm.some(x => x.cls === cls && x.mon === mon && x.gv === gv)) { bghConfig.gvbm.push({ cls, mon, gv }); imported++; }
-            } else if (title.includes('gvbm') || title.includes('bộ môn') || title.includes('bo mon')) {
-              const cls = c1.toUpperCase(), mon = c2, gv = c3;
-              if (!cls || !mon || !gv) continue;
-              if (!ALL_CLASSES.includes(cls)) ALL_CLASSES.push(cls); if (!gvList.includes(gv)) gvList.push(gv);
-              if (!bghConfig.gvbm.some(x => x.cls === cls && x.mon === mon && x.gv === gv)) { bghConfig.gvbm.push({ cls, mon, gv }); imported++; }
-            } else {
-              const cls = c1.toUpperCase(), gv = c2;
-              if (!cls || !gv) continue;
-              if (!ALL_CLASSES.includes(cls)) ALL_CLASSES.push(cls); if (!gvList.includes(gv)) gvList.push(gv);
-              bghConfig.gvcn[cls] = gv; imported++;
+            const row = ws.getRow(r);
+            const name = cellToText(row.getCell(1).value);
+            if (!name) continue;
+            const roleRaw = cellToText(row.getCell(2).value).toUpperCase();
+            const cnCls = cellToText(row.getCell(3).value).toUpperCase();
+            const subs = cellToText(row.getCell(4).value).split(',').map(s => s.trim()).filter(Boolean);
+            const teachCls = cellToText(row.getCell(5).value).split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+            const email = cellToText(row.getCell(6).value).toLowerCase();
+
+            if (!gvList.includes(name)) gvList.push(name);
+            if (roleRaw.includes('HIỆU TRƯỞNG')) {
+              const rLabel = roleRaw.includes('PHÓ') ? 'PHÓ HIỆU TRƯỞNG' : 'HIỆU TRƯỞNG';
+              if (!bghLeaders.some(l => l.name === name)) bghLeaders.push({ name, role: rLabel });
             }
+
+            [cnCls, ...teachCls].filter(Boolean).forEach(cls => {
+              if (!ALL_CLASSES.includes(cls)) ALL_CLASSES.push(cls);
+            });
+
+            if (cnCls) {
+              nextGvcn[cnCls] = name;
+            } else {
+              teachCls.forEach(cls => {
+                subs.forEach(mon => {
+                  if (!nextGvbm.some(x => x.cls === cls && x.mon === mon && x.gv === name)) {
+                    nextGvbm.push({ cls, mon, gv: name });
+                  }
+                });
+              });
+            }
+
+            if (email) {
+              const old = userAccounts[email];
+              userAccounts[email] = {
+                email,
+                passwordHash: old?.passwordHash || defaultHash,
+                gvName: name,
+                homeroomClass: cnCls || '',
+                subjects: cnCls ? [] : subs,
+                classes: cnCls ? [] : teachCls
+              };
+            }
+            imported++;
           }
         });
+
         ALL_CLASSES.sort((a, b) => a.localeCompare(b, 'vi'));
+        bghConfig.gvcn = Object.assign({}, bghConfig.gvcn || {}, nextGvcn);
+        bghConfig.gvbm = nextGvbm.length ? nextGvbm : (bghConfig.gvbm || []);
         sanitizeGvcnFromGvbm();
-        if (document.getElementById('ruleAutoSyncAcc')?.checked !== false) await syncAccountsFromAssignments();
-        persist(K.classes, ALL_CLASSES); persist(K.gvlist, gvList); persist(K.bghCfg, bghConfig); persist(K.accounts, userAccounts); saveYearSnapshot();
-        refreshToolbarClassSelect(); renderBghClassManager(); renderAdminStaffAndLeaders(); renderStaffAssignMatrix(); renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderHomeView();
+
+        persist(K.classes, ALL_CLASSES);
+        persist(K.gvlist, gvList);
+        persist(K.leaders, bghLeaders);
+        persist(K.bghCfg, bghConfig);
+        persist(K.accounts, userAccounts);
+        saveYearSnapshot();
+
+        refreshToolbarClassSelect();
+        renderBghClassManager();
+        renderAdminStaffAndLeaders();
+        renderBghAccountManager();
+        renderGvcnAssignmentTable();
+        renderGvbmRulesTable();
+        renderHomeView();
+
         if (gdriveConfig.gasUrl) await pushToGoogleDrive(false);
-        showToast(`📥 Đã nạp & đồng bộ ${imported} dòng phân công từ Excel (.XLSX).`);
-      } catch (err) { alert('Lỗi đọc file Excel (.XLSX): ' + err.message); }
-      finally { if (e?.target) e.target.value = ''; }
-    }
-    function downloadAssignmentTemplateCsv() {
-      const rows = [['Loai', 'Lop', 'Mon', 'GiaoVien']];
-      ALL_CLASSES.forEach(cls => rows.push(['GVCN', cls, '', getAssignedGvcnForClass(cls) || '']));
-      (bghConfig.gvbm || []).forEach(r => rows.push(['GVBM', r.cls || '', r.mon || '', r.gv || '']));
-      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `Phan_Cong_GV_${currentSchoolYear}.csv`; a.click();
-      showToast('📄 Đã tải biểu mẫu phân công (.CSV).');
-    }
-    function importAssignmentTemplateCsv(e) {
-      const file = e?.target?.files?.[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async ev => {
-        const lines = String(ev.target.result || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        let imported = 0;
-        lines.slice(1).forEach(line => {
-          const cols = line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').replace(/""/g, '"').trim());
-          const [type, cls, mon, gv] = cols;
-          if (!cls || !gv) return;
-          const uCls = cls.toUpperCase();
-          if (!ALL_CLASSES.includes(uCls)) ALL_CLASSES.push(uCls); if (!gvList.includes(gv)) gvList.push(gv);
-          if (String(type).toUpperCase() === 'GVCN') { bghConfig.gvcn[uCls] = gv; imported++; }
-          else if (String(type).toUpperCase() === 'GVBM' && mon && !bghConfig.gvbm.some(r => r.cls === uCls && r.mon === mon && r.gv === gv)) { bghConfig.gvbm.push({ cls: uCls, mon, gv }); imported++; }
-        });
-        sanitizeGvcnFromGvbm(); await syncAccountsFromAssignments();
-        persist(K.classes, ALL_CLASSES); persist(K.gvlist, gvList); persist(K.bghCfg, bghConfig); persist(K.accounts, userAccounts); saveYearSnapshot();
-        refreshToolbarClassSelect(); renderBghClassManager(); renderAdminStaffAndLeaders(); renderStaffAssignMatrix(); renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderHomeView();
-        e.target.value = ''; showToast(`📥 Đã nạp ${imported} dòng phân công từ biểu mẫu.`);
-      };
-      reader.readAsText(file, 'utf-8');
+        showToast(`📥 Đã đồng bộ ${imported} dòng (Tab 1, 2, 3, 4, 5)!`);
+      } catch (err) {
+        alert('Lỗi đọc file Excel (.XLSX): ' + err.message);
+      } finally {
+        if (e?.target) e.target.value = '';
+      }
     }
 
     function openCleanPrintWindow() { window.print(); }
