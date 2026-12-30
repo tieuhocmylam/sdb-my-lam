@@ -106,27 +106,6 @@
       gap: 6px;
       margin-left: auto;
     }
-    .control-item {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: #1e293b;
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 12px;
-      border: 1px solid #334155;
-      white-space: nowrap;
-    }
-    .control-item label { color: #cbd5e1; font-weight: 600; }
-    .control-item select {
-      background: #0f172a;
-      color: #fff;
-      border: 1px solid #475569;
-      border-radius: 4px;
-      padding: 2px 6px;
-      font-size: 12px;
-      font-weight: 600;
-    }
     .sy-bar {
       display: inline-flex;
       align-items: center;
@@ -380,8 +359,26 @@
     .ledger-paper { font-family: "Times New Roman", Times, serif; color: #000; width: 100%; min-width: 1060px; }
     .ledger-header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; font-size: 11.5pt; font-weight: bold; }
     .ledger-title-block { text-align: center; margin-bottom: 4px; }
+    .ledger-title-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .ledger-title-main { font-size: 13pt; font-weight: bold; text-transform: uppercase; margin: 0; }
-    .ledger-date-range { font-size: 11pt; font-style: italic; margin: 1px 0 0; }
+    .ledger-week-select {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 11.5pt;
+      font-weight: bold;
+      color: #0f172a;
+      background: #f8fafc;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      padding: 1px 6px;
+      cursor: pointer;
+    }
+    .ledger-date-range { font-size: 11pt; font-style: italic; margin: 2px 0 0; }
     .ledger-date-range input {
       font-family: "Times New Roman", Times, serif; font-size: 11pt; font-style: italic;
       border: none; border-bottom: 1px dashed #9ca3af; text-align: center; width: 92px; color: #000; background: transparent;
@@ -422,7 +419,18 @@
     .sign-img-large { max-height: 46px; max-width: 155px; object-fit: contain; cursor: pointer; mix-blend-mode: multiply; filter: contrast(1.15); }
     .sig-upload-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 1px dashed #2563eb; background: #eff6ff; color: #1d4ed8; font-size: 13px; cursor: pointer; }
     .sign-fullname-line { font-weight: bold; font-size: 11pt; margin-top: 2px; }
-    .bgh-signer-select { border: none; background: transparent; font-family: inherit; font-size: inherit; font-weight: bold; text-align: center; text-align-last: center; cursor: pointer; outline: none; padding: 2px 6px; }
+    .bgh-signer-select {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 10.5pt;
+      font-weight: 600;
+      color: #0f172a;
+      padding: 1px 6px;
+      cursor: pointer;
+      outline: none;
+    }
 
     /* --- MODAL & TOAST --- */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); display: none; align-items: center; justify-content: center; z-index: 200; padding: 14px; }
@@ -523,7 +531,7 @@
     </div>
   </div>
 
-  <!-- THANH CÔNG CỤ ĐIỀU KHIỂN (TRÁI: LOGO, PHẢI: CÁC TAB) -->
+  <!-- THANH CÔNG CỤ ĐIỀU KHIỂN (ĐÃ BỎ VỊ TRÍ 1: TUẦN / HÔM NAY) -->
   <div class="toolbar no-print">
     <div class="brand">
       <img src="./Untitled design.png" alt="Logo Giáo dục Tuyên Quang" class="brand-logo-img">
@@ -539,11 +547,6 @@
         <label for="sySelect">📅 Năm học:</label>
         <select id="sySelect" onchange="switchSchoolYear(this.value)"></select>
       </div>
-      <div class="control-item">
-        <label for="selectTuan">Tuần:</label>
-        <select id="selectTuan" onchange="onFilterChange()"></select>
-        <button type="button" onclick="jumpToCurrentWeek()" style="background:#2563eb; color:#fff; border:none; border-radius:4px; padding:2px 7px; font-size:11.5px; font-weight:600; cursor:pointer;">📅 Hôm nay</button>
-      </div>
       <button type="button" class="btn btn-sync" id="btnCloudSync" onclick="openGoogleDriveModal()">☁️ Google Drive</button>
       <button type="button" class="btn btn-bgh" id="btnOpenBghModal" onclick="openBghAdminModal()">📋 Phân công GV (BGH)</button>
       <button type="button" class="btn btn-success" onclick="saveAllCurrentData()">💾 Lưu & Đồng bộ</button>
@@ -551,7 +554,7 @@
     </div>
   </div>
 
-  <!-- THANH TRẠNG THÁI (VỊ TRÍ 3: BÊN DƯỚI LOGO BÊN TRÁI) -->
+  <!-- THANH TRẠNG THÁI (VỊ TRÍ 3 DƯỚI LOGO BÊN TRÁI) -->
   <div class="status-bar no-print">
     <div style="display:inline-flex; align-items:center; color:#0f172a; font-weight:600;">
       <span id="statusDot" class="status-dot local"></span>
@@ -639,7 +642,10 @@
         <div style="font-size:10.5pt; font-weight:normal; font-style:italic;" class="no-print">(Nhấp vào từng dòng tiết học để ghi tên bài, nhận xét & chữ ký)</div>
       </div>
       <div class="ledger-title-block">
-        <div class="ledger-title-main" id="headerTitleMain">TUẦN: 14 - SỔ GHI ĐẦU BÀI</div>
+        <div class="ledger-title-row">
+          <div class="ledger-title-main" id="headerTitleMain">SỔ GHI ĐẦU BÀI - TUẦN</div>
+          <select id="ledgerWeekSelect" class="ledger-week-select no-print" onchange="onLedgerWeekChange(this.value)"></select>
+        </div>
         <div class="ledger-date-range">
           Từ ngày: <input type="text" id="inputFromDate" onchange="onDateRangeChange()"> &nbsp;&nbsp;
           Đến ngày: <input type="text" id="inputToDate" onchange="onDateRangeChange()">
@@ -683,9 +689,9 @@
               <input type="text" class="bgh-remark-input" id="bghRemarkInput" placeholder="Nhập nhận xét của Ban giám hiệu...">
               <button type="button" class="bgh-save-icon-btn no-print" onclick="saveBghRemark()" title="Lưu nhận xét">💾</button>
             </div>
-            <div style="display:flex; align-items:center; justify-content:center;">
-              <strong id="bghRoleLabel" style="display:none;">HIỆU TRƯỞNG</strong>
-              <select id="selectBghLeader" class="bgh-signer-select" onchange="onChangeBghLeader(this.value)"></select>
+            <div style="display:flex; align-items:center; justify-content:center; gap:6px;">
+              <strong id="bghRoleLabel">HIỆU TRƯỞNG</strong>
+              <select id="selectBghLeader" class="bgh-signer-select no-print" onchange="onChangeBghLeader(this.value)"></select>
             </div>
             <div class="sign-space" id="bghSignSpace"></div>
             <div class="sign-fullname-line" id="bghFullName"></div>
@@ -716,7 +722,7 @@
         <div style="font-size:10.5pt; font-weight:normal; font-style:italic;" class="no-print">(Nhấp trực tiếp vào dòng tiết học để ghi bài)</div>
       </div>
       <div class="ledger-title-block">
-        <div class="ledger-title-main" id="gvbmHeaderTitleMain">TUẦN: 14 - SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN</div>
+        <div class="ledger-title-main" id="gvbmHeaderTitleMain">SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN - TUẦN 14</div>
         <div class="ledger-date-range" id="gvbmHeaderDateRange">Từ ngày: ... Đến ngày: ...</div>
       </div>
       <table class="sdb-table" id="gvbmSdbTable">
@@ -1437,13 +1443,28 @@
     }
 
     function initWeekDropdown() {
-      const sel = document.getElementById('selectTuan');
-      sel.innerHTML = Array.from({ length: 35 }, (_, i) => i + 1).map(w => `<option value="${w}" ${w === currentTuan ? 'selected' : ''}>Tuần ${w}</option>`).join('');
+      const sel = document.getElementById('ledgerWeekSelect');
+      if (!sel) return;
+      sel.innerHTML = Array.from({ length: 35 }, (_, i) => i + 1)
+        .map(w => `<option value="${w}" ${w === currentTuan ? 'selected' : ''}>Tuần ${w}</option>`)
+        .join('');
       document.getElementById('homeWeekBadge').textContent = `Tuần ${currentTuan}`;
     }
-    function jumpToCurrentWeek() { currentTuan = detectCurrentSchoolWeek(); document.getElementById('selectTuan').value = String(currentTuan); onFilterChange(); }
+    function onLedgerWeekChange(val) {
+      currentTuan = +val || 1;
+      document.getElementById('homeWeekBadge').textContent = `Tuần ${currentTuan}`;
+      if (gdriveConfig.gasUrl) pullFromGoogleDrive(false);
+      if (currentView === 'gvbm' && currentSelectedGvbm) renderGvbmLedger();
+      else if (currentLop) renderLedger();
+    }
+    function jumpToCurrentWeek() {
+      currentTuan = detectCurrentSchoolWeek();
+      initWeekDropdown();
+      onLedgerWeekChange(currentTuan);
+    }
     function onFilterChange() {
-      currentTuan = +document.getElementById('selectTuan').value || 1;
+      const sel = document.getElementById('ledgerWeekSelect');
+      if (sel) currentTuan = +sel.value || currentTuan;
       document.getElementById('homeWeekBadge').textContent = `Tuần ${currentTuan}`;
       if (gdriveConfig.gasUrl) pullFromGoogleDrive(false);
       if (currentView === 'home') { if (currentHomeRoleTab === 'gvbm') renderGvbmHomeList(); else renderHomeView(); }
@@ -1521,7 +1542,8 @@
       if (!currentLop || !canViewClass(currentLop)) return;
       const wd = ensureWeekData(currentLop, currentTuan);
       document.getElementById('topLeftClass').textContent = `LỚP: ${currentLop}`;
-      document.getElementById('headerTitleMain').textContent = `TUẦN: ${currentTuan} - SỔ GHI ĐẦU BÀI (${currentSchoolYear})`;
+      document.getElementById('headerTitleMain').textContent = 'SỔ GHI ĐẦU BÀI - TUẦN';
+      initWeekDropdown();
       document.getElementById('inputFromDate').value = wd.fromDate; document.getElementById('inputToDate').value = wd.toDate;
       const table = document.getElementById('sdbTable'), thead = table.querySelector('thead');
       table.innerHTML = ''; table.appendChild(thead);
@@ -1565,9 +1587,10 @@
       document.getElementById('bghRemarkInput').value = wd.bghRemark || '';
       document.getElementById('bghRemarkInput').disabled = !isBgh();
       const selLd = document.getElementById('selectBghLeader');
-      selLd.innerHTML = bghLeaders.map(ld => `<option value="${escapeHtml(ld.name)}" ${ld.name === wd.bghLeader ? 'selected' : ''}>${escapeHtml(ld.role)}: ${escapeHtml(ld.name)}</option>`).join('');
+      selLd.innerHTML = bghLeaders.map(ld => `<option value="${escapeHtml(ld.name)}" ${ld.name === wd.bghLeader ? 'selected' : ''}>${escapeHtml(ld.role)}</option>`).join('');
       const actLd = bghLeaders.find(l => l.name === wd.bghLeader) || bghLeaders[0] || { name: '', role: 'HIỆU TRƯỞNG' };
-      document.getElementById('bghRoleLabel').textContent = actLd.role; document.getElementById('bghFullName').textContent = actLd.name;
+      document.getElementById('bghRoleLabel').textContent = actLd.role;
+      document.getElementById('bghFullName').textContent = actLd.name;
       document.getElementById('bghSignSpace').innerHTML = (actLd.name && sigStore[actLd.name]) ? `<img src="${sigStore[actLd.name]}" class="sign-img-large">` : '';
     }
     function onDateRangeChange() {
@@ -1623,7 +1646,7 @@
       const monD = mondayOfWeek(currentTuan), friD = addDays(monD, 4), fromStr = fmtVn(monD), toStr = fmtVn(friD);
       document.getElementById('gvbmLedgerTitle').textContent = `📘 SỔ ĐẦU BÀI BỘ MÔN — ${currentSelectedGvbm.toUpperCase()}`;
       document.getElementById('gvbmTopLeftLabel').textContent = `GVBM: ${currentSelectedGvbm.toUpperCase()}`;
-      document.getElementById('gvbmHeaderTitleMain').textContent = `TUẦN: ${currentTuan} - SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN (${currentSchoolYear})`;
+      document.getElementById('gvbmHeaderTitleMain').textContent = `SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN - TUẦN ${currentTuan}`;
       document.getElementById('gvbmHeaderDateRange').innerHTML = `Từ ngày: <strong>${fromStr}</strong> &nbsp;&nbsp; Đến ngày: <strong>${toStr}</strong>`;
       const table = document.getElementById('gvbmSdbTable'), thead = table.querySelector('thead');
       table.innerHTML = ''; table.appendChild(thead);
@@ -1660,7 +1683,7 @@
       document.getElementById('gvbmFooterSignSpace').innerHTML = sigStore[currentSelectedGvbm] ? `<img src="${sigStore[currentSelectedGvbm]}" class="sign-img-large">` : '';
       const pF = toStr.split('/'); document.getElementById('gvbmSignDateLocation').textContent = `${SCHOOL_SIGN_PLACE}, ngày ${pF[0]} tháng ${pF[1]} năm ${pF[2]}`;
       const sel = document.getElementById('selectGvbmBghLeader');
-      sel.innerHTML = bghLeaders.map(ld => `<option value="${escapeHtml(ld.name)}" ${ld.name === currentGvbmBghName ? 'selected' : ''}>${escapeHtml(ld.role)}: ${escapeHtml(ld.name)}</option>`).join('');
+      sel.innerHTML = bghLeaders.map(ld => `<option value="${escapeHtml(ld.name)}" ${ld.name === currentGvbmBghName ? 'selected' : ''}>${escapeHtml(ld.role)}</option>`).join('');
       const act = bghLeaders.find(l => l.name === currentGvbmBghName) || bghLeaders[0] || { name: '', role: 'HIỆU TRƯỞNG' };
       document.getElementById('gvbmBghRoleLabel').textContent = act.role; document.getElementById('gvbmBghFullName').textContent = act.name;
       document.getElementById('gvbmBghSignSpace').innerHTML = (act.name && sigStore[act.name]) ? `<img src="${sigStore[act.name]}" class="sign-img-large">` : '';
