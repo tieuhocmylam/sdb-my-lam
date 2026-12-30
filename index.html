@@ -542,7 +542,6 @@
     </div>
   </div>
 
-  <!-- Giữ selectLop ẩn để tương thích các hàm JS cũ -->
   <select id="selectLop" style="display:none;" onchange="onSelectClassFromToolbar()">
     <option value="" selected>-- Chọn lớp --</option>
   </select>
@@ -925,9 +924,14 @@
               📂 Nạp JSON
               <input type="file" id="mlOfficialJsonInput" accept=".json" style="display:none;" onchange="importOfficialYearBackupJson(event)">
             </label>
-            <button type="button" class="btn btn-primary" onclick="downloadAssignmentTemplateCsv()">📄 Tải biểu mẫu phân công (.CSV)</button>
+            <button type="button" class="btn btn-primary" onclick="downloadAssignmentTemplateXlsx()">📊 Tải biểu phân công (.XLSX)</button>
             <label class="btn btn-success" style="cursor:pointer;">
-              📥 Up biểu mẫu phân công (.CSV)
+              📥 Up biểu phân công (.XLSX)
+              <input type="file" id="bghAssignXlsxInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;" onchange="importAssignmentTemplateXlsx(event)">
+            </label>
+            <button type="button" class="btn btn-settings btn-sm" onclick="downloadAssignmentTemplateCsv()">📄 Tải mẫu (.CSV)</button>
+            <label class="btn btn-settings btn-sm" style="cursor:pointer;">
+              📤 Up mẫu (.CSV)
               <input type="file" accept=".csv,text/csv" style="display:none;" onchange="importAssignmentTemplateCsv(event)">
             </label>
           </div>
@@ -1823,6 +1827,105 @@
       persist(K.bghCfg, bghConfig); saveYearSnapshot(); renderGvbmRulesTableOnly();
     }
     function saveBreakWeeks() { breakWeeks = document.getElementById('breakWeeksInput').value.split(',').map(s => s.trim()).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s)); persist(K.breaks, breakWeeks); saveYearSnapshot(); initWeekDropdown(); showToast('💾 Đã lưu tuần nghỉ.'); }
+
+    async function downloadAssignmentTemplateXlsx() {
+      const wb = new ExcelJS.Workbook();
+      const wsGvcn = wb.addWorksheet('GVCN');
+      wsGvcn.addRow(['Lop', 'GiaoVienCN']);
+      wsGvcn.getRow(1).font = { name: 'Times New Roman', size: 11, bold: true };
+      const classesToExport = ALL_CLASSES.length ? ALL_CLASSES : ['1A1', '1A2', '2A1', '3A1', '4A1', '5A1'];
+      classesToExport.forEach(cls => wsGvcn.addRow([cls, getAssignedGvcnForClass(cls) || '']));
+
+      const wsGvbm = wb.addWorksheet('GVBM');
+      wsGvbm.addRow(['Lop', 'Mon', 'GiaoVienBM']);
+      wsGvbm.getRow(1).font = { name: 'Times New Roman', size: 11, bold: true };
+      (bghConfig.gvbm || []).forEach(r => wsGvbm.addRow([r.cls || '', r.mon || '', r.gv || '']));
+      if (!(bghConfig.gvbm || []).length) wsGvbm.addRow(['4A4', 'Tin học', '']);
+
+      [wsGvcn, wsGvbm].forEach(ws => ws.columns.forEach(col => { col.width = 24; }));
+      const buf = await wb.xlsx.writeBuffer();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      a.download = `Bieu_Mau_Phan_Cong_GV_${currentSchoolYear}.xlsx`;
+      a.click();
+      showToast('📊 Đã tải biểu phân công (.XLSX).');
+    }
+
+    function cellToText(val) {
+      if (val === null || val === undefined) return '';
+      if (typeof val === 'object' && Array.isArray(val.richText)) return val.richText.map(p => p.text || '').join('').trim();
+      if (typeof val === 'object' && val.text) return String(val.text).trim();
+      return String(val).trim();
+    }
+
+    async function importAssignmentTemplateXlsx(e) {
+      const file = e?.target?.files?.[0]; if (!file) return;
+      try {
+        const wb = new ExcelJS.Workbook();
+        await wb.xlsx.load(await file.arrayBuffer());
+        let imported = 0;
+
+        wb.eachSheet(ws => {
+          const title = String(ws.name || '').trim().toLowerCase();
+          const headers = [];
+          ws.getRow(1).eachCell({ includeEmpty: true }, (cell, col) => { headers[col] = cellToText(cell.value).toLowerCase(); });
+
+          for (let r = 2; r <= ws.rowCount; r++) {
+            const row = ws.getRow(r);
+            const c1 = cellToText(row.getCell(1).value);
+            const c2 = cellToText(row.getCell(2).value);
+            const c3 = cellToText(row.getCell(3).value);
+            const c4 = cellToText(row.getCell(4).value);
+            if (!c1 && !c2 && !c3 && !c4) continue;
+
+            const h1 = headers[1] || '';
+            const isCombined = h1.includes('loai') || h1.includes('loại') || /^(gvcn|gvbm)$/i.test(c1);
+
+            if (isCombined) {
+              const type = c1.toUpperCase();
+              const cls = c2.toUpperCase();
+              const mon = c3;
+              const gv = c4;
+              if (!cls || !gv) continue;
+              if (!ALL_CLASSES.includes(cls)) ALL_CLASSES.push(cls);
+              if (!gvList.includes(gv)) gvList.push(gv);
+              if (type === 'GVCN') { bghConfig.gvcn[cls] = gv; imported++; }
+              else if (type === 'GVBM' && mon && !bghConfig.gvbm.some(x => x.cls === cls && x.mon === mon && x.gv === gv)) {
+                bghConfig.gvbm.push({ cls, mon, gv }); imported++;
+              }
+            } else if (title.includes('gvbm') || title.includes('bộ môn') || title.includes('bo mon')) {
+              const cls = c1.toUpperCase();
+              const mon = c2;
+              const gv = c3;
+              if (!cls || !mon || !gv) continue;
+              if (!ALL_CLASSES.includes(cls)) ALL_CLASSES.push(cls);
+              if (!gvList.includes(gv)) gvList.push(gv);
+              if (!bghConfig.gvbm.some(x => x.cls === cls && x.mon === mon && x.gv === gv)) {
+                bghConfig.gvbm.push({ cls, mon, gv }); imported++;
+              }
+            } else {
+              const cls = c1.toUpperCase();
+              const gv = c2;
+              if (!cls || !gv) continue;
+              if (!ALL_CLASSES.includes(cls)) ALL_CLASSES.push(cls);
+              if (!gvList.includes(gv)) gvList.push(gv);
+              bghConfig.gvcn[cls] = gv;
+              imported++;
+            }
+          }
+        });
+
+        ALL_CLASSES.sort((a, b) => a.localeCompare(b, 'vi'));
+        sanitizeGvcnFromGvbm();
+        persist(K.classes, ALL_CLASSES); persist(K.gvlist, gvList); persist(K.bghCfg, bghConfig); saveYearSnapshot();
+        refreshToolbarClassSelect(); renderBghClassManager(); renderAdminStaffAndLeaders(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderHomeView();
+        showToast(`📥 Đã nạp ${imported} dòng phân công từ Excel (.XLSX).`);
+      } catch (err) {
+        alert('Lỗi đọc file Excel (.XLSX): ' + err.message);
+      } finally {
+        e.target.value = '';
+      }
+    }
 
     function downloadAssignmentTemplateCsv() {
       const rows = [['Loai', 'Lop', 'Mon', 'GiaoVien']];
