@@ -914,17 +914,28 @@
     }
     function applyMasterBundle(p) {
       if (!p || typeof p !== 'object') return;
+      const hasPendingForYear = Array.isArray(syncQueue) && syncQueue.some(q => q.schoolYear === currentSchoolYear);
+      if (hasPendingForYear) {
+        if (p.storeData && typeof p.storeData === 'object') { mergeStoreDataFromDrive(p.storeData); persist(K.store, storeData); }
+        saveYearSnapshot();
+        return;
+      }
+
       if (Array.isArray(p.ALL_CLASSES) && p.ALL_CLASSES.length) { ALL_CLASSES = p.ALL_CLASSES; persist(K.classes, ALL_CLASSES); }
       if (Array.isArray(p.gvList) && p.gvList.length) { gvList = p.gvList; persist(K.gvlist, gvList); }
       if (Array.isArray(p.bghLeaders) && p.bghLeaders.length) { bghLeaders = p.bghLeaders; persist(K.leaders, bghLeaders); }
       if (p.userAccounts && typeof p.userAccounts === 'object' && Object.keys(p.userAccounts).length) { userAccounts = p.userAccounts; persist(K.accounts, userAccounts); }
       if (p.bghConfig && typeof p.bghConfig === 'object') {
-        bghConfig = { gvcn: Object.assign({}, bghConfig.gvcn || {}, p.bghConfig.gvcn || {}), gvbm: Array.isArray(p.bghConfig.gvbm) && p.bghConfig.gvbm.length ? p.bghConfig.gvbm : bghConfig.gvbm };
+        bghConfig = {
+          gvcn: Object.assign({}, bghConfig.gvcn || {}, p.bghConfig.gvcn || {}),
+          gvbm: Array.isArray(p.bghConfig.gvbm) && p.bghConfig.gvbm.length ? p.bghConfig.gvbm : bghConfig.gvbm
+        };
         persist(K.bghCfg, bghConfig);
       }
       if (p.storeData && typeof p.storeData === 'object') { mergeStoreDataFromDrive(p.storeData); persist(K.store, storeData); }
       if (p.sigStore && typeof p.sigStore === 'object') { sigStore = Object.assign({}, sigStore, p.sigStore); persist(K.sigs, sigStore); }
       if (Array.isArray(p.breakWeeks)) { breakWeeks = p.breakWeeks; persist(K.breaks, breakWeeks); }
+
       sanitizeGvcnFromGvbm(); persist(K.bghCfg, bghConfig); persist(K.accounts, userAccounts); saveYearSnapshot();
       if (currentUser && !isBgh()) syncCurrentUserAssignments();
       refreshToolbarClassSelect(); initWeekDropdown();
