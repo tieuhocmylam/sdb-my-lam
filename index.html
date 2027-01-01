@@ -374,7 +374,7 @@
       </div>
       <div class="form-group" style="margin-bottom:12px;"><label for="loginUsername">👤 Tài khoản</label><input type="text" id="loginUsername" autocomplete="username"></div>
       <div class="form-group" style="margin-bottom:12px;"><label for="loginPassword">🔑 Mật khẩu</label><input type="password" id="loginPassword" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleLoginSubmit()"></div>
-      <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#334155; cursor:pointer; margin-bottom:14px;"><input type="checkbox" id="loginRemember"><span>Giữ phiên trong tab hiện tại</span></label>
+      <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#334155; cursor:pointer; margin-bottom:14px;"><input type="checkbox" id="loginRemember"><span>Giữ đăng nhập trên máy này (không chọn nếu là máy dùng chung)</span></label>
       <div class="login-error" id="loginErrorMsg"></div>
       <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px; font-size:14px;" onclick="handleLoginSubmit()">🔐 Đăng nhập hệ thống</button>
       <div id="googleSignInBtnWrap" style="display:flex; justify-content:center; margin-top:14px;"></div>
@@ -383,7 +383,7 @@
 
   <div class="toolbar no-print">
     <div class="brand">
-      <img src="./Untitled design.png" alt="Logo Giáo dục Tuyên Quang" class="brand-logo-img">
+      <img src="./Untitled design.png" alt="Logo Giáo dục Tuyên Quang" class="brand-logo-img" onerror="this.style.display='none'">
       <div>
         <div class="brand-title">SỔ GHI ĐẦU BÀI ĐIỆN TỬ</div>
         <div class="brand-sub">Trường Tiểu học Mỹ Lâm • Phường Mỹ Lâm, Tỉnh Tuyên Quang</div>
@@ -408,6 +408,7 @@
           <button type="button" class="btn btn-bgh" id="btnOpenBghModal" onclick="closeMenu3(); openBghAdminModal();">📋 Phân công GV (BGH)</button>
           <button type="button" class="btn btn-success" onclick="closeMenu3(); saveAllCurrentData();">💾 Lưu & Đồng bộ</button>
           <button type="button" class="btn btn-download" onclick="closeMenu3(); openExcelModal();">📊 Xuất Excel (.XLSX)</button>
+          <button type="button" class="btn btn-warning" id="btnImportOld" style="display:none;" onclick="closeMenu3(); importOldLocalData();">📂 Nạp dữ liệu bản cũ</button>
         </div>
       </div>
     </div>
@@ -415,8 +416,8 @@
 
   <div class="status-bar no-print">
     <div style="display:inline-flex; align-items:center; color:#0f172a; font-weight:600;"><span id="statusDot" class="status-dot local"></span><span id="statusText">Sẵn sàng</span></div>
-    <span id="queueBadge" style="font-size:11.5px; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; padding:2px 8px; border-radius:999px; font-weight:600;">Đã đồng bộ</span>
-    <button type="button" class="btn btn-settings btn-sm" onclick="pullFromGoogleDrive(true)">🔄 Tải từ Drive</button>
+    <span id="queueBadge" onclick="openConflicts()" style="cursor:pointer; font-size:11.5px; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; padding:2px 8px; border-radius:999px; font-weight:600;">Đã đồng bộ</span>
+    <button type="button" class="btn btn-settings btn-sm" onclick="flush(); pullFromGoogleDrive(true)">🔄 Tải dữ liệu mới</button>
     <span id="currentUserBadge" style="display:none;"></span>
   </div>
 
@@ -555,7 +556,7 @@
 
   <div class="modal-backdrop" id="slotModal">
     <div class="modal-card">
-      <div class="modal-header dark"><h3 id="slotModalTitle">📝 Ghi sổ tiết học</h3><button type="button" class="modal-close" onclick="closeModal('slotModal')">&times;</button></div>
+      <div class="modal-header dark"><h3 id="slotModalTitle">📝 Ghi sổ tiết học</h3><button type="button" class="modal-close" onclick="cancelSlot()">&times;</button></div>
       <div class="modal-body">
         <div class="form-grid">
           <div class="form-group"><label>📚 Môn / Hoạt động giáo dục</label><select id="editMon"></select></div>
@@ -569,7 +570,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-danger" onclick="clearCurrentSlot()">🗑️ Xóa tiết</button>
-        <button type="button" class="btn btn-settings" onclick="closeModal('slotModal')">✖️ Hủy</button>
+        <button type="button" class="btn btn-settings" onclick="cancelSlot()">✖️ Hủy</button>
         <button type="button" class="btn btn-success" onclick="saveCurrentSlot()">💾 Lưu tiết học</button>
       </div>
     </div>
@@ -635,7 +636,7 @@
             <div style="margin-top:10px; display:flex; justify-content:flex-end;"><button type="button" class="btn btn-primary" onclick="createOrUpdateTeacherAccount()">➕ Thêm / Cập nhật Gmail</button></div>
           </div>
           <div style="overflow-x:auto;"><table class="admin-table"><thead><tr><th>📧 Gmail</th><th>👨‍🏫 Giáo viên</th><th>🏫 Lớp CN</th><th>📚 Bộ môn / Lớp dạy</th><th style="width:100px;">⚙️ Thao tác</th></tr></thead><tbody id="adminAccountsTbody"></tbody></table></div>
-          <div class="tab-action-bar"><span class="tab-action-hint">🔒 Mật khẩu được băm SHA-256 trước khi lưu.</span><button type="button" class="btn btn-success" onclick="saveSectionData('accounts')">💾 Lưu tài khoản Gmail</button></div>
+          <div class="tab-action-bar"><span class="tab-action-hint">🔒 Mật khẩu tối thiểu 8 ký tự; chỉ máy chủ lưu bản băm.</span><button type="button" class="btn btn-success" onclick="saveSectionData('accounts')">💾 Lưu tài khoản Gmail</button></div>
         </div>
 
         <div class="tab-panel" id="bghTab_gvcn">
@@ -679,7 +680,7 @@
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button type="button" class="btn btn-download" onclick="exportOfficialYearBackupJson()">💾 Sao lưu JSON</button>
             <label class="btn btn-warning" style="cursor:pointer;">📂 Nạp JSON<input type="file" id="mlOfficialJsonInput" accept=".json" style="display:none;" onchange="importOfficialYearBackupJson(event)"></label>
-            <button type="button" class="btn btn-danger" onclick="wipeCurrentSchoolYearData()">🧹 Xóa trắng năm học (Drive)</button>
+            <button type="button" class="btn btn-danger" onclick="wipeCurrentSchoolYearData()">🧹 Làm trắng năm học (giữ bản cũ)</button>
           </div>
           <div class="tab-action-bar"><span class="tab-action-hint">☁️ Đồng bộ trực tiếp lên Google Drive theo năm học.</span><button type="button" class="btn btn-success" onclick="saveAllCurrentData()">💾 Lưu & Đồng bộ Drive</button></div>
         </div>
@@ -695,15 +696,7 @@
         <div class="gdrive-box">
           <div class="gdrive-box-title">📁 Kết nối Google Apps Script Web App</div>
           <div class="form-group" style="margin-bottom:10px;"><label for="cfgGasUrl">🔗 Web App URL (/exec)</label><input type="url" id="cfgGasUrl"></div>
-          <div class="form-grid">
-            <div class="form-group"><label for="cfgDriveFolderId">📂 Folder ID</label><input type="text" id="cfgDriveFolderId"></div>
-            <div class="form-group"><label for="cfgDriveFileName">📄 Tên tệp gốc</label><input type="text" id="cfgDriveFileName"></div>
-          </div>
           <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;"><button type="button" class="btn btn-sync" onclick="testGoogleDriveConnection()">🔗 Kiểm tra kết nối</button><span id="gdriveTestStatus" style="font-size:12.5px; font-weight:600;"></span></div>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="pullFromGoogleDrive(true)">⬇️ Tải từ Drive</button>
-          <button type="button" class="btn btn-success btn-sm" onclick="pushToGoogleDrive(true)">⬆️ Đẩy lên Drive</button>
         </div>
       </div>
       <div class="modal-footer"><button type="button" class="btn btn-settings" onclick="closeModal('googleDriveModal')">✖️ Đóng</button><button type="button" class="btn btn-primary" onclick="saveGoogleDriveConfig()">💾 Lưu cấu hình</button></div>
@@ -725,7 +718,15 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="conflictModal" style="z-index:250;">
+    <div class="modal-card">
+      <div class="modal-header dark"><h3>⚠️ Mục chưa ghi được lên máy chủ</h3><button type="button" class="modal-close" onclick="closeModal('conflictModal')">&times;</button></div>
+      <div class="modal-body" id="conflictList"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toastBox"></div>
+
 
   <script>
     const SCHOOL_NAME = 'Trường Tiểu học Mỹ Lâm';
@@ -804,24 +805,6 @@
       { dayIndex: 5, label: 'Trái buổi<br>Thứ ...', isExtra: true },
       { dayIndex: 6, label: 'Trái buổi<br>Thứ ...', isExtra: true }
     ];
-
-    const K = {
-      classes: 'mylam_sdb_classes_v1',
-      gvlist: 'mylam_sdb_gvlist_v1',
-      leaders: 'mylam_sdb_leaders_v1',
-      accounts: 'mylam_sdb_accounts_v1',
-      session: 'mylam_sdb_session_v1',
-      store: 'mylam_sdb_data_v1',
-      sigs: 'mylam_sdb_sigs_v1',
-      bghCfg: 'mylam_sdb_bgh_cfg_v1',
-      breaks: 'mylam_sdb_breaks_v1',
-      gdrive: 'mylam_sdb_gdrive_v1'
-    };
-
-    const BGH_ADMIN_USER = 'admin';
-    const BGH_ADMIN_PASS_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
-    const GOOGLE_CLIENT_ID = '220980406362-agq58ontcnouk4mfgog9333kghqpbrlb.apps.googleusercontent.com';
-
     function safeJsonParse(raw, fallback) {
       if (!raw) return fallback;
       try { const p = JSON.parse(raw); return (p !== null && typeof p === 'object') ? p : fallback; } catch (e) { return fallback; }
@@ -864,32 +847,8 @@
       const wrap = document.getElementById('menu3Wrap');
       if (wrap && !wrap.contains(ev.target)) closeMenu3();
     });
-
-    let ALL_CLASSES = safeJsonParse(localStorage.getItem(K.classes), []).map(normalizeClassCode).filter(Boolean);
-    let gvList = safeJsonParse(localStorage.getItem(K.gvlist), []);
-    if (!Array.isArray(gvList)) gvList = [];
-    let bghLeaders = safeJsonParse(localStorage.getItem(K.leaders), BGH_DEFAULT_LEADERS);
-    if (!Array.isArray(bghLeaders) || !bghLeaders.length) bghLeaders = [...BGH_DEFAULT_LEADERS];
-    let userAccounts = safeJsonParse(localStorage.getItem(K.accounts), {});
-    let storeData = safeJsonParse(localStorage.getItem(K.store), {});
-    let sigStore = safeJsonParse(localStorage.getItem(K.sigs), {});
-    let bghConfig = safeJsonParse(localStorage.getItem(K.bghCfg), { gvcn: {}, gvbm: [] });
-    if (!bghConfig.gvcn) bghConfig.gvcn = {};
-    if (!Array.isArray(bghConfig.gvbm)) bghConfig.gvbm = [];
-    let breakWeeks = safeJsonParse(localStorage.getItem(K.breaks), []);
-    if (!Array.isArray(breakWeeks)) breakWeeks = [];
-    let gdriveConfig = Object.assign({}, DEFAULT_GDRIVE_CONFIG, safeJsonParse(localStorage.getItem(K.gdrive), {}));
-
-    const WEEK14_BASE_MONDAY = new Date(2026, 11, 7);
     function toIsoDate(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
     function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
-    function mondayOfWeek(week) {
-      let d = WEEK14_BASE_MONDAY;
-      const step = week >= 14 ? 7 : -7;
-      for (let i = 0; i < Math.abs(week - 14); i++) { d = addDays(d, step); while (breakWeeks.includes(toIsoDate(d))) d = addDays(d, step); }
-      return d;
-    }
-    function detectCurrentSchoolWeek() { const today = new Date(); let w = 1; while (w < 35 && mondayOfWeek(w + 1) <= today) w++; return w; }
     function fmtVn(d) { return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`; }
     function formatShortDate(fromStr, offset) {
       const p = String(fromStr || '').split('/');
@@ -898,145 +857,263 @@
       return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
     }
     function buildSlotKey(dayIndex, code, tiet) { return `${Number(dayIndex)}_${String(code).toUpperCase()}_${Number(tiet)}`; }
+    const jsq = v => escapeHtml(JSON.stringify(String(v)));
 
+    // ==================== KHO DỮ LIỆU CỤC BỘ (IndexedDB) ====================
+    const GOOGLE_CLIENT_ID = '220980406362-agq58ontcnouk4mfgog9333kghqpbrlb.apps.googleusercontent.com';
+    const DEFAULT_GAS_URL = DEFAULT_GDRIVE_CONFIG.gasUrl;
+    const GAS_KEY = 'mylam_sdb_gas_url_v2', SESSION_KEY = 'mylam_sdb_session_v2';
+    let gasUrl = localStorage.getItem(GAS_KEY) || DEFAULT_GAS_URL;
+
+    let idbPromise = null;
+    function idb() {
+      return idbPromise || (idbPromise = new Promise((res, rej) => {
+        const r = indexedDB.open('mylam_sdb_v2', 1);
+        r.onupgradeneeded = () => { r.result.createObjectStore('cache'); r.result.createObjectStore('ops', { keyPath: 'seq', autoIncrement: true }); };
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      }));
+    }
+    // fn phải chạy đồng bộ bên trong giao dịch để nhiều tab không chen ngang nhau
+    async function tx(store, mode, fn) {
+      const db = await idb();
+      return new Promise((res, rej) => {
+        const t = db.transaction(store, mode); let out;
+        fn(t.objectStore(store), v => { out = v; });
+        t.oncomplete = () => res(out); t.onerror = t.onabort = () => rej(t.error);
+      });
+    }
+    const readOps = () => tx('ops', 'readonly', (s, ret) => { s.getAll().onsuccess = e => ret(e.target.result); });
+    function editOps(fn) { return tx('ops', 'readwrite', (s, ret) => { s.getAll().onsuccess = e => ret(fn(e.target.result, s)); }); }
+
+    // ==================== TRẠNG THÁI ====================
+    let ALL_CLASSES = [], gvList = [], bghLeaders = [...BGH_DEFAULT_LEADERS], userAccounts = {}, storeData = {}, sigStore = {}, breakWeeks = [];
+    let bghConfig = { gvcn: {}, gvbm: [] }, subjectChanges = {};
+    let cache = { epoch: '', rev: 0, recs: {} };
+    let ops = [];
     let currentSchoolYear = getRealSchoolYear();
-    window.currentSchoolYear = currentSchoolYear;
-    let currentUser = null, currentView = 'home', currentHomeRoleTab = 'gvcn', currentSelectedGvbm = '', currentLop = '';
-    let currentTuan = detectCurrentSchoolWeek(), currentEditingSlot = null, gvbmSkipped = new Set(), pendingAdminSigGv = '';
-    let currentGvbmBghName = bghLeaders[0]?.name || 'Bùi Thị Huế', currentGvbmBghRole = bghLeaders[0]?.role || 'HIỆU TRƯỞNG';
+    let currentUser = null, token = '', currentView = 'home', currentHomeRoleTab = 'gvcn', currentSelectedGvbm = '', currentLop = '';
+    let currentTuan = 1, currentEditingSlot = null, gvbmSkipped = new Set(), pendingAdminSigGv = '';
+    let currentGvbmBghName = BGH_DEFAULT_LEADERS[0].name;
+    let mlMapInstance = null, mlTileLayer = null, staffBulkDeleteMode = false, selectedStaffForDelete = new Set();
+    let flushing = false, flushAgain = false, retryCount = 0, retryTimer = null;
+    const channel = 'BroadcastChannel' in window ? new BroadcastChannel('mylam_sdb') : null;
 
-    let syncQueue = safeJsonParse(localStorage.getItem(OUTBOX_KEY), []);
-    if (!Array.isArray(syncQueue)) syncQueue = [];
-    let isDrainingQueue = false, isPullingDrive = false, mlMapInstance = null, mlTileLayer = null;
-    let staffBulkDeleteMode = false, selectedStaffForDelete = new Set(), suppressPullUntil = 0;
+    const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+    const cacheKey = () => `year:${currentSchoolYear}:${currentUser?.email || ''}`;
+    const mine = o => o.year === currentSchoolYear && o.user === currentUser?.email;
+    const newId = () => `${Date.now().toString(36)}-${crypto.getRandomValues(new Uint32Array(2)).join('')}`;
+    const isImage = v => typeof v === 'string' && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v);
 
-    function persist(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+    /** Giá trị đang hiển thị của một khoá = bản máy chủ + thay đổi của mình đang chờ gửi */
+    function view(key) {
+      for (let i = ops.length - 1; i >= 0; i--) { const o = ops[i]; if (o.key === key && !o.state && mine(o)) return o.value; }
+      return cache.recs[key]?.[0] ?? null;
+    }
+    function rebuild() {
+      const all = {};
+      Object.entries(cache.recs).forEach(([k, r]) => { all[k] = r[0]; });
+      ops.forEach(o => { if (!o.state && mine(o)) all[o.key] = o.value; });
+      ALL_CLASSES = []; gvList = []; const leaders = []; userAccounts = {}; storeData = {}; sigStore = {}; breakWeeks = []; bghConfig = { gvcn: {}, gvbm: [] }; subjectChanges = {};
+      Object.entries(all).forEach(([k, v]) => {
+        if (v === null || v === undefined) return;
+        const p = k.split('|');
+        if (p[0] === 'class') { if (normalizeClassCode(p[1])) ALL_CLASSES.push(p[1]); }
+        else if (p[0] === 'staff') gvList.push(p[1]);
+        else if (p[0] === 'leader') leaders.push({ name: p[1], role: v.role });
+        else if (p[0] === 'sig') { if (isImage(v)) sigStore[p[1]] = v; }
+        else if (p[0] === 'gvcn') bghConfig.gvcn[p[1]] = v;
+        else if (p[0] === 'gvbm') bghConfig.gvbm.push({ cls: p[1], mon: p[2], gv: p[3] });
+        else if (p[0] === 'acc') userAccounts[p[1]] = v;
+        else if (p[0] === 'cfg' && p[1] === 'breaks') breakWeeks = v;
+        else if (p[0] === 'sub') (subjectChanges[`${p[1]}|${p[2]}`] = subjectChanges[`${p[1]}|${p[2]}`] || {})[+p[3]] = v;
+        else if (p[0] === 'slot' || p[0] === 'week') {
+          const w = storeData[p[1]] = storeData[p[1]] || { slots: {} };
+          if (p[0] === 'slot') w.slots[p[2]] = v; else w[{ from: 'fromDate', to: 'toDate' }[p[2]] || p[2]] = v;
+        }
+      });
+      const vi = (a, b) => a.localeCompare(b, 'vi');
+      ALL_CLASSES.sort(vi); gvList.sort(vi);
+      bghLeaders = leaders.length ? leaders.sort((a, b) => a.role.localeCompare(b.role, 'vi') || vi(a.name, b.name)) : [...BGH_DEFAULT_LEADERS];
+      if (!bghLeaders.some(l => l.name === currentGvbmBghName)) currentGvbmBghName = bghLeaders[0].name;
+    }
+
+    // ==================== GHI: mọi thay đổi vào hàng đợi bền vững trước, gửi sau ====================
+    /** changes: [[key, value]] ; value = null nghĩa là xoá. seen: bản người dùng đã nhìn thấy khi bắt đầu sửa */
+    async function put(changes, opt = {}) {
+      if (!currentUser) return false;
+      const year = currentSchoolYear, user = currentUser.email, epoch = cache.epoch;
+      try {
+        await editOps((list, store) => {
+          changes.forEach(([key, value]) => {
+            const shown = view(key);
+            const collided = opt.seen !== undefined && !same(shown, opt.seen) && !same(shown, value);
+            if (!collided && same(shown, value)) return;
+            const prev = list.filter(o => o.year === year && o.user === user && o.key === key && !o.state && !o.sent).pop();
+            if (prev && !collided) { store.put(Object.assign(prev, { value, id: newId() })); return; }
+            const op = { id: newId(), year, user, epoch, key, value, base: cache.recs[key]?.[1] || 0 };
+            if (collided) Object.assign(op, { state: 'conflict', current: shown, currentRev: op.base });
+            store.add(op);
+          });
+        });
+      } catch (e) { alert('KHÔNG LƯU ĐƯỢC trên máy này (hết dung lượng hoặc trình duyệt chặn lưu trữ). Đừng đóng trang, hãy sao chép nội dung vừa nhập.'); return false; }
+      await reloadOps(); channel?.postMessage('ops'); flush();
+      return true;
+    }
+    async function reloadOps() { ops = await readOps(); rebuild(); updateQueueBadge(); }
+
+    async function api(body) {
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 60000);
+      try {
+        const res = await fetch(gasUrl, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ year: currentSchoolYear, token }, body)), signal: ctrl.signal });
+        return JSON.parse(await res.text());
+      } finally { clearTimeout(timer); }
+    }
+    function scheduleRetry() {
+      if (retryTimer) return;
+      const wait = Math.min(60000, 1500 * 2 ** retryCount++) * (0.5 + Math.random()); // giãn ngẫu nhiên để 100 máy không dồn cùng lúc
+      retryTimer = setTimeout(() => { retryTimer = null; flush(); }, wait);
+    }
+    async function flush() {
+      if (flushing) { flushAgain = true; return; }
+      if (!currentUser || !gasUrl) return;
+      flushing = true;
+      try {
+        if (navigator.locks) await navigator.locks.request('mylam-sdb-flush', flushLoop); else await flushLoop();
+      } catch (e) { setStatus('error', 'Mất kết nối — dữ liệu đang được giữ trên máy, sẽ tự gửi lại'); scheduleRetry(); }
+      finally { flushing = false; updateQueueBadge(); if (flushAgain) { flushAgain = false; flush(); } }
+    }
+    async function flushLoop() {
+      for (;;) {
+        if (!currentUser) return;
+        const year = currentSchoolYear, user = currentUser.email;
+        const batch = await editOps((list, store) => {
+          const keys = new Set(), out = [];
+          for (const o of list) {
+            if (o.year !== year || o.user !== user || o.state || keys.has(o.key) || out.length >= 30) continue;
+            keys.add(o.key); o.sent = true; store.put(o); out.push(o);
+          }
+          return out;
+        });
+        if (!batch.length) break;
+        setStatus('syncing', 'Đang gửi dữ liệu...');
+        const res = await api({ action: 'push', year, ops: batch.map(({ id, key, value, base, epoch }) => ({ id, key, value, base, epoch })) });
+        if (res.auth) { requireLogin(res.message); return; }
+        if (!res.ok) { setStatus('error', res.busy ? 'Máy chủ đang bận — sẽ tự gửi lại' : (res.message || 'Máy chủ từ chối')); scheduleRetry(); return; }
+        const results = new Map(res.results.map(r => [r.id, r]));
+        await editOps((list, store) => {
+          batch.forEach(b => {
+            const r = results.get(b.id); if (!r) return;
+            const op = list.find(o => o.seq === b.seq); if (!op) return;
+            if (r.status === 'ok') {
+              store.delete(op.seq);
+              list.forEach(o => { if (o.seq !== op.seq && o.year === year && o.user === user && o.key === op.key && !o.state) { o.base = r.rev; store.put(o); } });
+            } else store.put(Object.assign(op, { state: r.status, current: r.current ?? null, currentRev: r.rev || 0 }));
+          });
+        });
+        // cập nhật bản đệm ngay để màn hình không "nháy" về bản cũ
+        if (currentSchoolYear === year) batch.forEach(b => {
+          const r = results.get(b.id);
+          if (r?.status === 'ok' && r.rev >= (cache.recs[b.key]?.[1] || 0)) { const v = b.key.startsWith('acc|') && b.value ? Object.assign({}, b.value, { passwordHash: undefined }) : b.value; cache.recs[b.key] = [v, r.rev]; }
+          if (r?.status === 'conflict') cache.recs[b.key] = [r.current, r.rev];
+        });
+        retryCount = 0; await saveCache(); await reloadOps(); channel?.postMessage('ops'); refreshUi();
+        const bad = res.results.filter(r => r.status !== 'ok').length;
+        if (bad) showToast(`⚠️ Có ${bad} mục chưa ghi được — bấm ô cảnh báo trên thanh trạng thái để xử lý.`);
+      }
+      setStatus('online', 'Đã đồng bộ ' + new Date().toLocaleTimeString('vi-VN'));
+    }
+
+    // ==================== ĐỌC ====================
+    const saveCache = () => { const key = cacheKey(), copy = cache; return tx('cache', 'readwrite', s => s.put(copy, key)); };
+    async function loadLocal() {
+      cache = (await tx('cache', 'readonly', (s, ret) => { s.get(cacheKey()).onsuccess = e => ret(e.target.result); })) || { epoch: '', rev: 0, recs: {} };
+      await reloadOps();
+    }
+    let pulling = null;
+    function pullFromGoogleDrive(showAlert) {
+      if (pulling) return pulling;
+      if (!currentUser || !gasUrl) return Promise.resolve();
+      pulling = (async () => {
+        const year = currentSchoolYear, target = cache;
+        try {
+          const j = await api({ action: 'pull', year, since: target.rev, epoch: target.epoch });
+          if (year !== currentSchoolYear || target !== cache) return;
+          if (j.auth) { requireLogin(j.message); return; }
+          if (!j.ok) throw new Error(j.message);
+          if (j.reset) { cache.recs = {}; await editOps((list, store) => list.forEach(o => { if (mine(o) && !o.state && o.epoch && o.epoch !== j.epoch) store.put(Object.assign(o, { state: 'stale', current: null })); })); }
+          j.changes.forEach(([k, v, r]) => { if (r >= (cache.recs[k]?.[1] || 0)) cache.recs[k] = [v, r]; });
+          const changed = j.reset || j.changes.length > 0;
+          cache.rev = j.rev; cache.epoch = j.epoch;
+          if (changed) { await saveCache(); await reloadOps(); refreshUi(); }
+          if (!ops.some(o => mine(o) && !o.state)) setStatus('online', 'Đã đồng bộ ' + new Date().toLocaleTimeString('vi-VN'));
+          if (showAlert) showToast('✅ Đã tải dữ liệu mới nhất.');
+        } catch (e) { setStatus('error', 'Không tải được từ máy chủ — đang dùng bản trên máy'); if (showAlert) showToast('❌ ' + (e.message || 'Lỗi kết nối')); }
+      })().finally(() => { pulling = null; });
+      return pulling;
+    }
+    function schedulePoll() {
+      setTimeout(async () => {
+        if (currentUser && navigator.onLine && document.visibilityState === 'visible') { await flush(); await pullFromGoogleDrive(false); }
+        schedulePoll();
+      }, 40000 + Math.random() * 20000);
+    }
+
+    function refreshUi() {
+      if (!currentUser) return;
+      if (!isBgh()) syncCurrentUserAssignments();
+      applyRoleUi(); refreshToolbarClassSelect();
+      const a = document.activeElement;
+      if (a && a.closest && a.closest('.sdb-table, .ledger-footer, #bghAdminModal')) return; // không vẽ lại khi đang gõ/chọn
+      if (document.getElementById('bghAdminModal').classList.contains('open')) { renderBghClassManager(); renderAdminStaffAndLeaders(); renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTableOnly(); }
+      if (currentView === 'home') { if (currentHomeRoleTab === 'gvbm') renderGvbmHomeList(); else renderHomeView(); }
+      else if (currentView === 'ledger' && currentLop) renderLedger();
+      else if (currentView === 'gvbm' && currentSelectedGvbm) renderGvbmLedger();
+    }
+
+    // ==================== XỬ LÝ XUNG ĐỘT ====================
+    function updateQueueBadge() {
+      const el = document.getElementById('queueBadge'); if (!el) return;
+      const list = ops.filter(mine), bad = list.filter(o => o.state).length, wait = list.length - bad;
+      el.textContent = bad ? `⚠️ ${bad} mục cần xử lý (bấm vào đây)` : wait ? `Đang chờ gửi: ${wait}` : 'Đã đồng bộ';
+      el.style.color = bad ? '#b91c1c' : wait ? '#b45309' : '#0f766e';
+      el.style.background = bad ? '#fef2f2' : wait ? '#fffbeb' : '#f0fdfa';
+    }
+    function describeKey(key) {
+      const p = key.split('|');
+      if (p[0] === 'slot') { const [c, w] = p[1].split('_'), [d, s, t] = p[2].split('_'); return `Lớp ${c}, tuần ${w}, ${DAYS_BASE[+d].label.replace(/<br>/g, ' ')}, ${s === 'S' ? 'sáng' : 'chiều'} tiết ${t}`; }
+      return key.replace(/\|/g, ' • ');
+    }
+    function describeValue(key, v) {
+      if (v === null || v === undefined) return '(trống / đã xoá)';
+      if (key.startsWith('slot|')) return [v.mon, v.tenBai, v.dieuChinh, v.hsVang && `Vắng: ${v.hsVang}`, v.nhanXet, v.giaoVien && `Ký: ${v.giaoVien}`].filter(Boolean).join(' — ') || '(trống)';
+      if (key.startsWith('sig|')) return '(ảnh chữ ký)';
+      if (key.startsWith('acc|')) return `${v.gvName || ''} ${v.homeroomClass || ''}`;
+      return typeof v === 'object' ? JSON.stringify(v) : String(v);
+    }
+    const STATE_TEXT = { conflict: 'Người khác đã sửa trước', denied: 'Không có quyền ghi', invalid: 'Dữ liệu không hợp lệ', stale: 'Sổ đã được BGH làm mới' };
+    function openConflicts() {
+      const bad = ops.filter(o => mine(o) && o.state); if (!bad.length) return;
+      document.getElementById('conflictList').innerHTML = bad.map(o => `<div style="border:1px solid #fecaca;border-radius:8px;padding:10px;margin-bottom:10px;font-size:13px;"><b>${escapeHtml(describeKey(o.key))}</b> — ${STATE_TEXT[o.state] || o.state}<div style="margin-top:6px;">📝 <b>Bản của tôi:</b> ${escapeHtml(describeValue(o.key, o.value))}</div><div>☁️ <b>Bản trên máy chủ:</b> ${escapeHtml(describeValue(o.key, o.current))}</div><div style="margin-top:8px;display:flex;gap:8px;">${o.state === 'conflict' ? `<button type="button" class="btn btn-warning btn-sm" onclick="resolveOp(${o.seq}, true)">Ghi bản của tôi</button>` : ''}<button type="button" class="btn btn-settings btn-sm" onclick="resolveOp(${o.seq}, false)">Bỏ bản của tôi</button></div></div>`).join('');
+      document.getElementById('conflictModal').classList.add('open');
+    }
+    async function resolveOp(seq, keepMine) {
+      if (!keepMine && !confirm('Bỏ hẳn nội dung "Bản của tôi"?')) return;
+      await editOps((list, store) => {
+        const o = list.find(x => x.seq === seq); if (!o) return;
+        if (!keepMine) { store.delete(seq); return; }
+        store.put(Object.assign(o, { state: '', sent: false, id: newId(), base: Math.max(o.currentRev || 0, cache.recs[o.key]?.[1] || 0), epoch: cache.epoch }));
+      });
+      await reloadOps(); closeModal('conflictModal'); openConflicts(); flush(); refreshUi();
+    }
+
     function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
     function showToast(msg) { const box = document.getElementById('toastBox'); box.textContent = msg; box.style.display = 'block'; clearTimeout(box._t); box._t = setTimeout(() => { box.style.display = 'none'; }, 3400); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function updateQueueBadge() {
-      const el = document.getElementById('queueBadge'); if (!el) return;
-      const pending = syncQueue.filter(item => item.schoolYear === currentSchoolYear).length;
-      el.textContent = pending ? `Đang nhớ tạm & chờ gửi: ${pending}` : 'Đã đồng bộ';
-      el.style.color = pending ? '#b45309' : '#0f766e';
-      el.style.background = pending ? '#fffbeb' : '#f0fdfa';
-      el.style.borderColor = pending ? '#fcd34d' : '#99f6e4';
-    }
     function setStatus(cls, text) {
       const dot = document.getElementById('statusDot'), txt = document.getElementById('statusText');
       if (dot) dot.className = 'status-dot ' + cls;
       if (txt) txt.textContent = String(text || '').trim();
-      updateQueueBadge();
     }
-
-    function mergeStoreDataFromDrive(incomingStore) {
-      if (!incomingStore || typeof incomingStore !== 'object') return;
-      Object.keys(incomingStore).forEach(wk => {
-        const incWeek = incomingStore[wk]; if (!incWeek || typeof incWeek !== 'object') return;
-        const curWeek = storeData[wk];
-        if (!curWeek || typeof curWeek !== 'object') { storeData[wk] = incWeek; return; }
-        curWeek.fromDate = incWeek.fromDate || curWeek.fromDate || '';
-        curWeek.toDate = incWeek.toDate || curWeek.toDate || '';
-        if (incWeek.bghRemark !== undefined) curWeek.bghRemark = incWeek.bghRemark;
-        if (incWeek.bghLeader) curWeek.bghLeader = incWeek.bghLeader;
-        curWeek.slots = Object.assign({}, curWeek.slots || {}, incWeek.slots || {});
-      });
-    }
-
-    function initSchoolYearSelector() {
-      const realSy = getRealSchoolYear();
-      const savedSy = String(sessionStorage.getItem(SY_ACTIVE_KEY) || localStorage.getItem(SY_ACTIVE_KEY) || realSy).trim();
-      const st = parseStartYear(savedSy);
-      currentSchoolYear = (st !== null && st >= MIN_START_YEAR) ? savedSy : realSy;
-      window.currentSchoolYear = currentSchoolYear;
-      localStorage.setItem(SY_ACTIVE_KEY, currentSchoolYear); sessionStorage.setItem(SY_ACTIVE_KEY, currentSchoolYear);
-      const endStart = Math.max((parseStartYear(realSy) || MIN_START_YEAR) + 4, 2030);
-      const list = []; for (let y = MIN_START_YEAR; y <= endStart; y++) list.push(`${y}-${y + 1}`);
-      const sel = document.getElementById('sySelect');
-      if (sel) sel.innerHTML = list.map(sy => `<option value="${sy}" ${sy === currentSchoolYear ? 'selected' : ''}>${sy}</option>`).join('');
-      document.getElementById('homeYearBadge').textContent = `Năm học ${currentSchoolYear}`;
-      document.getElementById('mlHeroYear').textContent = `Năm học: ${currentSchoolYear.replace('-', '–')}`;
-      updateQueueBadge();
-    }
-    function buildMasterBundle() { return { school: `${SCHOOL_NAME}, ${SCHOOL_ADDRESS}`, schoolYear: currentSchoolYear, updatedAt: new Date().toISOString(), ALL_CLASSES, gvList, bghLeaders, userAccounts, bghConfig, storeData, sigStore, breakWeeks }; }
-    function saveYearSnapshot() { const map = safeJsonParse(localStorage.getItem(SY_STORAGE_KEY), {}); map[currentSchoolYear] = buildMasterBundle(); persist(SY_STORAGE_KEY, map); }
-    function applyMasterBundle(p) {
-      if (!p || typeof p !== 'object') return;
-      const hasPending = Array.isArray(syncQueue) && syncQueue.some(q => q.schoolYear === currentSchoolYear);
-      if (hasPending) {
-        if (p.storeData && typeof p.storeData === 'object') { mergeStoreDataFromDrive(p.storeData); persist(K.store, storeData); }
-        saveYearSnapshot(); return;
-      }
-      if (Array.isArray(p.ALL_CLASSES) && p.ALL_CLASSES.length) { ALL_CLASSES = p.ALL_CLASSES.map(normalizeClassCode).filter(Boolean); persist(K.classes, ALL_CLASSES); }
-      if (Array.isArray(p.gvList) && p.gvList.length) { gvList = p.gvList; persist(K.gvlist, gvList); }
-      if (Array.isArray(p.bghLeaders) && p.bghLeaders.length) { bghLeaders = p.bghLeaders; persist(K.leaders, bghLeaders); }
-      if (p.userAccounts && typeof p.userAccounts === 'object' && Object.keys(p.userAccounts).length) { userAccounts = p.userAccounts; persist(K.accounts, userAccounts); }
-      if (p.bghConfig && typeof p.bghConfig === 'object') {
-        bghConfig = { gvcn: Object.assign({}, bghConfig.gvcn || {}, p.bghConfig.gvcn || {}), gvbm: Array.isArray(p.bghConfig.gvbm) && p.bghConfig.gvbm.length ? p.bghConfig.gvbm : bghConfig.gvbm };
-        persist(K.bghCfg, bghConfig);
-      }
-      if (p.storeData && typeof p.storeData === 'object') { mergeStoreDataFromDrive(p.storeData); persist(K.store, storeData); }
-      if (p.sigStore && typeof p.sigStore === 'object') { sigStore = Object.assign({}, sigStore, p.sigStore); persist(K.sigs, sigStore); }
-      if (Array.isArray(p.breakWeeks)) { breakWeeks = p.breakWeeks; persist(K.breaks, breakWeeks); }
-      sanitizeGvcnFromGvbm(); persist(K.bghCfg, bghConfig); persist(K.accounts, userAccounts); saveYearSnapshot();
-      if (currentUser && !isBgh()) syncCurrentUserAssignments();
-      refreshToolbarClassSelect(); initWeekDropdown();
-      if (currentUser && !document.getElementById('slotModal')?.classList.contains('open')) {
-        if (currentView === 'home') { if (currentHomeRoleTab === 'gvbm') renderGvbmHomeList(); else renderHomeView(); }
-        else if (currentView === 'ledger' && currentLop) renderLedger();
-        else if (currentView === 'gvbm' && currentSelectedGvbm) renderGvbmLedger();
-      }
-    }
-    function switchSchoolYear(nextSy) {
-      const st = parseStartYear(nextSy); if (st === null || st < MIN_START_YEAR) return;
-      saveYearSnapshot(); currentSchoolYear = nextSy; window.currentSchoolYear = nextSy;
-      localStorage.setItem(SY_ACTIVE_KEY, nextSy); sessionStorage.setItem(SY_ACTIVE_KEY, nextSy);
-      const map = safeJsonParse(localStorage.getItem(SY_STORAGE_KEY), {});
-      if (map[nextSy]) applyMasterBundle(map[nextSy]); else { storeData = {}; persist(K.store, storeData); }
-      initSchoolYearSelector();
-      if (gdriveConfig.gasUrl) drainSyncQueue().then(() => pullFromGoogleDrive(false));
-      showToast(`📅 Đã chuyển sang năm học ${currentSchoolYear}`);
-    }
-
-    async function sha256Hex(text) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text))); return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''); }
-    function isBgh() { return !!(currentUser && currentUser.role === 'bgh'); }
-    function restoreSavedSession() {
-      const s = safeJsonParse(sessionStorage.getItem(K.session), null);
-      if (s && s.role) { currentUser = s; document.getElementById('loginOverlay').style.display = 'none'; afterLoginSetup(); }
-      else { currentUser = null; document.getElementById('loginOverlay').style.display = 'flex'; }
-    }
-    async function handleLoginSubmit() {
-      const u = (document.getElementById('loginUsername').value || '').trim().toLowerCase(), p = document.getElementById('loginPassword').value || '';
-      const errEl = document.getElementById('loginErrorMsg'); errEl.style.display = 'none';
-      if (!u || !p) { errEl.textContent = 'Nhập đầy đủ tài khoản và mật khẩu.'; errEl.style.display = 'block'; return; }
-      const h = await sha256Hex(p);
-      if (u === BGH_ADMIN_USER && h === BGH_ADMIN_PASS_HASH) currentUser = { role: 'bgh', email: 'admin', gvName: 'Ban Giám hiệu' };
-      else {
-        const acc = userAccounts[u] || Object.values(userAccounts).find(a => String(a.email || '').trim().toLowerCase() === u);
-        if (!acc || acc.passwordHash !== h) { errEl.textContent = 'Sai tài khoản hoặc mật khẩu.'; errEl.style.display = 'block'; return; }
-        currentUser = { role: 'teacher', email: acc.email, gvName: acc.gvName, homeroomClass: acc.homeroomClass || '', subjects: acc.subjects || [], classes: acc.classes || [] };
-      }
-      sessionStorage.setItem(K.session, JSON.stringify(currentUser));
-      document.getElementById('loginPassword').value = ''; document.getElementById('loginOverlay').style.display = 'none'; afterLoginSetup();
-    }
-    function logoutAccount() { currentUser = null; sessionStorage.removeItem(K.session); document.getElementById('loginOverlay').style.display = 'flex'; goHome(); }
-    function initGoogleSignIn() {
-      const wrap = document.getElementById('googleSignInBtnWrap');
-      if (wrap && GOOGLE_CLIENT_ID && window.google?.accounts?.id) {
-        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: (res) => {
-          const b = res.credential.split('.')[1];
-          const pl = JSON.parse(decodeURIComponent(atob(b.replace(/-/g, '+').replace(/_/g, '/')).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
-          const em = String(pl?.email || '').trim().toLowerCase();
-          const acc = userAccounts[em];
-          if (!acc) { showToast('Gmail chưa được cấp quyền.'); return; }
-          currentUser = { role: 'teacher', email: acc.email, gvName: acc.gvName, homeroomClass: acc.homeroomClass || '', subjects: acc.subjects || [], classes: acc.classes || [] };
-          sessionStorage.setItem(K.session, JSON.stringify(currentUser));
-          document.getElementById('loginOverlay').style.display = 'none'; afterLoginSetup();
-        }});
-        google.accounts.id.renderButton(wrap, { theme: 'outline', size: 'large', width: 340 });
-      }
-    }
-
     function getAllGvcnSet() {
       const s = new Set();
       Object.values(bghConfig.gvcn || {}).forEach(g => { if (g) s.add(String(g).trim().toLowerCase()); });
@@ -1044,34 +1121,6 @@
       return s;
     }
     function isGvcnTeacher(gv) { return !!gv && getAllGvcnSet().has(String(gv).trim().toLowerCase()); }
-    function sanitizeGvcnFromGvbm() {
-      const s = getAllGvcnSet(); if (!s.size) return;
-      bghConfig.gvbm = (bghConfig.gvbm || []).filter(r => !s.has(String(r.gv || '').trim().toLowerCase()));
-      Object.values(userAccounts || {}).forEach(a => { if (a?.gvName && s.has(String(a.gvName).trim().toLowerCase())) { a.subjects = []; a.classes = []; } });
-    }
-    function syncCurrentUserAssignments() {
-      if (!currentUser || isBgh()) return;
-      const k = String(currentUser.email || '').trim().toLowerCase(), acc = userAccounts[k];
-      if (!acc) return;
-      const gvNorm = String(acc.gvName || '').trim().toLowerCase();
-      const cn = acc.homeroomClass || Object.keys(bghConfig.gvcn || {}).find(c => String(bghConfig.gvcn[c] || '').trim().toLowerCase() === gvNorm) || '';
-      if (cn) Object.assign(currentUser, { gvName: acc.gvName, homeroomClass: cn, subjects: [], classes: [] });
-      else {
-        const subs = new Set(acc.subjects || []), clss = new Set(acc.classes || []);
-        (bghConfig.gvbm || []).forEach(r => { if (String(r.gv || '').trim().toLowerCase() === gvNorm) { if (r.mon) subs.add(r.mon); if (r.cls) clss.add(r.cls); } });
-        Object.assign(currentUser, { gvName: acc.gvName, homeroomClass: '', subjects: Array.from(subs), classes: Array.from(clss) });
-      }
-    }
-    function afterLoginSetup() {
-      sanitizeGvcnFromGvbm(); syncCurrentUserAssignments();
-      document.getElementById('btnOpenBghModal').style.display = isBgh() ? 'inline-flex' : 'none';
-      document.getElementById('btnCloudSync').style.display = isBgh() ? 'inline-flex' : 'none';
-      const showC = isBgh() || !!currentUser.homeroomClass, showB = isBgh() || (!currentUser.homeroomClass && (currentUser.subjects?.length || currentUser.classes?.length));
-      document.getElementById('tabHomeGvcn').style.display = showC ? 'inline-block' : 'none';
-      document.getElementById('tabHomeGvbm').style.display = showB ? 'inline-block' : 'none';
-      currentHomeRoleTab = (!showC && showB) ? 'gvbm' : 'gvcn';
-      refreshToolbarClassSelect(); switchHomeRoleTab(currentHomeRoleTab); goHome();
-    }
     function getVisibleClasses() {
       if (!currentUser) return [];
       if (isBgh()) return [...ALL_CLASSES];
@@ -1079,13 +1128,6 @@
       return ALL_CLASSES.filter(c => set.has(c));
     }
     function canViewClass(cls) { return getVisibleClasses().includes(cls); }
-    function canEditSubjectSlot(cls, mon) {
-      if (isBgh()) return true;
-      if (!currentUser) return false;
-      if (currentUser.homeroomClass === cls) return true;
-      const mn = String(mon || '').trim().toLowerCase();
-      return (currentUser.subjects || []).some(s => s.trim().toLowerCase() === mn) && (currentUser.classes || []).includes(cls);
-    }
     function refreshToolbarClassSelect() {
       const sel = document.getElementById('selectLop'), vis = getVisibleClasses();
       sel.innerHTML = '<option value="">-- Chọn lớp --</option>' + vis.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
@@ -1095,7 +1137,7 @@
       sel.innerHTML = Array.from({ length: 35 }, (_, i) => i + 1).map(w => `<option value="${w}" ${w === currentTuan ? 'selected' : ''}>Tuần ${w}</option>`).join('');
       document.getElementById('homeWeekBadge').textContent = `Tuần ${currentTuan}`;
     }
-    function onLedgerWeekChange(val) { currentTuan = +val || 1; document.getElementById('homeWeekBadge').textContent = `Tuần ${currentTuan}`; if (gdriveConfig.gasUrl) pullFromGoogleDrive(false); if (currentView === 'gvbm') renderGvbmLedger(); else if (currentLop) renderLedger(); }
+    function onLedgerWeekChange(val) { currentTuan = +val || 1; document.getElementById('homeWeekBadge').textContent = `Tuần ${currentTuan}`; pullFromGoogleDrive(false); if (currentView === 'gvbm') renderGvbmLedger(); else if (currentLop) renderLedger(); }
     function getAssignedGvcnForClass(cls) { return (bghConfig.gvcn && bghConfig.gvcn[cls]) || ''; }
     function getAssignedTeacherForSubject(cls, mon) { return (bghConfig.gvbm || []).find(r => r.cls === cls && r.mon === mon)?.gv || getAssignedGvcnForClass(cls); }
     function getDaysStructureForClass(cls) {
@@ -1103,11 +1145,6 @@
       return DAYS_BASE.map(d => d.isExtra
         ? { ...d, morning: [{ tiet: 1, defaultMon: '' }, { tiet: 2, defaultMon: '' }, { tiet: 3, defaultMon: '' }, { tiet: 4, defaultMon: '' }], afternoon: [] }
         : { ...d, morning: (tkb[d.dayIndex]?.morning || []).map((m, i) => ({ tiet: i + 1, defaultMon: m })), afternoon: (tkb[d.dayIndex]?.afternoon || []).map((m, i) => ({ tiet: i + 1, defaultMon: m })) });
-    }
-    function ensureWeekData(cls, w) {
-      const k = `${cls}_${w}`;
-      if (!storeData[k]) { const m = mondayOfWeek(w); storeData[k] = { fromDate: fmtVn(m), toDate: fmtVn(addDays(m, 4)), slots: {}, bghRemark: '', bghLeader: bghLeaders[0]?.name || '' }; }
-      return storeData[k];
     }
     function updateSideRailsVisibility() {
       const show = currentView === 'home' && !!currentUser && window.innerWidth > 1180;
@@ -1117,7 +1154,7 @@
       if (show && mlMapInstance) setTimeout(() => mlMapInstance.invalidateSize(), 180);
     }
     function goHome() {
-      currentView = 'home'; currentLop = '';
+      currentView = 'home'; currentLop = ''; currentSelectedGvbm = '';
       document.getElementById('homeView').style.display = 'block';
       document.getElementById('ledgerView').style.display = 'none';
       document.getElementById('gvbmLedgerView').style.display = 'none';
@@ -1140,7 +1177,7 @@
       document.getElementById('ledgerView').style.display = 'block';
       document.getElementById('btnNavHome').classList.remove('active-home');
       updateSideRailsVisibility(); renderLedger();
-      if (gdriveConfig.gasUrl) pullFromGoogleDrive(false);
+      pullFromGoogleDrive(false);
     }
     function renderHomeView() {
       const box = document.getElementById('homeGradesContainer'), kw = (document.getElementById('homeClassFilterInput').value || '').trim().toLowerCase();
@@ -1155,7 +1192,7 @@
     }
     function renderLedger() {
       if (!currentLop || !canViewClass(currentLop)) return;
-      const wd = ensureWeekData(currentLop, currentTuan);
+      const wd = weekData(currentLop, currentTuan);
       document.getElementById('topLeftClass').textContent = `LỚP: ${currentLop}`;
       initWeekDropdown();
       document.getElementById('inputFromDate').value = wd.fromDate; document.getElementById('inputToDate').value = wd.toDate;
@@ -1169,7 +1206,7 @@
         let first = true;
         const addSlot = (s, code, idx) => {
           const key = buildSlotKey(d.dayIndex, code, s.tiet || (idx + 1)), saved = wd.slots[key] || {};
-          const mon = saved.mon !== undefined ? saved.mon : (s.defaultMon || ''), gv = saved.giaoVien || '';
+          const mon = effectiveMon(currentLop, currentTuan, key, saved, s.defaultMon), gv = saved.giaoVien || '';
           if (!d.isExtra && mon) { total++; if (saved.tenBai) filled++; if (gv && saved.tenBai) signed++; }
           const tr = document.createElement('tr'); tr.className = 'slot-row';
           if (first) { const td = document.createElement('td'); td.className = 'day-cell'; td.rowSpan = rowCount; td.innerHTML = dayText; tr.appendChild(td); first = false; }
@@ -1189,35 +1226,17 @@
       document.getElementById('sumSignedLessons').textContent = signed;
       const gvcn = getAssignedGvcnForClass(currentLop);
       document.getElementById('gvcnFullName').textContent = gvcn || 'Chưa phân công';
-      document.getElementById('gvcnSignSpace').innerHTML = (gvcn && sigStore[gvcn]) ? `<img src="${sigStore[gvcn]}" class="sign-img-large">` : (gvcn && isBgh() ? `<button type="button" class="sig-upload-icon-btn no-print" onclick="triggerAdminSigUpload('${escapeHtml(gvcn)}')">✍️</button>` : '');
+      document.getElementById('gvcnSignSpace').innerHTML = (gvcn && sigStore[gvcn]) ? `<img src="${sigStore[gvcn]}" class="sign-img-large">` : (gvcn && isBgh() ? `<button type="button" class="sig-upload-icon-btn no-print" onclick="triggerAdminSigUpload(${jsq(gvcn)})">✍️</button>` : '');
       const pTo = (wd.toDate || '').split('/');
       document.getElementById('signDateLocation').textContent = pTo.length === 3 ? `${SCHOOL_SIGN_PLACE}, ngày ${pTo[0]} tháng ${pTo[1]} năm ${pTo[2]}` : `${SCHOOL_SIGN_PLACE}, ngày ... tháng ... năm ...`;
       document.getElementById('bghRemarkInput').value = wd.bghRemark || '';
       const sel = document.getElementById('selectBghLeader');
+      sel.disabled = !isBgh(); document.getElementById('bghRemarkInput').readOnly = !isBgh();
       sel.innerHTML = bghLeaders.map(l => `<option value="${escapeHtml(l.name)}" ${l.name === wd.bghLeader ? 'selected' : ''}>${escapeHtml(l.role)}</option>`).join('');
       const act = bghLeaders.find(l => l.name === wd.bghLeader) || bghLeaders[0] || { name: '', role: 'HIỆU TRƯỞNG' };
       document.getElementById('bghFullName').textContent = act.name;
       document.getElementById('bghSignSpace').innerHTML = (act.name && sigStore[act.name]) ? `<img src="${sigStore[act.name]}" class="sign-img-large">` : '';
     }
-    function onDateRangeChange() {
-      if (!currentLop) return;
-      const wd = ensureWeekData(currentLop, currentTuan);
-      wd.fromDate = document.getElementById('inputFromDate').value.trim(); wd.toDate = document.getElementById('inputToDate').value.trim();
-      persist(K.store, storeData); saveYearSnapshot(); enqueueDriveSync({ action: 'saveDateRange', weekKey: `${currentLop}_${currentTuan}`, fromDate: wd.fromDate, toDate: wd.toDate }, 'Đã đồng bộ ngày tuần'); renderLedger();
-    }
-    function propagateSubjectFromWeek(cls, startW, key, mon) { for (let w = startW; w <= 35; w++) { const wd = ensureWeekData(cls, w); wd.slots[key] = Object.assign({}, wd.slots[key] || {}, { mon }); } }
-    function updateSlotSubject(key, mon) {
-      if (!currentLop) return;
-      propagateSubjectFromWeek(currentLop, currentTuan, key, mon);
-      persist(K.store, storeData); saveYearSnapshot(); enqueueDriveSync({ action: 'saveSubjectCascade', cls: currentLop, startWeek: currentTuan, slotKey: key, newMon: mon }, 'Đã đồng bộ Môn/HĐ'); renderLedger();
-    }
-    function saveBghRemark() {
-      if (!currentLop || !isBgh()) return;
-      const wd = ensureWeekData(currentLop, currentTuan); wd.bghRemark = document.getElementById('bghRemarkInput').value.trim();
-      persist(K.store, storeData); saveYearSnapshot(); enqueueDriveSync({ action: 'saveBghRemark', weekKey: `${currentLop}_${currentTuan}`, bghRemark: wd.bghRemark, bghLeader: wd.bghLeader }, 'Đã đồng bộ nhận xét BGH'); showToast('💾 Đã lưu nhận xét BGH.');
-    }
-    function onChangeBghLeader(name) { const wd = ensureWeekData(currentLop, currentTuan); wd.bghLeader = name; persist(K.store, storeData); saveYearSnapshot(); enqueueDriveSync({ action: 'saveBghRemark', weekKey: `${currentLop}_${currentTuan}`, bghRemark: wd.bghRemark, bghLeader: wd.bghLeader }, 'Đã đồng bộ lãnh đạo ký'); renderLedger(); }
-
     function getAllAssignedGvbmList() {
       const s = new Set(); (bghConfig.gvbm || []).forEach(r => { if (r.gv && !isGvcnTeacher(r.gv)) s.add(r.gv); });
       return Array.from(s).sort((a, b) => a.localeCompare(b, 'vi'));
@@ -1231,7 +1250,7 @@
           const wd = storeData[`${cls}_${week}`], ds = getDaysStructureForClass(cls)[dIdx]; if (!ds) return;
           [['S', ds.morning], ['C', ds.afternoon]].forEach(([code, list]) => (list || []).forEach((def, idx) => {
             const slotKey = buildSlotKey(dIdx, code, def.tiet || (idx + 1)), saved = wd?.slots?.[slotKey] || {};
-            const mon = String(saved.mon !== undefined ? saved.mon : (def.defaultMon || '')).trim();
+            const mon = String(effectiveMon(cls, week, slotKey, saved, def.defaultMon)).trim();
             if (mon && String(saved.giaoVien || getAssignedTeacherForSubject(cls, mon) || '').trim() === gvName) rows.push({ dIdx, dBase, cls, slotKey, code, def, mon, saved });
           }));
         });
@@ -1240,8 +1259,8 @@
     }
     function renderGvbmHomeList() {
       const box = document.getElementById('homeGvbmContainer'), kw = (document.getElementById('homeClassFilterInput').value || '').trim().toLowerCase();
-      const list = getAllAssignedGvbmList().filter(n => !kw || n.toLowerCase().includes(kw));
-      box.innerHTML = list.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;">` + list.map(n => `<div class="class-card" onclick="openGvbmLedger('${escapeHtml(n)}')"><div class="class-card-name" style="font-size:15px;">👤 ${escapeHtml(n)}</div><div class="class-card-action">Mở Sổ Giáo viên Bộ môn →</div></div>`).join('') + '</div>' : '<div class="empty-box">Chưa có GVBM được phân công.</div>';
+      const list = getAllAssignedGvbmList().filter(n => isBgh() || n === currentUser?.gvName).filter(n => !kw || n.toLowerCase().includes(kw));
+      box.innerHTML = list.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;">` + list.map(n => `<div class="class-card" onclick="openGvbmLedger(${jsq(n)})"><div class="class-card-name" style="font-size:15px;">👤 ${escapeHtml(n)}</div><div class="class-card-action">Mở Sổ Giáo viên Bộ môn →</div></div>`).join('') + '</div>' : '<div class="empty-box">Chưa có GVBM được phân công.</div>';
     }
     function openGvbmLedger(gv) {
       currentSelectedGvbm = gv; currentView = 'gvbm'; gvbmSkipped = new Set();
@@ -1281,190 +1300,32 @@
       document.getElementById('gvbmBghFullName').textContent = act.name;
       document.getElementById('gvbmBghSignSpace').innerHTML = (act.name && sigStore[act.name]) ? `<img src="${sigStore[act.name]}" class="sign-img-large">` : '';
     }
-
-    function saveSlotDraftTemp() {
-      if (!currentEditingSlot) return;
-      const drafts = safeJsonParse(localStorage.getItem(DRAFTS_KEY), {});
-      drafts[`${currentSchoolYear}_${currentEditingSlot.cls}_${currentTuan}_${currentEditingSlot.slotKey}`] = {
-        mon: document.getElementById('editMon').value, tietKHMH: document.getElementById('editTietKHMH').value,
-        tenBai: document.getElementById('editTenBai').value, dieuChinh: document.getElementById('editDieuChinh').value,
-        hsVang: document.getElementById('editHsVang').value, nhanXet: document.getElementById('editNhanXet').value,
-        giaoVien: document.getElementById('editGiaoVien').value, updatedAt: Date.now()
-      };
-      persist(DRAFTS_KEY, drafts);
-    }
-    function openSlotEditor(cls, slotKey, dayLabel, sessLabel, tiet, defaultMon) {
-      const wd = ensureWeekData(cls, currentTuan), saved = wd.slots[slotKey] || {};
-      const draft = safeJsonParse(localStorage.getItem(DRAFTS_KEY), {})[`${currentSchoolYear}_${cls}_${currentTuan}_${slotKey}`];
-      const src = draft?.updatedAt ? Object.assign({}, saved, draft) : saved;
-      const mon = src.mon !== undefined ? src.mon : (defaultMon || '');
-      currentEditingSlot = { cls, slotKey, defaultMon };
-      document.getElementById('slotModalTitle').textContent = `📝 Lớp ${cls} • ${dayLabel} • ${sessLabel} Tiết ${tiet}`;
-      document.getElementById('editMon').innerHTML = '<option value="">-- Chọn môn --</option>' + SUBJECTS_GDPT2018.map(m => `<option value="${escapeHtml(m)}" ${m === mon ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('');
-      document.getElementById('editTietKHMH').value = src.tietKHMH || ''; document.getElementById('editTenBai').value = src.tenBai || '';
-      document.getElementById('editDieuChinh').value = src.dieuChinh || ''; document.getElementById('editHsVang').value = src.hsVang || '';
-      document.getElementById('editNhanXet').value = src.nhanXet || '';
-      const gvDefault = src.giaoVien || (isBgh() ? getAssignedTeacherForSubject(cls, mon) : (currentUser?.gvName || ''));
-      const gvChoices = isBgh() ? gvList : Array.from(new Set([currentUser?.gvName, currentSelectedGvbm, gvDefault].filter(Boolean)));
-      document.getElementById('editGiaoVien').innerHTML = '<option value="">-- Chọn GV ký --</option>' + gvChoices.map(g => `<option value="${escapeHtml(g)}" ${g === gvDefault ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('');
-      document.getElementById('slotModal').classList.add('open');
-    }
-    function saveCurrentSlot() {
-      if (!currentEditingSlot) return;
-      const { cls, slotKey, defaultMon } = currentEditingSlot, wd = ensureWeekData(cls, currentTuan);
-      const prevMon = wd.slots[slotKey]?.mon !== undefined ? wd.slots[slotKey].mon : (defaultMon || ''), newMon = document.getElementById('editMon').value;
-      const slotData = { mon: newMon, tietKHMH: document.getElementById('editTietKHMH').value.trim(), tenBai: document.getElementById('editTenBai').value.trim(), dieuChinh: document.getElementById('editDieuChinh').value.trim(), hsVang: document.getElementById('editHsVang').value.trim(), nhanXet: document.getElementById('editNhanXet').value.trim(), giaoVien: document.getElementById('editGiaoVien').value || currentSelectedGvbm || currentUser?.gvName || '', updatedAt: new Date().toISOString() };
-      wd.slots[slotKey] = slotData;
-      if (newMon !== prevMon) propagateSubjectFromWeek(cls, currentTuan + 1, slotKey, newMon);
-      const drafts = safeJsonParse(localStorage.getItem(DRAFTS_KEY), {}); delete drafts[`${currentSchoolYear}_${cls}_${currentTuan}_${slotKey}`]; persist(DRAFTS_KEY, drafts);
-      persist(K.store, storeData); saveYearSnapshot();
-      enqueueDriveSync({ action: 'saveSlot', weekKey: `${cls}_${currentTuan}`, slotKey, slotData, ...(newMon !== prevMon ? { cls, startWeek: currentTuan, propagateMon: newMon } : {}) }, 'Đã đồng bộ tiết học');
-      closeModal('slotModal'); if (currentView === 'gvbm') renderGvbmLedger(); else renderLedger();
-    }
-    function clearCurrentSlot() {
-      if (!currentEditingSlot) return;
-      const { cls, slotKey } = currentEditingSlot;
-      delete ensureWeekData(cls, currentTuan).slots[slotKey];
-      persist(K.store, storeData); saveYearSnapshot();
-      enqueueDriveSync({ action: 'saveSlot', weekKey: `${cls}_${currentTuan}`, slotKey, slotData: null }, 'Đã xóa tiết');
-      closeModal('slotModal'); if (currentView === 'gvbm') renderGvbmLedger(); else renderLedger();
-    }
-
-    function enqueueDriveSync(payload, successLabel) {
-      const opId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-      const item = { opId, schoolYear: currentSchoolYear, successLabel: successLabel || 'Đã đồng bộ', payload: Object.assign({ clientOpId: opId }, payload) };
-      if (item.payload.action === 'saveSlot') syncQueue = syncQueue.filter(q => !(q.schoolYear === item.schoolYear && q.payload?.action === 'saveSlot' && q.payload?.weekKey === item.payload.weekKey && q.payload?.slotKey === item.payload.slotKey));
-      syncQueue.push(item); persist(OUTBOX_KEY, syncQueue); updateQueueBadge(); drainSyncQueue();
-    }
-    async function sendSingleSyncItem(item) {
-      if (!gdriveConfig.gasUrl) return { ok: false };
-      const bodyStr = JSON.stringify(Object.assign({ folderId: gdriveConfig.folderId || '', fileName: gdriveConfig.fileName || DEFAULT_GDRIVE_CONFIG.fileName, schoolYear: item.schoolYear || currentSchoolYear }, item.payload));
-      for (let attempt = 1; attempt <= 6; attempt++) {
-        try {
-          const res = await fetch(gdriveConfig.gasUrl, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: bodyStr });
-          const json = JSON.parse(await res.text());
-          if (json?.ok) return json;
-          if (json?.busy && attempt < 6) { await new Promise(r => setTimeout(r, 450 * attempt)); continue; }
-          return { ok: false, error: json?.message || `HTTP ${res.status}` };
-        } catch (err) {
-          if (attempt < 6) { await new Promise(r => setTimeout(r, 600 * attempt)); continue; }
-          return { ok: false, error: err.message };
-        }
-      }
-    }
-    async function drainSyncQueue() {
-      if (isDrainingQueue || !gdriveConfig.gasUrl) return;
-      isDrainingQueue = true;
-      try {
-        while (syncQueue.length) {
-          setStatus('syncing', `Đang đồng bộ (${syncQueue.length} chờ)...`);
-          const res = await sendSingleSyncItem(syncQueue[0]);
-          if (res?.ok) { syncQueue.shift(); persist(OUTBOX_KEY, syncQueue); setStatus('online', 'Đã đồng bộ ' + new Date().toLocaleTimeString('vi-VN')); }
-          else { setStatus('error', `Đang nhớ tạm (${syncQueue.length} chờ)`); break; }
-        }
-      } finally { isDrainingQueue = false; updateQueueBadge(); }
-    }
-    async function saveAllCurrentData() {
-      sanitizeGvcnFromGvbm();
-      persist(K.classes, ALL_CLASSES); persist(K.gvlist, gvList); persist(K.leaders, bghLeaders); persist(K.accounts, userAccounts);
-      persist(K.bghCfg, bghConfig); persist(K.store, storeData); persist(K.sigs, sigStore); persist(K.breaks, breakWeeks); saveYearSnapshot();
-      if (gdriveConfig.gasUrl) { enqueueDriveSync({ action: 'saveMaster', data: buildMasterBundle() }, 'Đã đồng bộ toàn bộ'); await drainSyncQueue(); showToast('☁️ Đã lưu & đồng bộ Drive!'); }
-      else showToast('💾 Đã lưu cục bộ.');
-    }
-    function openGoogleDriveModal() { document.getElementById('cfgGasUrl').value = gdriveConfig.gasUrl || ''; document.getElementById('cfgDriveFolderId').value = gdriveConfig.folderId || ''; document.getElementById('cfgDriveFileName').value = gdriveConfig.fileName || DEFAULT_GDRIVE_CONFIG.fileName; document.getElementById('googleDriveModal').classList.add('open'); }
-    function saveGoogleDriveConfig() { gdriveConfig = { gasUrl: document.getElementById('cfgGasUrl').value.trim(), folderId: document.getElementById('cfgDriveFolderId').value.trim(), fileName: document.getElementById('cfgDriveFileName').value.trim() || DEFAULT_GDRIVE_CONFIG.fileName }; persist(K.gdrive, gdriveConfig); closeModal('googleDriveModal'); drainSyncQueue(); }
-    async function testGoogleDriveConnection() {
-      const el = document.getElementById('gdriveTestStatus'); el.textContent = 'Đang kiểm tra...';
-      try { const j = await (await fetch(`${gdriveConfig.gasUrl}?action=ping&schoolYear=${encodeURIComponent(currentSchoolYear)}`)).json(); el.textContent = j?.ok ? '✅ Kết nối thành công!' : '⚠️ Phản hồi không chuẩn.'; }
-      catch (e) { el.textContent = '❌ Lỗi: ' + e.message; }
-    }
-    async function pullFromGoogleDrive(showAlert) {
-      if (!gdriveConfig.gasUrl || isPullingDrive || (!showAlert && Date.now() < suppressPullUntil)) return;
-      isPullingDrive = true;
-      try {
-        const j = await (await fetch(`${gdriveConfig.gasUrl}?action=load&schoolYear=${encodeURIComponent(currentSchoolYear)}&_t=${Date.now()}`)).json();
-        if (j?.ok && j.data) { applyMasterBundle(j.data); if (!syncQueue.length) setStatus('online', 'Đã tải từ Drive ' + new Date().toLocaleTimeString('vi-VN')); if (showAlert) showToast('✅ Đã tải từ Drive.'); }
-      } finally { isPullingDrive = false; }
-    }
-    async function pushToGoogleDrive(showAlert) { enqueueDriveSync({ action: 'saveMaster', data: buildMasterBundle() }, 'Đã đồng bộ'); await drainSyncQueue(); if (showAlert) showToast('☁️ Đã đẩy lên Drive!'); }
-
-    function openBghAdminModal() { if (!isBgh()) return; sanitizeGvcnFromGvbm(); renderBghClassManager(); renderAdminStaffAndLeaders(); renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); document.getElementById('breakWeeksInput').value = breakWeeks.join(', '); document.getElementById('bghAdminModal').classList.add('open'); }
-    function switchBghTab(name, btn) { document.querySelectorAll('#bghAdminModal .tab-btn').forEach(b => b.classList.remove('active')); document.querySelectorAll('#bghAdminModal .tab-panel').forEach(p => p.classList.remove('active')); btn.classList.add('active'); document.getElementById('bghTab_' + name).classList.add('active'); }
-    async function saveSectionData(sec) { sanitizeGvcnFromGvbm(); saveYearSnapshot(); persist(K.classes, ALL_CLASSES); persist(K.gvlist, gvList); persist(K.leaders, bghLeaders); persist(K.sigs, sigStore); persist(K.bghCfg, bghConfig); persist(K.accounts, userAccounts); if (gdriveConfig.gasUrl) await pushToGoogleDrive(false); showToast('💾 Đã lưu & đồng bộ!'); }
     function renderBghClassManager() { document.getElementById('adminClassesContainer').innerHTML = ALL_CLASSES.length ? ALL_CLASSES.map(c => `<span class="pill">🏫 ${escapeHtml(c)} <button type="button" onclick="deleteClassByBgh('${escapeHtml(c)}')">×</button></span>`).join('') : '<span style="color:#64748b;">Chưa có lớp.</span>'; }
-    function addClassByBgh() {
-      const inp = document.getElementById('newClassNameInp'); let added = 0, skipped = 0;
-      inp.value.split(/[,;]+/).forEach(raw => { const c = normalizeClassCode(raw); if (!c) { if (raw.trim()) skipped++; return; } if (!ALL_CLASSES.includes(c)) { ALL_CLASSES.push(c); added++; } });
-      ALL_CLASSES.sort((a, b) => a.localeCompare(b, 'vi')); persist(K.classes, ALL_CLASSES); saveYearSnapshot(); inp.value = '';
-      refreshToolbarClassSelect(); renderBghClassManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderHomeView();
-      showToast(`Đã thêm ${added} lớp${skipped ? `, loại ${skipped} mã sai` : ''}.`);
-    }
-    function deleteClassByBgh(cls) { ALL_CLASSES = ALL_CLASSES.filter(c => c !== cls); delete bghConfig.gvcn[cls]; bghConfig.gvbm = bghConfig.gvbm.filter(r => r.cls !== cls); suppressPullUntil = Date.now() + 20000; persist(K.classes, ALL_CLASSES); persist(K.bghCfg, bghConfig); saveYearSnapshot(); refreshToolbarClassSelect(); renderBghClassManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderHomeView(); }
-
+    function switchBghTab(name, btn) { document.querySelectorAll('#bghAdminModal .tab-btn').forEach(b => b.classList.remove('active')); document.querySelectorAll('#bghAdminModal .tab-panel').forEach(p => p.classList.remove('active')); btn.classList.add('active'); document.getElementById('bghTab_' + name).classList.add('active'); }
     function toggleStaffBulkDeleteMode() { staffBulkDeleteMode = !staffBulkDeleteMode; selectedStaffForDelete.clear(); document.getElementById('btnToggleStaffBulkDelete').textContent = staffBulkDeleteMode ? '✖️ Hủy chọn' : '☑️ Chọn xóa'; document.getElementById('btnDeleteSelectedStaff').style.display = staffBulkDeleteMode ? 'inline-flex' : 'none'; updateStaffSelectedCount(); renderAdminStaffAndLeaders(); }
     function updateStaffSelectedCount() { const el = document.getElementById('staffSelectedCount'); if (el) el.textContent = String(selectedStaffForDelete.size); }
     function onToggleStaffCheckbox(n, ch) { if (ch) selectedStaffForDelete.add(n); else selectedStaffForDelete.delete(n); updateStaffSelectedCount(); }
-    function removeStaffEntriesLocally(names) {
-      const rm = new Set(names.map(n => String(n || '').trim().toLowerCase()).filter(Boolean));
-      gvList = gvList.filter(g => !rm.has(g.toLowerCase()));
-      bghLeaders = bghLeaders.filter(l => !rm.has(l.name.toLowerCase()));
-      Object.keys(bghConfig.gvcn || {}).forEach(c => { if (rm.has(String(bghConfig.gvcn[c] || '').toLowerCase())) delete bghConfig.gvcn[c]; });
-      bghConfig.gvbm = (bghConfig.gvbm || []).filter(r => !rm.has(String(r.gv || '').toLowerCase()));
-      Object.keys(userAccounts || {}).forEach(e => { if (rm.has(String(userAccounts[e]?.gvName || '').toLowerCase())) delete userAccounts[e]; });
-      names.forEach(n => { delete sigStore[n]; selectedStaffForDelete.delete(n); });
-    }
-    async function commitStaffDeletion(names, msg) {
-      removeStaffEntriesLocally(names); suppressPullUntil = Date.now() + 20000;
-      persist(K.gvlist, gvList); persist(K.leaders, bghLeaders); persist(K.bghCfg, bghConfig); persist(K.accounts, userAccounts); persist(K.sigs, sigStore); saveYearSnapshot();
-      renderAdminStaffAndLeaders(); renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderHomeView(); updateStaffSelectedCount();
-      if (gdriveConfig.gasUrl) await sendSingleSyncItem({ opId: `del_staff_${Date.now()}`, schoolYear: currentSchoolYear, payload: { action: 'saveMaster', forceOverwrite: true, data: buildMasterBundle() } });
-      showToast(msg);
-    }
     function renderAdminStaffAndLeaders() {
-      document.getElementById('bghLeadersList').innerHTML = bghLeaders.map(ld => `<div style="background:#fff;border:1px solid #f9a8d4;border-radius:6px;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:10.5px;color:#9d174d;font-weight:700;">👑 ${escapeHtml(ld.role)}</div><div style="font-size:12.5px;font-weight:700;">${escapeHtml(ld.name)}</div></div><div style="display:flex;gap:4px;"><button type="button" class="btn btn-bgh btn-sm" onclick="triggerAdminSigUpload('${escapeHtml(ld.name)}')">📤</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteLeader('${escapeHtml(ld.name)}')">🗑️</button></div></div>`).join('');
+      document.getElementById('bghLeadersList').innerHTML = bghLeaders.map(ld => `<div style="background:#fff;border:1px solid #f9a8d4;border-radius:6px;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:10.5px;color:#9d174d;font-weight:700;">👑 ${escapeHtml(ld.role)}</div><div style="font-size:12.5px;font-weight:700;">${escapeHtml(ld.name)}</div></div><div style="display:flex;gap:4px;"><button type="button" class="btn btn-bgh btn-sm" onclick="triggerAdminSigUpload(${jsq(ld.name)})">📤</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteLeader(${jsq(ld.name)})">🗑️</button></div></div>`).join('');
       document.getElementById('adminStaffGrid').innerHTML = gvList.map(g => {
-        const cb = staffBulkDeleteMode ? `<input type="checkbox" ${selectedStaffForDelete.has(g) ? 'checked' : ''} onchange="onToggleStaffCheckbox('${escapeHtml(g)}', this.checked)" style="margin-right:6px;">` : '';
-        return `<div class="gv-card"><div style="display:flex;align-items:center;">${cb}<div><div style="font-size:12.5px;font-weight:600;">👨‍🏫 ${escapeHtml(g)}</div><div style="font-size:11px;color:${sigStore[g] ? '#059669' : '#94a3b8'};">${sigStore[g] ? '✓ Đã có chữ ký' : 'Chưa có chữ ký'}</div></div></div><div style="display:flex;gap:4px;"><button type="button" class="btn btn-primary btn-sm" onclick="triggerAdminSigUpload('${escapeHtml(g)}')">📤</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteStaffMember('${escapeHtml(g)}')">🗑️</button></div></div>`;
+        const cb = staffBulkDeleteMode ? `<input type="checkbox" ${selectedStaffForDelete.has(g) ? 'checked' : ''} onchange="onToggleStaffCheckbox(${jsq(g)}, this.checked)" style="margin-right:6px;">` : '';
+        return `<div class="gv-card"><div style="display:flex;align-items:center;">${cb}<div><div style="font-size:12.5px;font-weight:600;">👨‍🏫 ${escapeHtml(g)}</div><div style="font-size:11px;color:${sigStore[g] ? '#059669' : '#94a3b8'};">${sigStore[g] ? '✓ Đã có chữ ký' : 'Chưa có chữ ký'}</div></div></div><div style="display:flex;gap:4px;"><button type="button" class="btn btn-primary btn-sm" onclick="triggerAdminSigUpload(${jsq(g)})">📤</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteStaffMember(${jsq(g)})">🗑️</button></div></div>`;
       }).join('');
     }
-    function addStaffMember() { const name = document.getElementById('newStaffNameInp').value.trim(), role = document.getElementById('newStaffRoleSel').value; if (!name) return; if (!gvList.includes(name)) gvList.push(name); if (role !== 'GV' && !bghLeaders.some(l => l.name === name)) bghLeaders.push({ name, role }); persist(K.gvlist, gvList); persist(K.leaders, bghLeaders); saveYearSnapshot(); document.getElementById('newStaffNameInp').value = ''; renderAdminStaffAndLeaders(); renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); }
-    function deleteLeader(name) { bghLeaders = bghLeaders.filter(l => l.name !== name); persist(K.leaders, bghLeaders); saveYearSnapshot(); renderAdminStaffAndLeaders(); }
     async function deleteStaffMember(name) { if (!confirm(`Xóa "${name}" cùng phân công liên quan?`)) return; await commitStaffDeletion([name], `🗑️ Đã xóa "${name}".`); }
     async function deleteSelectedStaffMembers() { const list = Array.from(selectedStaffForDelete); if (!list.length) return; if (!confirm(`Xóa ${list.length} mục đã chọn?`)) return; await commitStaffDeletion(list, `🗑️ Đã xóa ${list.length} mục.`); }
     function triggerAdminSigUpload(gv) { pendingAdminSigGv = gv; const inp = document.getElementById('adminSigFileInput'); inp.value = ''; inp.click(); }
-    function handleAdminSigUpload(e) { const f = e.target.files[0]; if (!f || !pendingAdminSigGv) return; const r = new FileReader(); r.onload = ev => { sigStore[pendingAdminSigGv] = ev.target.result; persist(K.sigs, sigStore); saveYearSnapshot(); renderAdminStaffAndLeaders(); if (currentView === 'ledger') renderLedger(); }; r.readAsDataURL(f); }
-    async function wipeCurrentSchoolYearData() {
-      if (!isBgh() || !confirm(`Xóa trắng dữ liệu năm học ${currentSchoolYear} trên cả máy và Drive?`)) return;
-      ALL_CLASSES = []; gvList = []; bghLeaders = [...BGH_DEFAULT_LEADERS]; userAccounts = {}; bghConfig = { gvcn: {}, gvbm: [] }; storeData = {}; sigStore = {}; breakWeeks = []; syncQueue = []; suppressPullUntil = Date.now() + 20000;
-      persist(K.classes, ALL_CLASSES); persist(K.gvlist, gvList); persist(K.leaders, bghLeaders); persist(K.accounts, userAccounts); persist(K.bghCfg, bghConfig); persist(K.store, storeData); persist(K.sigs, sigStore); persist(K.breaks, breakWeeks); persist(OUTBOX_KEY, syncQueue); saveYearSnapshot();
-      if (gdriveConfig.gasUrl) await sendSingleSyncItem({ opId: `wipe_${Date.now()}`, schoolYear: currentSchoolYear, payload: { action: 'saveMaster', forceOverwrite: true, data: buildMasterBundle() } });
-      refreshToolbarClassSelect(); renderBghClassManager(); renderAdminStaffAndLeaders(); renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderHomeView();
-    }
-
     function renderBghAccountManager() {
       document.getElementById('accGvNameSel').innerHTML = '<option value="">-- Chọn GV --</option>' + gvList.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
       document.getElementById('accHomeroomSel').innerHTML = '<option value="">-- Không CN --</option>' + ALL_CLASSES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       const entries = Object.values(userAccounts);
-      document.getElementById('adminAccountsTbody').innerHTML = entries.length ? entries.map(a => `<tr><td>${escapeHtml(a.email)}</td><td><b>${escapeHtml(a.gvName)}</b></td><td>${escapeHtml(a.homeroomClass || '—')}</td><td>${escapeHtml((a.subjects || []).join(', '))}</td><td><button type="button" class="btn btn-danger btn-sm" onclick="deleteTeacherAccount('${escapeHtml(a.email)}')">🗑️ Xóa</button></td></tr>`).join('') : '<tr><td colspan="5" class="text-center">Chưa có tài khoản.</td></tr>';
+      document.getElementById('adminAccountsTbody').innerHTML = entries.length ? entries.map(a => `<tr><td>${escapeHtml(a.email)}</td><td><b>${escapeHtml(a.gvName)}</b></td><td>${escapeHtml(a.homeroomClass || '—')}</td><td>${escapeHtml((a.subjects || []).join(', '))}</td><td><button type="button" class="btn btn-danger btn-sm" onclick="deleteTeacherAccount(${jsq(a.email)})">🗑️ Xóa</button></td></tr>`).join('') : '<tr><td colspan="5" class="text-center">Chưa có tài khoản.</td></tr>';
     }
-    async function createOrUpdateTeacherAccount() {
-      const email = normalizeGmail(document.getElementById('accEmailInp').value), pw = document.getElementById('accPassInp').value, gvName = document.getElementById('accGvNameSel').value, homeroomClass = normalizeClassCode(document.getElementById('accHomeroomSel').value);
-      const subjects = homeroomClass ? [] : document.getElementById('accSubjectsInp').value.split(',').map(normalizeSubjectCode).filter(Boolean);
-      const classes = homeroomClass ? [] : document.getElementById('accClassesInp').value.split(',').map(normalizeClassCode).filter(Boolean);
-      if (!email || !gvName || (!userAccounts[email] && !pw)) { showToast('Kiểm tra Gmail hợp lệ & thông tin GV.'); return; }
-      if (homeroomClass) bghConfig.gvcn[homeroomClass] = gvName;
-      userAccounts[email] = { email, passwordHash: pw ? await sha256Hex(pw) : userAccounts[email].passwordHash, gvName, homeroomClass, subjects, classes };
-      sanitizeGvcnFromGvbm(); persist(K.accounts, userAccounts); persist(K.bghCfg, bghConfig); saveYearSnapshot(); document.getElementById('accPassInp').value = '';
-      renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable();
-    }
-    function deleteTeacherAccount(e) { delete userAccounts[e]; persist(K.accounts, userAccounts); saveYearSnapshot(); renderBghAccountManager(); }
     function renderGvcnAssignmentTable() { document.getElementById('gvcnAssignmentTbody').innerHTML = ALL_CLASSES.map(cls => `<tr><td><b>🏫 Lớp ${escapeHtml(cls)}</b></td><td><select onchange="setGvcnForClass('${escapeHtml(cls)}', this.value)" style="width:100%;"><option value="">-- Chưa phân công --</option>` + gvList.map(g => `<option value="${escapeHtml(g)}" ${g === bghConfig.gvcn[cls] ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('') + '</select></td></tr>').join(''); }
-    function setGvcnForClass(cls, gv) { bghConfig.gvcn[cls] = gv; sanitizeGvcnFromGvbm(); persist(K.bghCfg, bghConfig); persist(K.accounts, userAccounts); saveYearSnapshot(); renderGvbmRulesTable(); renderHomeView(); }
     function updateGvbmQuickSummary() { const m = document.querySelectorAll('#ruleMonCheckboxes input:checked').length, c = document.querySelectorAll('#ruleClassCheckboxes input:checked').length; document.getElementById('gvbmQuickSummary').textContent = `Đang chọn: ${m} môn × ${c} lớp = ${m * c}`; }
     function toggleAllGvbmSubjects(ch) { document.querySelectorAll('#ruleMonCheckboxes input').forEach(cb => cb.checked = ch); updateGvbmQuickSummary(); }
     function toggleAllGvbmClasses(ch) { document.querySelectorAll('#ruleClassCheckboxes input').forEach(cb => cb.checked = ch); updateGvbmQuickSummary(); }
     function syncGvbmQuickFilter() { document.getElementById('gvbmFilterSel').value = document.getElementById('ruleGvSel').value; renderGvbmRulesTableOnly(); updateGvbmQuickSummary(); }
-    function deleteGvbmRuleAt(i) { bghConfig.gvbm.splice(i, 1); persist(K.bghCfg, bghConfig); saveYearSnapshot(); renderGvbmRulesTableOnly(); }
     function renderGvbmRulesTableOnly() {
       const f = document.getElementById('gvbmFilterSel')?.value || '', gvcnSet = getAllGvcnSet();
       const items = bghConfig.gvbm.map((r, i) => ({ r, i })).filter(x => !gvcnSet.has(String(x.r.gv || '').toLowerCase()) && (!f || x.r.gv === f));
@@ -1478,15 +1339,6 @@
       document.getElementById('ruleClassCheckboxes').innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;">` + ALL_CLASSES.map(c => `<label style="display:inline-flex;gap:3px;padding:2px 7px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:999px;font-size:12px;"><input type="checkbox" value="${escapeHtml(c)}" onchange="updateGvbmQuickSummary()">${escapeHtml(c)}</label>`).join('') + '</div>';
       renderGvbmRulesTableOnly(); updateGvbmQuickSummary();
     }
-    function addGvbmRule() {
-      const gv = document.getElementById('ruleGvSel').value, mons = Array.from(document.querySelectorAll('#ruleMonCheckboxes input:checked')).map(cb => cb.value), classes = Array.from(document.querySelectorAll('#ruleClassCheckboxes input:checked')).map(cb => cb.value);
-      if (!gv || isGvcnTeacher(gv) || !mons.length || !classes.length) { showToast('Chọn GVBM, môn và lớp.'); return; }
-      classes.forEach(cls => mons.forEach(mon => { if (!bghConfig.gvbm.some(r => r.cls === cls && r.mon === mon && r.gv === gv)) bghConfig.gvbm.push({ cls, mon, gv }); }));
-      persist(K.bghCfg, bghConfig); saveYearSnapshot(); renderGvbmRulesTableOnly();
-    }
-    function clearGvbmRulesOfSelectedTeacher() { const gv = document.getElementById('gvbmFilterSel').value || document.getElementById('ruleGvSel').value; bghConfig.gvbm = bghConfig.gvbm.filter(r => r.gv !== gv); persist(K.bghCfg, bghConfig); saveYearSnapshot(); renderGvbmRulesTableOnly(); }
-    function saveBreakWeeks() { breakWeeks = document.getElementById('breakWeeksInput').value.split(',').map(s => s.trim()).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s)); persist(K.breaks, breakWeeks); saveYearSnapshot(); initWeekDropdown(); showToast('💾 Đã lưu tuần nghỉ.'); }
-
     function cellToText(val) {
       if (val === null || val === undefined) return '';
       if (typeof val === 'object' && Array.isArray(val.richText)) return val.richText.map(p => p.text || '').join('').trim();
@@ -1510,46 +1362,7 @@
       a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
       a.download = `Bieu_Mau_Phan_Cong_${currentSchoolYear}.xlsx`; a.click();
     }
-    async function importAssignmentTemplateXlsx(e) {
-      const file = e?.target?.files?.[0]; if (!file) return;
-      try {
-        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
-        const defaultHash = await sha256Hex('123456');
-        let imported = 0, skipped = 0;
-        const nextGvcn = {}, nextGvbm = [];
-        wb.eachSheet(ws => {
-          for (let r = 2; r <= ws.rowCount; r++) {
-            const row = ws.getRow(r), name = cellToText(row.getCell(1).value);
-            if (!name) continue;
-            const roleRaw = cellToText(row.getCell(2).value).toUpperCase();
-            const cnCls = normalizeClassCode(cellToText(row.getCell(3).value));
-            const subs = cellToText(row.getCell(4).value).split(',').map(normalizeSubjectCode).filter(Boolean);
-            const teachCls = cellToText(row.getCell(5).value).split(',').map(normalizeClassCode).filter(Boolean);
-            const email = normalizeGmail(cellToText(row.getCell(6).value));
-            if (!cnCls && !teachCls.length && !roleRaw.includes('HIỆU TRƯỞNG')) { skipped++; continue; }
-            if (!gvList.includes(name)) gvList.push(name);
-            if (roleRaw.includes('HIỆU TRƯỞNG')) { const rl = roleRaw.includes('PHÓ') ? 'PHÓ HIỆU TRƯỞNG' : 'HIỆU TRƯỞNG'; if (!bghLeaders.some(l => l.name === name)) bghLeaders.push({ name, role: rl }); }
-            [cnCls, ...teachCls].filter(Boolean).forEach(c => { if (!ALL_CLASSES.includes(c)) ALL_CLASSES.push(c); });
-            if (cnCls) nextGvcn[cnCls] = name;
-            else teachCls.forEach(c => subs.forEach(m => { if (!nextGvbm.some(x => x.cls === c && x.mon === m && x.gv === name)) nextGvbm.push({ cls: c, mon: m, gv: name }); }));
-            if (email) { const old = userAccounts[email]; userAccounts[email] = { email, passwordHash: old?.passwordHash || defaultHash, gvName: name, homeroomClass: cnCls || '', subjects: cnCls ? [] : subs, classes: cnCls ? [] : teachCls }; }
-            imported++;
-          }
-        });
-        ALL_CLASSES.sort((a, b) => a.localeCompare(b, 'vi'));
-        bghConfig.gvcn = Object.assign({}, bghConfig.gvcn || {}, nextGvcn);
-        bghConfig.gvbm = nextGvbm.length ? nextGvbm : (bghConfig.gvbm || []);
-        sanitizeGvcnFromGvbm();
-        persist(K.classes, ALL_CLASSES); persist(K.gvlist, gvList); persist(K.leaders, bghLeaders); persist(K.bghCfg, bghConfig); persist(K.accounts, userAccounts); saveYearSnapshot();
-        refreshToolbarClassSelect(); renderBghClassManager(); renderAdminStaffAndLeaders(); renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); renderHomeView();
-        if (gdriveConfig.gasUrl) await pushToGoogleDrive(false);
-        showToast(`📥 Đã nạp ${imported} dòng hợp lệ${skipped ? `, tự loại ${skipped} dòng sai mã` : ''}!`);
-      } catch (err) { alert('Lỗi đọc Excel: ' + err.message); }
-      finally { if (e?.target) e.target.value = ''; }
-    }
-
     function printGvbmLedger() { window.print(); }
-    function downloadGvbmWord() { const html = `<html><head><meta charset="utf-8"></head><body>${document.getElementById('printableGvbmLedger').outerHTML}</body></html>`; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff', html], { type: 'application/msword' })); a.download = `SDB_GVBM_${currentSelectedGvbm}_${currentSchoolYear}.doc`; a.click(); }
     function openExcelModal() { const opts = Array.from({ length: 35 }, (_, i) => `<option value="${i + 1}" ${i + 1 === currentTuan ? 'selected' : ''}>Tuần ${i + 1}</option>`).join(''); document.getElementById('xlsFrom').innerHTML = opts; document.getElementById('xlsTo').innerHTML = opts; document.getElementById('xlsMonth').innerHTML = '<option value="">-- Tùy chọn --</option><option value="9-12">Tháng 9–12</option><option value="1-5">Tháng 1–5</option>'; document.getElementById('excelModal').classList.add('open'); }
     function pickExcelMonth(v) { if (v === '9-12') { xlsFrom.value = '1'; xlsTo.value = '17'; } if (v === '1-5') { xlsFrom.value = '18'; xlsTo.value = '35'; } }
     function getActiveBghForExport(cls, w, wd, isGvbm) { if (isGvbm) return bghLeaders.find(l => l.name === currentGvbmBghName) || bghLeaders[0] || { name: '', role: 'HIỆU TRƯỞNG' }; return bghLeaders.find(l => l.name === wd?.bghLeader) || bghLeaders[0] || { name: '', role: 'HIỆU TRƯỞNG' }; }
@@ -1558,50 +1371,6 @@
       const id = wb.addImage({ base64: m[2], extension: m[1].toLowerCase() === 'jpg' ? 'jpeg' : m[1].toLowerCase() });
       ws.addImage(id, { tl: { col: colIdx + 0.12, row: rowIdx - 0.92 }, ext: { width: maxW, height: maxH }, editAs: 'oneCell' }); return true;
     }
-    async function downloadExcel() {
-      const from = +xlsFrom.value || 1, to = +xlsTo.value || from, skipEmpty = xlsSkipEmpty.checked, isGvbm = currentView === 'gvbm' && !!currentSelectedGvbm;
-      if (!isGvbm && !currentLop) { showToast('Hãy mở 1 lớp hoặc Sổ GVBM.'); return; }
-      const wb = new ExcelJS.Workbook(), FONT = 'Times New Roman', bThin = { style: 'thin', color: { argb: 'FF000000' } }, bMed = { style: 'medium', color: { argb: 'FF000000' } }, bDot = { style: 'dotted', color: { argb: 'FF4B5563' } };
-      let exported = 0;
-      for (let w = Math.min(from, to); w <= Math.max(from, to); w++) {
-        const wd = !isGvbm ? ensureWeekData(currentLop, w) : null, lastCol = isGvbm ? 'J' : 'I';
-        const ws = wb.addWorksheet(`Tuan ${w}`, { views: [{ showGridLines: true }], pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
-        ws.columns = (isGvbm ? [12, 9, 7, 14, 7, 32, 26, 8, 16, 22] : [12, 7, 15, 7, 34, 28, 9, 18, 22]).map(width => ({ width }));
-        const headers = isGvbm ? ['Thứ, ngày', 'Lớp', 'Tiết TKB', 'Môn/HĐ', 'Tiết KHMH', 'Tên bài học', 'Điều chỉnh', 'HS vắng', 'Nhận xét', 'Chữ ký, họ tên GV'] : ['Thứ, ngày', 'Tiết TKB', 'Môn/HĐ', 'Tiết KHMH', 'Tên bài học', 'Điều chỉnh', 'HS vắng', 'Nhận xét', 'Chữ ký, họ tên GV'];
-        ws.mergeCells(`A1:${lastCol}1`); ws.getCell('A1').value = `SỔ GHI ĐẦU BÀI - TUẦN ${w}`; ws.getCell('A1').font = { name: FONT, size: 13, bold: true };
-        const rHead = ws.addRow(headers); rHead.height = 28; rHead.eachCell(c => { c.font = { name: FONT, size: 10.5, bold: true }; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = { top: bMed, bottom: bThin, left: bThin, right: bThin }; });
-        const rNum = ws.addRow(headers.map((_, i) => `(${i + 1})`)); rNum.eachCell(c => { c.font = { name: FONT, size: 9.5, italic: true }; c.alignment = { horizontal: 'center', vertical: 'middle' }; c.border = { top: bThin, bottom: bMed, left: bThin, right: bThin }; });
-        let total = 0, filled = 0, signed = 0;
-        const days = getDaysStructureForClass(currentLop || '4A4');
-        for (const d of days) {
-          const startRow = ws.rowCount + 1, items = [...d.morning.map((s, i) => ({ code: 'S', s, i })), ...d.afternoon.map((s, i) => ({ code: 'C', s, i }))];
-          for (const it of items) {
-            const key = buildSlotKey(d.dayIndex, it.code, it.s.tiet || (it.i + 1)), saved = wd?.slots?.[key] || {}, mon = saved.mon !== undefined ? saved.mon : it.s.defaultMon, gv = saved.giaoVien || '';
-            if (!d.isExtra && mon) { total++; if (saved.tenBai) filled++; if (gv && saved.tenBai) signed++; }
-            const row = ws.addRow([d.label.replace(/<br>/g, '\n'), it.s.tiet, mon, saved.tietKHMH || '', saved.tenBai || '', saved.dieuChinh || '', saved.hsVang || '', saved.nhanXet || '', gv]);
-            row.height = 26; row.eachCell(c => { c.font = { name: FONT, size: 10 }; c.alignment = { vertical: 'middle', wrapText: true }; c.border = { top: bDot, bottom: bDot, left: bThin, right: bThin }; });
-            if (gv && sigStore[gv]) addSignatureImageToSheet(wb, ws, sigStore[gv], 8, row.number, 42, 18);
-          }
-          if (ws.rowCount > startRow) ws.mergeCells(startRow, 1, ws.rowCount, 1);
-        }
-        if (skipEmpty && filled === 0) { wb.removeWorksheet(ws.id); continue; }
-        exported++;
-        const act = getActiveBghForExport(currentLop, w, wd, isGvbm), left = isGvbm ? currentSelectedGvbm : getAssignedGvcnForClass(currentLop);
-        ws.addRow([`TỔNG KẾT: ${total} tiết | Ghi bài: ${filled} | Ký: ${signed}`]);
-        const rSig = ws.addRow(['', '', '', '', '', '', '', '', '']); rSig.height = 44;
-        if (left && sigStore[left]) addSignatureImageToSheet(wb, ws, sigStore[left], 0, rSig.number, 96, 36);
-        if (act?.name && sigStore[act.name]) addSignatureImageToSheet(wb, ws, sigStore[act.name], 4, rSig.number, 96, 36);
-        ws.addRow([left || '', '', '', '', act?.name || '']);
-      }
-      if (!exported) { showToast('Không có tuần có dữ liệu.'); return; }
-      const buf = await wb.xlsx.writeBuffer(), a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-      a.download = `SDB_${currentLop || currentSelectedGvbm}_${currentSchoolYear}_Tuan_${from}-${to}.xlsx`; a.click(); closeModal('excelModal');
-    }
-
-    window.exportOfficialYearBackupJson = function() { saveYearSnapshot(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(buildMasterBundle(), null, 2)], { type: 'application/json' })); a.download = `Sao_Luu_SDB_My_Lam_${currentSchoolYear}.json`; a.click(); };
-    window.importOfficialYearBackupJson = async function(ev) { const f = ev?.target?.files?.[0]; if (!f) return; applyMasterBundle(JSON.parse(await f.text())); initSchoolYearSelector(); ev.target.value = ''; };
-
     async function loadMyLamWeather() {
       const labels = { 0: 'Quang đãng', 1: 'Ít mây', 2: 'Mây rải rác', 3: 'Nhiều mây', 45: 'Sương mù', 51: 'Mưa phùn', 61: 'Mưa nhỏ', 63: 'Mưa vừa', 80: 'Mưa rào', 95: 'Dông' };
       try {
@@ -1610,7 +1379,6 @@
         mlWeatherTemp.textContent = `${Math.round(cur.temperature_2m)}°C`; mlWeatherDesc.textContent = labels[cur.weather_code] || 'Ổn định'; mlWeatherMeta.textContent = `Độ ẩm: ${cur.relative_humidity_2m}% • Gió: ${Math.round(cur.wind_speed_10m)} km/h`;
       } catch (e) {}
     }
-
     function initMyLamMap(forceCycle) {
       const box = document.getElementById('mlMapCanvas'), fb = document.getElementById('mlMapFallback');
       if (!box || !window.L) { if (fb) fb.style.display = 'block'; return; }
@@ -1641,17 +1409,453 @@
       mlTileLayer.addTo(mlMapInstance);
       setTimeout(() => { try { mlMapInstance.invalidateSize(); } catch (e) {} }, 250);
     }
-
     function updateHeroClock() { mlHeroClock.textContent = new Date().toLocaleString('vi-VN', { weekday: 'long', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }); }
-    window.addEventListener('online', () => { drainSyncQueue().then(() => pullFromGoogleDrive(false)); });
-    window.addEventListener('DOMContentLoaded', async () => {
-      initSchoolYearSelector(); initWeekDropdown(); initGoogleSignIn(); updateHeroClock(); loadMyLamWeather(); initMyLamMap(false);
-      if (gdriveConfig.gasUrl) { setStatus('online', 'Đã cấu hình Drive'); await drainSyncQueue(); await pullFromGoogleDrive(false); }
-      else setStatus('local', 'Lưu cục bộ');
-      restoreSavedSession(); updateSideRailsVisibility();
-    });
+
+    // ==================== ĐĂNG NHẬP ====================
+    async function sha256Hex(text) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text))); return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''); }
+    function isBgh() { return !!(currentUser && currentUser.role === 'bgh'); }
+    function showLoginError(msg) { const e = document.getElementById('loginErrorMsg'); e.textContent = msg; e.style.display = 'block'; }
+    function requireLogin(msg) {
+      currentUser = null; token = ''; sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY);
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+      document.getElementById('loginOverlay').style.display = 'flex';
+      if (msg) showLoginError(msg);
+    }
+    async function signIn(body) {
+      document.getElementById('loginErrorMsg').style.display = 'none';
+      try {
+        const j = await api(body);
+        if (!j.ok || !j.token) { showLoginError(j.message || 'Máy chủ chưa được cập nhật Code.gs phiên bản mới.'); return; }
+        currentUser = j.user; token = j.token;
+        const store = document.getElementById('loginRemember').checked ? localStorage : sessionStorage;
+        store.setItem(SESSION_KEY, JSON.stringify({ user: j.user, token }));
+        document.getElementById('loginPassword').value = '';
+        await enterApp();
+      } catch (e) { showLoginError('Không kết nối được máy chủ. Vui lòng thử lại sau ít giây.'); }
+    }
+    async function handleLoginSubmit() {
+      const user = (document.getElementById('loginUsername').value || '').trim().toLowerCase(), p = document.getElementById('loginPassword').value || '';
+      if (!user || !p) { showLoginError('Nhập đầy đủ tài khoản và mật khẩu.'); return; }
+      await signIn({ action: 'login', user, passHash: await sha256Hex(p) });
+    }
+    function initGoogleSignIn() {
+      const wrap = document.getElementById('googleSignInBtnWrap');
+      if (!wrap || !window.google?.accounts?.id) return;
+      google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: res => signIn({ action: 'google', credential: res.credential }) });
+      google.accounts.id.renderButton(wrap, { theme: 'outline', size: 'large', width: 340 });
+    }
+    async function enterApp() {
+      document.getElementById('loginOverlay').style.display = 'none';
+      await loadLocal(); await pullFromGoogleDrive(false);
+      if (!currentUser) return;
+      currentTuan = detectCurrentSchoolWeek();
+      syncCurrentUserAssignments(); applyRoleUi();
+      currentHomeRoleTab = document.getElementById('tabHomeGvcn').style.display === 'none' ? 'gvbm' : 'gvcn';
+      refreshToolbarClassSelect(); initWeekDropdown(); switchHomeRoleTab(currentHomeRoleTab); goHome(); flush();
+    }
+    function applyRoleUi() {
+      document.getElementById('btnOpenBghModal').style.display = isBgh() ? 'inline-flex' : 'none';
+      document.getElementById('btnCloudSync').style.display = isBgh() ? 'inline-flex' : 'none';
+      document.getElementById('btnImportOld').style.display = localStorage.getItem('mylam_sdb_data_v1') ? 'inline-flex' : 'none';
+      const showC = isBgh() || !!currentUser.homeroomClass, showB = isBgh() || (!currentUser.homeroomClass && !!(currentUser.subjects?.length || currentUser.classes?.length));
+      document.getElementById('tabHomeGvcn').style.display = showC ? 'inline-block' : 'none';
+      document.getElementById('tabHomeGvbm').style.display = showB ? 'inline-block' : 'none';
+    }
+    function logoutAccount() {
+      const wait = ops.filter(o => mine(o)).length;
+      if (wait && !confirm(`Còn ${wait} mục chưa gửi lên máy chủ. Dữ liệu vẫn nằm trên máy này và sẽ gửi khi Thầy/Cô đăng nhập lại. Vẫn thoát?`)) return;
+      requireLogin(''); goHome();
+    }
+    function syncCurrentUserAssignments() {
+      if (!currentUser || isBgh()) return;
+      const acc = userAccounts[currentUser.email];
+      if (!acc) { if (cache.rev && cache.recs['acc|' + currentUser.email]) requireLogin('Tài khoản đã bị gỡ.'); return; }
+      const gv = acc.gvName;
+      const own = acc.homeroomClass && (!cache.recs['gvcn|' + acc.homeroomClass] || bghConfig.gvcn[acc.homeroomClass] === gv) ? acc.homeroomClass : '';
+      const home = own || Object.keys(bghConfig.gvcn).find(c => bghConfig.gvcn[c] === gv) || '';
+      const subs = new Set(acc.subjects || []), clss = new Set(acc.classes || []);
+      bghConfig.gvbm.forEach(r => { if (r.gv === gv) { subs.add(r.mon); clss.add(r.cls); } });
+      Object.assign(currentUser, { gvName: gv, homeroomClass: home, subjects: home ? [] : [...subs], classes: home ? [] : [...clss] });
+    }
+    function teaches(cls, mon) {
+      if (bghConfig.gvbm.some(r => r.gv === currentUser.gvName && r.cls === cls && r.mon === mon)) return true;
+      const acc = userAccounts[currentUser.email];
+      return !!acc && (acc.subjects || []).includes(mon) && (acc.classes || []).includes(cls);
+    }
+    function canEditSlot(cls, mon, saved) {
+      if (isBgh()) return true;
+      if (!currentUser) return false;
+      if (currentUser.homeroomClass === cls) return true;
+      if (saved && (saved.tenBai || saved.giaoVien)) return (!saved.giaoVien || saved.giaoVien === currentUser.gvName) && teaches(cls, saved.mon);
+      return teaches(cls, mon);
+    }
+
+    // ==================== NĂM HỌC & TUẦN ====================
+    function week1Monday() { const y = parseStartYear(currentSchoolYear) || MIN_START_YEAR; let d = new Date(y, 8, 5); while (d.getDay() !== 1) d = addDays(d, 1); return d; }
+    function mondayOfWeek(week) {
+      let d = week1Monday();
+      for (let i = 1; i < week; i++) { d = addDays(d, 7); while (breakWeeks.includes(toIsoDate(d))) d = addDays(d, 7); }
+      return d;
+    }
+    function detectCurrentSchoolWeek() { const today = new Date(); let w = 1; while (w < 35 && mondayOfWeek(w + 1) <= today) w++; return w; }
+    function weekData(cls, w) {
+      const m = mondayOfWeek(w), s = storeData[`${cls}_${w}`] || {};
+      return { slots: s.slots || {}, fromDate: s.fromDate || fmtVn(m), toDate: s.toDate || fmtVn(addDays(m, 4)), bghRemark: s.bghRemark || '', bghLeader: s.bghLeader || bghLeaders[0]?.name || '' };
+    }
+    function effectiveMon(cls, w, slotKey, saved, def) {
+      if (saved && saved.mon !== undefined) return saved.mon;
+      const changes = subjectChanges[`${cls}|${slotKey}`];
+      if (changes) for (let i = w; i >= 1; i--) if (changes[i] !== undefined) return changes[i];
+      return def || '';
+    }
+    function initSchoolYearSelector() {
+      const realSy = getRealSchoolYear();
+      const saved = localStorage.getItem(SY_ACTIVE_KEY) || realSy, st = parseStartYear(saved);
+      currentSchoolYear = (st !== null && st >= MIN_START_YEAR) ? saved : realSy;
+      const end = Math.max((parseStartYear(realSy) || MIN_START_YEAR) + 4, 2030);
+      let html = ''; for (let y = MIN_START_YEAR; y <= end; y++) html += `<option value="${y}-${y + 1}" ${`${y}-${y + 1}` === currentSchoolYear ? 'selected' : ''}>${y}-${y + 1}</option>`;
+      document.getElementById('sySelect').innerHTML = html;
+      document.getElementById('homeYearBadge').textContent = `Năm học ${currentSchoolYear}`;
+      document.getElementById('mlHeroYear').textContent = `Năm học: ${currentSchoolYear.replace('-', '–')}`;
+    }
+    async function switchSchoolYear(nextSy) {
+      const st = parseStartYear(nextSy); if (st === null || st < MIN_START_YEAR) return;
+      await flush(); if (pulling) await pulling;
+      localStorage.setItem(SY_ACTIVE_KEY, nextSy); closeMenu3();
+      initSchoolYearSelector(); goHome();
+      await enterApp();
+      showToast(`📅 Đã chuyển sang năm học ${currentSchoolYear}`);
+    }
+
+    // ==================== GHI SỔ ====================
+    async function onDateRangeChange() {
+      if (!currentLop) return;
+      if (!isBgh() && currentUser.homeroomClass !== currentLop) { showToast('Chỉ GVCN hoặc BGH được sửa ngày.'); renderLedger(); return; }
+      const k = `week|${currentLop}_${currentTuan}|`;
+      await put([[k + 'from', document.getElementById('inputFromDate').value.trim()], [k + 'to', document.getElementById('inputToDate').value.trim()]]);
+      renderLedger();
+    }
+    async function updateSlotSubject(key, mon) {
+      if (!currentLop) return;
+      if (!isBgh() && currentUser.homeroomClass !== currentLop) { showToast('Chỉ GVCN hoặc BGH được đổi Môn/HĐ theo TKB.'); renderLedger(); return; }
+      const changes = [[`sub|${currentLop}|${key}|${currentTuan}`, mon]];
+      const saved = view(`slot|${currentLop}_${currentTuan}|${key}`);
+      if (saved) changes.push([`slot|${currentLop}_${currentTuan}|${key}`, Object.assign({}, saved, { mon })]);
+      // các tuần sau đã từng đổi môn: ghi đè để thay đổi mới có hiệu lực từ tuần này trở đi
+      Object.keys(subjectChanges[`${currentLop}|${key}`] || {}).forEach(w => { if (+w > currentTuan) changes.push([`sub|${currentLop}|${key}|${w}`, mon]); });
+      await put(changes); document.activeElement?.blur(); renderLedger();
+    }
+    async function saveBghRemark() {
+      if (!currentLop || !isBgh()) return;
+      if (await put([[`week|${currentLop}_${currentTuan}|bghRemark`, document.getElementById('bghRemarkInput').value.trim()]])) showToast('💾 Đã lưu nhận xét BGH.');
+    }
+    async function onChangeBghLeader(name) {
+      if (!isBgh()) { showToast('Chỉ Ban Giám hiệu được chọn người ký.'); renderLedger(); return; }
+      await put([[`week|${currentLop}_${currentTuan}|bghLeader`, name]]); document.activeElement?.blur(); renderLedger();
+    }
+
+    const slotFields = { mon: 'editMon', tietKHMH: 'editTietKHMH', tenBai: 'editTenBai', dieuChinh: 'editDieuChinh', hsVang: 'editHsVang', nhanXet: 'editNhanXet', giaoVien: 'editGiaoVien' };
+    const readForm = () => Object.fromEntries(Object.entries(slotFields).map(([k, id]) => [k, document.getElementById(id).value.trim()]));
+    const draftStore = () => safeJsonParse(localStorage.getItem(DRAFTS_KEY), {});
+    function setDraft(id, value) {
+      try { const d = draftStore(); if (value) d[id] = value; else delete d[id]; localStorage.setItem(DRAFTS_KEY, JSON.stringify(d)); } catch (e) {}
+    }
+    function saveSlotDraftTemp() { if (currentEditingSlot) setDraft(currentEditingSlot.draftId, Object.assign(readForm(), { seen: currentEditingSlot.seen })); }
+    function openSlotEditor(cls, slotKey, dayLabel, sessLabel, tiet, defaultMon) {
+      const week = currentTuan, key = `slot|${cls}_${week}|${slotKey}`, seen = view(key), saved = seen || {};
+      const baseMon = effectiveMon(cls, week, slotKey, seen, defaultMon);
+      if (!canEditSlot(cls, baseMon, seen)) { showToast('🔒 Tiết này thuộc môn/lớp của giáo viên khác.'); return; }
+      const draftId = `${currentSchoolYear}_${currentUser.email}_${cls}_${week}_${slotKey}`, draft = draftStore()[draftId];
+      const src = draft ? Object.assign({}, saved, draft) : saved;
+      const mon = src.mon !== undefined ? src.mon : baseMon;
+      currentEditingSlot = { cls, slotKey, week, key, draftId, seen: draft ? draft.seen : seen };
+      document.getElementById('slotModalTitle').textContent = `📝 Lớp ${cls} • ${dayLabel} • ${sessLabel} Tiết ${tiet}`;
+      document.getElementById('editMon').innerHTML = '<option value="">-- Chọn môn --</option>' + SUBJECTS_GDPT2018.map(m => `<option value="${escapeHtml(m)}" ${m === mon ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('');
+      Object.entries(slotFields).forEach(([f, id]) => { if (f !== 'mon' && f !== 'giaoVien') document.getElementById(id).value = src[f] || ''; });
+      const suggested = isBgh() ? getAssignedTeacherForSubject(cls, mon) : currentUser.gvName;
+      const signer = src.giaoVien !== undefined ? src.giaoVien : suggested;
+      const choices = [...new Set([...(isBgh() ? gvList : [currentUser.gvName]), saved.giaoVien, signer].filter(Boolean))];
+      document.getElementById('editGiaoVien').innerHTML = '<option value="">-- Chọn GV ký --</option>' + choices.map(g => `<option value="${escapeHtml(g)}" ${g === signer ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('');
+      document.getElementById('slotModal').classList.add('open');
+      if (draft) showToast('Đã khôi phục nội dung đang nhập dở.');
+    }
+    function cancelSlot() { if (currentEditingSlot) setDraft(currentEditingSlot.draftId, null); currentEditingSlot = null; closeModal('slotModal'); refreshUi(); }
+    async function commitSlot(value) {
+      const e = currentEditingSlot; if (!e) return;
+      currentEditingSlot = null; // chặn bấm Lưu hai lần
+      if (!await put([[e.key, value]], { seen: e.seen })) { currentEditingSlot = e; return; }
+      setDraft(e.draftId, null); closeModal('slotModal'); document.activeElement?.blur();
+      if (currentView === 'gvbm') renderGvbmLedger(); else renderLedger();
+      if (ops.some(o => mine(o) && o.key === e.key && o.state === 'conflict')) openConflicts();
+    }
+    function saveCurrentSlot() {
+      if (!currentEditingSlot) return;
+      const v = readForm();
+      if (!canEditSlot(currentEditingSlot.cls, v.mon, currentEditingSlot.seen)) { showToast('🔒 Thầy/Cô không được phân công môn này.'); return; }
+      return commitSlot(v);
+    }
+    function clearCurrentSlot() { if (currentEditingSlot && confirm('Xoá nội dung tiết học này?')) return commitSlot(null); }
+
+    // ==================== QUẢN TRỊ (BGH) ====================
+    async function saveAllCurrentData() { await flush(); await pullFromGoogleDrive(false); const n = ops.filter(mine).length; showToast(n ? `Còn ${n} mục chưa lên máy chủ (dữ liệu vẫn được giữ trên máy).` : '☁️ Đã đồng bộ đầy đủ.'); }
+    const saveSectionData = () => saveAllCurrentData();
+    async function adminPut(changes) { if (!isBgh()) return false; const ok = await put(changes); renderBghClassManager(); renderAdminStaffAndLeaders(); renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTableOnly(); refreshToolbarClassSelect(); if (currentView === 'home') renderHomeView(); return ok; }
+    function openGoogleDriveModal() { document.getElementById('cfgGasUrl').value = gasUrl; document.getElementById('gdriveTestStatus').textContent = ''; document.getElementById('googleDriveModal').classList.add('open'); }
+    function saveGoogleDriveConfig() {
+      const url = document.getElementById('cfgGasUrl').value.trim();
+      if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) { showToast('URL phải là địa chỉ /exec của Apps Script.'); return; }
+      gasUrl = url; localStorage.setItem(GAS_KEY, url); closeModal('googleDriveModal'); requireLogin('Đã đổi máy chủ, vui lòng đăng nhập lại.');
+    }
+    async function testGoogleDriveConnection() {
+      const el = document.getElementById('gdriveTestStatus'); el.textContent = 'Đang kiểm tra...';
+      try { const j = await (await fetch(document.getElementById('cfgGasUrl').value.trim())).json(); el.textContent = j.version === 2 ? '✅ Kết nối thành công!' : '⚠️ Máy chủ chưa dùng Code.gs mới.'; }
+      catch (e) { el.textContent = '❌ Lỗi: ' + e.message; }
+    }
+    function openBghAdminModal() { if (!isBgh()) return; renderBghClassManager(); renderAdminStaffAndLeaders(); renderBghAccountManager(); renderGvcnAssignmentTable(); renderGvbmRulesTable(); document.getElementById('breakWeeksInput').value = breakWeeks.join(', '); document.getElementById('bghAdminModal').classList.add('open'); }
+
+    async function addClassByBgh() {
+      const inp = document.getElementById('newClassNameInp'); const add = new Set(); let skipped = 0;
+      inp.value.split(/[,;]+/).forEach(raw => { const c = normalizeClassCode(raw); if (!c) { if (raw.trim()) skipped++; } else if (!ALL_CLASSES.includes(c)) add.add(c); });
+      inp.value = ''; await adminPut([...add].map(c => [`class|${c}`, true]));
+      showToast(`Đã thêm ${add.size} lớp${skipped ? `, loại ${skipped} mã sai` : ''}.`);
+    }
+    async function deleteClassByBgh(cls) {
+      if (!confirm(`Xoá lớp ${cls}? (Nội dung sổ đã ghi vẫn được lưu trên máy chủ)`)) return;
+      await adminPut([[`class|${cls}`, null], [`gvcn|${cls}`, null], ...bghConfig.gvbm.filter(r => r.cls === cls).map(r => [`gvbm|${r.cls}|${r.mon}|${r.gv}`, null])]);
+    }
+    const cleanName = s => String(s || '').replace(/[|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    async function addStaffMember() {
+      const name = cleanName(document.getElementById('newStaffNameInp').value), role = document.getElementById('newStaffRoleSel').value; if (!name) return;
+      const changes = [[`staff|${name}`, true]];
+      if (role !== 'GV') changes.push(...leaderSeed(), [`leader|${name}`, { role }]);
+      document.getElementById('newStaffNameInp').value = ''; await adminPut(changes);
+    }
+    // danh sách BGH mặc định chỉ nằm trong mã: ghi vào máy chủ trước khi sửa để không bị mất
+    const leaderSeed = () => Object.keys(cache.recs).some(k => k.startsWith('leader|')) || ops.some(o => o.key.startsWith('leader|')) ? [] : BGH_DEFAULT_LEADERS.map(l => [`leader|${l.name}`, { role: l.role }]);
+    async function deleteLeader(name) { if (!confirm(`Gỡ "${name}" khỏi Ban Giám hiệu?`)) return; if (leaderSeed().length) await put(leaderSeed()); await adminPut([[`leader|${name}`, null]]); }
+    function staffRemovalChanges(names) {
+      const rm = new Set(names), changes = [];
+      names.forEach(n => { changes.push([`staff|${n}`, null], [`sig|${n}`, null], [`leader|${n}`, null]); selectedStaffForDelete.delete(n); });
+      Object.entries(bghConfig.gvcn).forEach(([c, g]) => { if (rm.has(g)) changes.push([`gvcn|${c}`, null]); });
+      bghConfig.gvbm.forEach(r => { if (rm.has(r.gv)) changes.push([`gvbm|${r.cls}|${r.mon}|${r.gv}`, null]); });
+      Object.values(userAccounts).forEach(a => { if (rm.has(a.gvName)) changes.push([`acc|${a.email}`, null]); });
+      return changes;
+    }
+    async function commitStaffDeletion(names, msg) { await adminPut(staffRemovalChanges(names)); updateStaffSelectedCount(); showToast(msg); }
+
+    /** Thu nhỏ ảnh chữ ký để vừa một ô Google Sheet (< 45.000 ký tự) */
+    function shrinkImage(dataUrl) {
+      return new Promise((res, rej) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = Math.min(320, img.width), out = '';
+          do {
+            const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(img.height * w / img.width));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); out = c.toDataURL('image/png'); w *= 0.8;
+          } while (out.length > 44000 && w > 40);
+          res(out);
+        };
+        img.onerror = () => rej(new Error('Không đọc được ảnh')); img.src = dataUrl;
+      });
+    }
+    function handleAdminSigUpload(e) {
+      const f = e.target.files[0], who = pendingAdminSigGv; if (!f || !who) return;
+      const r = new FileReader();
+      r.onload = async ev => { try { await adminPut([[`sig|${who}`, await shrinkImage(ev.target.result)]]); if (currentView === 'ledger') renderLedger(); } catch (err) { showToast(err.message); } };
+      r.readAsDataURL(f);
+    }
+    async function wipeCurrentSchoolYearData() {
+      if (!isBgh() || prompt(`Làm trắng sổ năm học ${currentSchoolYear}? Bản cũ vẫn được giữ trên Drive.\nGõ XOA để xác nhận:`) !== 'XOA') return;
+      try {
+        const j = await api({ action: 'wipe' }); if (!j.ok) throw new Error(j.message);
+        await pullFromGoogleDrive(false); closeModal('bghAdminModal'); goHome(); showToast('🧹 Đã tạo sổ trống.');
+      } catch (e) { alert('Không thực hiện được: ' + e.message); }
+    }
+    async function createOrUpdateTeacherAccount() {
+      const email = normalizeGmail(document.getElementById('accEmailInp').value), pw = document.getElementById('accPassInp').value, gvName = document.getElementById('accGvNameSel').value, homeroomClass = normalizeClassCode(document.getElementById('accHomeroomSel').value);
+      const subjects = homeroomClass ? [] : document.getElementById('accSubjectsInp').value.split(',').map(normalizeSubjectCode).filter(Boolean);
+      const classes = homeroomClass ? [] : document.getElementById('accClassesInp').value.split(',').map(normalizeClassCode).filter(Boolean);
+      if (!email || !gvName || (!userAccounts[email] && !pw)) { showToast('Kiểm tra Gmail hợp lệ & thông tin GV.'); return; }
+      if (pw && pw.length < 8) { showToast('Mật khẩu cần ít nhất 8 ký tự.'); return; }
+      const value = { email, gvName, homeroomClass, subjects, classes };
+      if (pw) value.passwordHash = await sha256Hex(pw);
+      const changes = [[`acc|${email}`, value]];
+      if (homeroomClass) changes.push([`gvcn|${homeroomClass}`, gvName], ...bghConfig.gvbm.filter(r => r.gv === gvName).map(r => [`gvbm|${r.cls}|${r.mon}|${r.gv}`, null]));
+      document.getElementById('accPassInp').value = ''; await adminPut(changes); showToast('Đã lưu tài khoản.');
+    }
+    async function deleteTeacherAccount(e) { if (confirm(`Xoá tài khoản ${e}?`)) await adminPut([[`acc|${e}`, null]]); }
+    async function setGvcnForClass(cls, gv) {
+      document.activeElement?.blur();
+      await adminPut([[`gvcn|${cls}`, gv || null], ...bghConfig.gvbm.filter(r => r.gv === gv).map(r => [`gvbm|${r.cls}|${r.mon}|${r.gv}`, null])]);
+    }
+    async function deleteGvbmRuleAt(i) { const r = bghConfig.gvbm[i]; if (r) await adminPut([[`gvbm|${r.cls}|${r.mon}|${r.gv}`, null]]); }
+    async function addGvbmRule() {
+      const gv = document.getElementById('ruleGvSel').value, mons = [...document.querySelectorAll('#ruleMonCheckboxes input:checked')].map(c => c.value), classes = [...document.querySelectorAll('#ruleClassCheckboxes input:checked')].map(c => c.value);
+      if (!gv || isGvcnTeacher(gv) || !mons.length || !classes.length) { showToast('Chọn GVBM, môn và lớp.'); return; }
+      await adminPut(classes.flatMap(c => mons.map(m => [`gvbm|${c}|${m}|${gv}`, true])));
+    }
+    async function clearGvbmRulesOfSelectedTeacher() {
+      const gv = document.getElementById('gvbmFilterSel').value || document.getElementById('ruleGvSel').value;
+      if (!gv || !confirm(`Xoá hết phân công của ${gv}?`)) return;
+      await adminPut(bghConfig.gvbm.filter(r => r.gv === gv).map(r => [`gvbm|${r.cls}|${r.mon}|${r.gv}`, null]));
+    }
+    async function saveBreakWeeks() {
+      const list = document.getElementById('breakWeeksInput').value.split(',').map(s => s.trim()).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s));
+      await adminPut([['cfg|breaks', list]]); initWeekDropdown(); showToast('💾 Đã lưu tuần nghỉ.');
+    }
+    async function importAssignmentTemplateXlsx(e) {
+      const file = e?.target?.files?.[0]; if (!file) return;
+      try {
+        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
+        const pw = prompt('Mật khẩu ban đầu cho các tài khoản MỚI (ít nhất 8 ký tự; bỏ trống = không tạo tài khoản mới):') || '';
+        const hash = pw.length >= 8 ? await sha256Hex(pw) : '';
+        const changes = new Map(), set = (k, v) => changes.set(k, v); let imported = 0, skipped = 0, noAcc = 0;
+        wb.eachSheet(ws => {
+          for (let r = 2; r <= ws.rowCount; r++) {
+            const row = ws.getRow(r), cell = i => cellToText(row.getCell(i).value), name = cleanName(cell(1));
+            if (!name) continue;
+            const role = cell(2).toUpperCase(), cn = normalizeClassCode(cell(3));
+            const subs = cell(4).split(',').map(normalizeSubjectCode).filter(Boolean), teach = cell(5).split(',').map(normalizeClassCode).filter(Boolean), email = normalizeGmail(cell(6));
+            if (!cn && !teach.length && !role.includes('HIỆU TRƯỞNG')) { skipped++; continue; }
+            set(`staff|${name}`, true);
+            if (role.includes('HIỆU TRƯỞNG')) { leaderSeed().forEach(([k, v]) => set(k, v)); set(`leader|${name}`, { role: role.includes('PHÓ') ? 'PHÓ HIỆU TRƯỞNG' : 'HIỆU TRƯỞNG' }); }
+            [cn, ...teach].filter(Boolean).forEach(c => set(`class|${c}`, true));
+            if (cn) set(`gvcn|${cn}`, name); else teach.forEach(c => subs.forEach(m => set(`gvbm|${c}|${m}|${name}`, true)));
+            if (email) {
+              if (!userAccounts[email] && !hash) noAcc++;
+              else { const v = { email, gvName: name, homeroomClass: cn, subjects: cn ? [] : subs, classes: cn ? [] : teach }; if (!userAccounts[email]) v.passwordHash = hash; set(`acc|${email}`, v); }
+            }
+            imported++;
+          }
+        });
+        await adminPut([...changes]);
+        showToast(`📥 Đã nạp ${imported} dòng${skipped ? `, loại ${skipped} dòng sai mã` : ''}${noAcc ? `, ${noAcc} Gmail chưa tạo (thiếu mật khẩu)` : ''}.`);
+      } catch (err) { alert('Lỗi đọc Excel: ' + err.message); }
+      finally { e.target.value = ''; }
+    }
+
+    // ==================== SAO LƯU / CHUYỂN DỮ LIỆU CŨ ====================
+    function buildMasterBundle() { return { school: `${SCHOOL_NAME}, ${SCHOOL_ADDRESS}`, schoolYear: currentSchoolYear, updatedAt: new Date().toISOString(), ALL_CLASSES, gvList, bghLeaders, userAccounts, bghConfig, storeData, sigStore, breakWeeks, subjectChanges }; }
+    function downloadBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+    function exportOfficialYearBackupJson() { downloadBlob(new Blob([JSON.stringify(buildMasterBundle(), null, 2)], { type: 'application/json' }), `Sao_Luu_SDB_My_Lam_${currentSchoolYear}.json`); }
+    /** Nạp bản sao lưu: CHỈ thêm những mục máy chủ chưa có, không bao giờ ghi đè */
+    async function importBundle(p) {
+      await flush(); await pullFromGoogleDrive(false);
+      if (!currentUser) return;
+      const changes = new Map();
+      const set = (k, v) => { if (v !== '' && v !== undefined && v !== null && !(k in cache.recs) && view(k) === null) changes.set(k, v); };
+      if (isBgh()) {
+        (p.ALL_CLASSES || []).map(normalizeClassCode).filter(Boolean).forEach(c => set(`class|${c}`, true));
+        (p.gvList || []).map(cleanName).filter(Boolean).forEach(n => set(`staff|${n}`, true));
+        (p.bghLeaders || []).forEach(l => set(`leader|${cleanName(l.name)}`, { role: l.role }));
+        Object.entries(p.bghConfig?.gvcn || {}).forEach(([c, g]) => set(`gvcn|${c}`, g));
+        (p.bghConfig?.gvbm || []).forEach(r => set(`gvbm|${r.cls}|${r.mon}|${cleanName(r.gv)}`, true));
+        Object.values(p.userAccounts || {}).forEach(a => { const email = normalizeGmail(a.email); if (email && a.passwordHash) set(`acc|${email}`, { email, gvName: a.gvName, homeroomClass: a.homeroomClass || '', subjects: a.subjects || [], classes: a.classes || [], passwordHash: a.passwordHash }); });
+        for (const [n, img] of Object.entries(p.sigStore || {})) { try { set(`sig|${cleanName(n)}`, await shrinkImage(img)); } catch (e) {} }
+        if (p.breakWeeks?.length) set('cfg|breaks', p.breakWeeks);
+        Object.entries(p.subjectChanges || {}).forEach(([k, weeks]) => Object.entries(weeks).forEach(([w, m]) => set(`sub|${k}|${w}`, m)));
+      }
+      Object.entries(p.storeData || {}).forEach(([wk, w]) => {
+        const [cls] = wk.split('_'); if (!normalizeClassCode(cls)) return;
+        Object.entries(w.slots || {}).forEach(([sk, s]) => {
+          if (!s || !(s.tenBai || s.giaoVien || s.nhanXet || s.tietKHMH || s.mon)) return;
+          if (!isBgh() && !canEditSlot(cls, s.mon, null)) return;
+          const { updatedAt, ...v } = s; set(`slot|${wk}|${sk}`, v);
+        });
+        if (isBgh()) { set(`week|${wk}|bghRemark`, w.bghRemark); if (w.bghRemark) set(`week|${wk}|bghLeader`, w.bghLeader); }
+      });
+      if (changes.size) await put([...changes]);
+      refreshUi(); showToast(`📂 Đã đưa ${changes.size} mục vào hàng đợi gửi (mục đã có trên máy chủ được giữ nguyên).`);
+    }
+    async function importOfficialYearBackupJson(ev) {
+      const f = ev?.target?.files?.[0]; if (!f) return;
+      try {
+        const p = JSON.parse(await f.text());
+        if (p.schoolYear && p.schoolYear !== currentSchoolYear) { alert(`Tệp thuộc năm học ${p.schoolYear}. Hãy chuyển sang năm đó trước khi nạp.`); return; }
+        await importBundle(p);
+      } catch (e) { alert('Tệp không hợp lệ: ' + e.message); }
+      finally { ev.target.value = ''; }
+    }
+    async function importOldLocalData() {
+      const maps = safeJsonParse(localStorage.getItem(SY_STORAGE_KEY), {}), old = k => safeJsonParse(localStorage.getItem(k), undefined);
+      const p = maps[currentSchoolYear] || (localStorage.getItem('mylam_sdb_active_year_v1') === currentSchoolYear && { storeData: old('mylam_sdb_data_v1') });
+      if (!p) { showToast('Máy này không có dữ liệu cũ của năm học đang chọn.'); return; }
+      if (confirm('Đưa dữ liệu của bản cũ trên máy này lên máy chủ? (chỉ thêm mục còn thiếu)')) await importBundle(p);
+    }
+
+    // ==================== KHỞI ĐỘNG ====================
+    async function startApp() {
+      initSchoolYearSelector(); initWeekDropdown(); updateHeroClock(); loadMyLamWeather(); initMyLamMap(false);
+      setInterval(updateHeroClock, 15000); schedulePoll();
+      const s = safeJsonParse(sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY), null);
+      if (s?.token) { currentUser = s.user; token = s.token; await enterApp(); }
+      updateSideRailsVisibility();
+    }
+    window.addEventListener('DOMContentLoaded', startApp);
+    window.addEventListener('load', initGoogleSignIn);
+    window.addEventListener('online', () => { flush().then(() => pullFromGoogleDrive(false)); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flush().then(() => pullFromGoogleDrive(false)); });
     window.addEventListener('resize', updateSideRailsVisibility);
-    setInterval(() => { updateHeroClock(); if (currentUser) { saveYearSnapshot(); if (gdriveConfig.gasUrl && navigator.onLine) { if (syncQueue.length) drainSyncQueue(); else if (!document.getElementById('slotModal')?.classList.contains('open')) pullFromGoogleDrive(false); } } }, 12000);
+    if (channel) channel.onmessage = async () => { if (!currentUser) return; await loadLocal(); refreshUi(); };
+
+    // ==================== XUẤT WORD / EXCEL ====================
+    function downloadGvbmWord() {
+      const copy = document.getElementById('printableGvbmLedger').cloneNode(true);
+      copy.querySelectorAll('.no-print').forEach(e => e.remove());
+      const css = '@page S{size:29.7cm 21cm;mso-page-orientation:landscape;margin:1cm}div.S{page:S}body{font-family:"Times New Roman";font-size:11pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:2px 4px}';
+      downloadBlob(new Blob(['\ufeff', `<html><head><meta charset="utf-8"><style>${css}</style></head><body><div class="S">${copy.innerHTML}</div></body></html>`], { type: 'application/msword' }), `SDB_GVBM_${currentSelectedGvbm}_${currentSchoolYear}.doc`);
+    }
+    async function downloadExcel() {
+      const $ = id => document.getElementById(id);
+      const from = +$('xlsFrom').value || 1, to = +$('xlsTo').value || from, skipEmpty = $('xlsSkipEmpty').checked, isGvbm = currentView === 'gvbm' && !!currentSelectedGvbm;
+      if (!isGvbm && !currentLop) { showToast('Hãy mở 1 lớp hoặc Sổ GVBM.'); return; }
+      const wb = new ExcelJS.Workbook(), FONT = 'Times New Roman', bThin = { style: 'thin', color: { argb: 'FF000000' } }, bMed = { style: 'medium', color: { argb: 'FF000000' } }, bDot = { style: 'dotted', color: { argb: 'FF4B5563' } };
+      const headers = ['Thứ, ngày', ...(isGvbm ? ['Lớp'] : []), 'Tiết TKB', 'Môn/HĐ', 'Tiết KHMH', 'Tên bài học', 'Điều chỉnh', 'HS vắng', 'Nhận xét', 'Chữ ký, họ tên GV'];
+      const n = headers.length;
+      let exported = 0;
+      for (let w = Math.min(from, to); w <= Math.max(from, to); w++) {
+        const wd = isGvbm ? null : weekData(currentLop, w), start = wd ? wd.fromDate : fmtVn(mondayOfWeek(w));
+        // gom các tiết của tuần theo từng ngày
+        const groups = isGvbm
+          ? [0, 1, 2, 3, 4].map(i => ({ d: DAYS_BASE[i], rows: getGvbmRowsForWeek(currentSelectedGvbm, w, getVisibleClasses()).filter(r => r.dIdx === i).map(r => ({ cls: r.cls, tiet: r.def.tiet, mon: r.mon, saved: r.saved })) }))
+          : getDaysStructureForClass(currentLop).map(d => ({ d, rows: [...d.morning.map(s => ['S', s]), ...d.afternoon.map(s => ['C', s])].map(([code, s]) => { const key = buildSlotKey(d.dayIndex, code, s.tiet), saved = wd.slots[key] || {}; return { tiet: s.tiet, mon: effectiveMon(currentLop, w, key, saved, s.defaultMon), saved }; }) }))
+              .filter(g => !g.d.isExtra || g.rows.some(r => r.saved.tenBai || r.saved.giaoVien));
+        const counted = groups.filter(g => !g.d.isExtra).flatMap(g => g.rows).filter(r => r.mon);
+        const total = counted.length, filled = counted.filter(r => r.saved.tenBai).length, signed = counted.filter(r => r.saved.tenBai && r.saved.giaoVien).length;
+        if (skipEmpty && !groups.some(g => g.rows.some(r => r.saved.tenBai))) continue;
+        exported++;
+        const ws = wb.addWorksheet(`Tuan ${w}`, { pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.3, right: 0.3, top: 0.3, bottom: 0.3, header: 0, footer: 0 } } });
+        ws.columns = (isGvbm ? [12, 8, 7, 14, 7, 32, 26, 8, 16, 22] : [12, 7, 15, 7, 34, 28, 9, 18, 22]).map(width => ({ width }));
+        const title = (text, font) => { const r = ws.addRow([text]); ws.mergeCells(r.number, 1, r.number, n); r.getCell(1).font = Object.assign({ name: FONT }, font); r.getCell(1).alignment = { horizontal: 'center' }; };
+        title(isGvbm ? `SỔ ĐẦU BÀI GIÁO VIÊN BỘ MÔN - ${currentSelectedGvbm} - TUẦN ${w}` : `SỔ GHI ĐẦU BÀI - LỚP ${currentLop} - TUẦN ${w}`, { size: 13, bold: true });
+        title(`Từ ngày ${start} đến ngày ${wd ? wd.toDate : fmtVn(addDays(mondayOfWeek(w), 4))}`, { size: 11, italic: true });
+        const head = ws.addRow(headers); head.height = 30;
+        head.eachCell(c => { c.font = { name: FONT, size: 10.5, bold: true }; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = { top: bMed, bottom: bMed, left: bThin, right: bThin }; });
+        groups.forEach(g => {
+          if (!g.rows.length) return;
+          const first = ws.rowCount + 1, day = g.d.isExtra ? 'Trái buổi' : `${g.d.label}\n${formatShortDate(start, g.d.dateOffset)}`;
+          g.rows.forEach(r => {
+            const s = r.saved, gv = s.giaoVien || '';
+            const row = ws.addRow([day, ...(isGvbm ? [r.cls] : []), r.tiet, r.mon, s.tietKHMH || '', s.tenBai || '', s.dieuChinh || '', s.hsVang || '', s.nhanXet || '', gv]);
+            row.height = 30;
+            row.eachCell({ includeEmpty: true }, c => { c.font = { name: FONT, size: 10 }; c.alignment = { vertical: 'middle', wrapText: true }; c.border = { top: bDot, bottom: bDot, left: bThin, right: bThin }; });
+          });
+          if (ws.rowCount > first) ws.mergeCells(first, 1, ws.rowCount, 1);
+        });
+        const act = getActiveBghForExport(currentLop, w, wd, isGvbm), left = isGvbm ? currentSelectedGvbm : getAssignedGvcnForClass(currentLop);
+        title(`TỔNG KẾT: ${total} tiết | Ghi bài: ${filled} | Ký: ${signed}`, { size: 11, bold: true });
+        const roles = ws.addRow([]); roles.getCell(2).value = isGvbm ? 'Giáo viên bộ môn' : 'Giáo viên chủ nhiệm'; roles.getCell(n - 2).value = act.role || 'Ban giám hiệu'; roles.font = { name: FONT, bold: true };
+        if (wd?.bghRemark) title(`Nhận xét của Ban giám hiệu: ${wd.bghRemark}`, { size: 11, italic: true });
+        const sig = ws.addRow([]); sig.height = 44;
+        if (left && sigStore[left]) addSignatureImageToSheet(wb, ws, sigStore[left], 1, sig.number, 96, 36);
+        if (act.name && sigStore[act.name]) addSignatureImageToSheet(wb, ws, sigStore[act.name], n - 3, sig.number, 96, 36);
+        const names = ws.addRow([]); names.getCell(2).value = left || ''; names.getCell(n - 2).value = act.name || ''; names.font = { name: FONT, bold: true };
+      }
+      if (!exported) { showToast('Không có tuần có dữ liệu.'); return; }
+      downloadBlob(new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `SDB_${isGvbm ? currentSelectedGvbm : currentLop}_${currentSchoolYear}_Tuan_${from}-${to}.xlsx`);
+      closeModal('excelModal');
+    }
+
   </script>
 </body>
 </html>
