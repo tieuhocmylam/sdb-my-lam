@@ -386,21 +386,15 @@
         <div class="badge">🏫 TRƯỜNG TIỂU HỌC MỸ LÂM</div>
         <h2>SỔ GHI ĐẦU BÀI ĐIỆN TỬ</h2>
         <p>Phường Mỹ Lâm, Tỉnh Tuyên Quang</p>
+        <p style="margin-top:8px;">Quản trị viên dùng tài khoản Admin; giáo viên đăng nhập bằng Gmail đã được cấp quyền.</p>
       </div>
-      <div class="form-group" style="margin-bottom:12px;"><label for="loginUsername">👤 Tài khoản</label><input type="text" id="loginUsername" autocomplete="username"></div>
+      <div class="form-group" style="margin-bottom:12px;"><label for="loginUsername">👤 Tài khoản Admin</label><input type="text" id="loginUsername" autocomplete="username"></div>
       <div class="form-group" style="margin-bottom:12px;"><label for="loginPassword">🔑 Mật khẩu</label><input type="password" id="loginPassword" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleLoginSubmit()"></div>
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px; font-size:12.5px; color:#334155;">
-        <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
-          <input type="checkbox" id="loginRemember">
-          <span>Nhớ trên máy cá nhân</span>
-        </label>
-        <button type="button" onclick="clearSavedLoginCreds()" style="background:none;border:none;color:#64748b;font-size:12px;cursor:pointer;text-decoration:underline;">Xóa MK đã lưu</button>
-      </div>
       <div class="login-error" id="loginErrorMsg"></div>
-      <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px; font-size:14px;" onclick="handleLoginSubmit()">🔐 Đăng nhập hệ thống</button>
+      <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px; font-size:14px;" onclick="handleLoginSubmit()">🔐 Đăng nhập Admin</button>
       <div style="display:flex; align-items:center; gap:10px; margin:14px 0 10px; color:#94a3b8; font-size:12px;">
         <div style="flex:1; height:1px; background:#e2e8f0;"></div>
-        <span>HOẶC ĐĂNG NHẬP GOOGLE</span>
+        <span>GIÁO VIÊN ĐĂNG NHẬP BẰNG GMAIL</span>
         <div style="flex:1; height:1px; background:#e2e8f0;"></div>
       </div>
       <div id="googleSignInBtnWrap" style="display:flex; justify-content:center;"></div>
@@ -422,7 +416,6 @@
 
     <div class="controls-group">
       <button type="button" class="btn btn-home active-home" id="btnNavHome" onclick="goHome()">🏠 Trang chủ</button>
-      <button type="button" class="btn btn-warning btn-sm" id="btnChangePassTop" style="display:none;" onclick="openChangePasswordModal()">🔑 Đổi MK</button>
       <button type="button" class="btn btn-danger btn-sm" onclick="logoutAccount()" title="Đăng xuất">🚪 Thoát</button>
       <div class="menu-3-wrap" id="menu3Wrap">
         <button type="button" class="btn btn-settings icon-btn" id="btnMenu3" onclick="toggleMenu3(event)" title="Mở rộng chức năng">☰</button>
@@ -580,35 +573,6 @@
     </div>
   </div>
 
-  <!-- Modal Đổi mật khẩu riêng cho GV -->
-  <div class="modal-backdrop" id="changePassModal">
-    <div class="modal-card" style="max-width:400px;">
-      <div class="modal-header dark"><h3>🔑 Đổi mật khẩu tài khoản</h3><button type="button" class="modal-close" onclick="closeModal('changePassModal')">&times;</button></div>
-      <div class="modal-body">
-        <div class="form-group" style="margin-bottom:10px;"><label for="oldPassInp">Mật khẩu hiện tại (hoặc SĐT mặc định)</label><input type="password" id="oldPassInp" autocomplete="current-password"></div>
-        <div class="form-group" style="margin-bottom:10px;"><label for="newPassInp">Mật khẩu mới (tối thiểu 6 ký tự)</label><input type="password" id="newPassInp" autocomplete="new-password"></div>
-        <div class="form-group"><label for="confirmPassInp">Nhập lại mật khẩu mới</label><input type="password" id="confirmPassInp" autocomplete="new-password"></div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-settings" onclick="closeModal('changePassModal')">Hủy</button>
-        <button type="button" class="btn btn-success" onclick="submitTeacherChangePassword()">💾 Lưu mật khẩu</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal hỏi lưu tài khoản trên máy cá nhân lần đầu -->
-  <div class="modal-backdrop" id="saveCredPromptModal">
-    <div class="modal-card" style="max-width:410px;">
-      <div class="modal-header dark"><h3>💾 Lưu tài khoản trên máy này?</h3><button type="button" class="modal-close" onclick="dismissSaveCredPrompt(false)">&times;</button></div>
-      <div class="modal-body">
-        <p style="margin:0; font-size:13.5px; line-height:1.5;">Đây là lần đầu bạn đăng nhập trên trình duyệt này. Bạn có muốn lưu tài khoản và mật khẩu cho những lần đăng nhập sau không?<br><small style="color:#64748b;">Chỉ nên chọn <strong>Lưu</strong> trên máy tính cá nhân.</small></p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-settings" onclick="dismissSaveCredPrompt(false)">Không lưu</button>
-        <button type="button" class="btn btn-success" onclick="dismissSaveCredPrompt(true)">💾 Lưu trên máy cá nhân</button>
-      </div>
-    </div>
-  </div>
 
   <div class="modal-backdrop" id="slotModal">
     <div class="modal-card">
@@ -984,7 +948,6 @@
     let currentUser = null, currentView = 'home', currentHomeRoleTab = 'gvcn', currentSelectedGvbm = '', currentLop = '';
     let currentTuan = detectCurrentSchoolWeek(), currentEditingSlot = null, gvbmSkipped = new Set(), pendingAdminSigGv = '';
     let currentGvbmBghName = bghLeaders[0]?.name || 'Bùi Thị Huế', currentGvbmBghRole = bghLeaders[0]?.role || 'HIỆU TRƯỞNG';
-    let pendingSaveCred = null;
 
     let syncQueue = safeJsonParse(localStorage.getItem(OUTBOX_KEY), []);
     if (!Array.isArray(syncQueue)) syncQueue = [];
@@ -1102,72 +1065,39 @@
     async function sha256Hex(text) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text))); return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''); }
     function isBgh() { return !!(currentUser && currentUser.role === 'bgh'); }
 
-    function saveLocalCreds(username, password) {
-      try { localStorage.setItem(SAVED_CRED_KEY, JSON.stringify({ u: username, p: btoa(unescape(encodeURIComponent(password))) })); } catch (e) {}
-    }
-    function loadLocalCredsToLoginForm() {
-      const saved = safeJsonParse(localStorage.getItem(SAVED_CRED_KEY), null);
-      if (!saved?.u) return;
-      document.getElementById('loginUsername').value = saved.u;
-      try { document.getElementById('loginPassword').value = decodeURIComponent(escape(atob(saved.p || ''))); } catch (e) {}
-      document.getElementById('loginRemember').checked = true;
-    }
-    function clearSavedLoginCreds() {
-      localStorage.removeItem(SAVED_CRED_KEY);
-      localStorage.removeItem(SAVED_CRED_ASKED_KEY);
-      document.getElementById('loginUsername').value = '';
-      document.getElementById('loginPassword').value = '';
-      document.getElementById('loginRemember').checked = false;
-      showToast('Đã xóa tài khoản/mật khẩu đã lưu trên máy.');
-    }
-    function maybeAskSaveCredsFirstTime(username, password) {
-      const rememberChecked = document.getElementById('loginRemember')?.checked;
-      if (rememberChecked) {
-        saveLocalCreds(username, password);
-        localStorage.setItem(SAVED_CRED_ASKED_KEY, '1');
-        return;
-      }
-      if (!localStorage.getItem(SAVED_CRED_ASKED_KEY)) {
-        pendingSaveCred = { u: username, p: password };
-        document.getElementById('saveCredPromptModal').classList.add('open');
-      }
-    }
-    function dismissSaveCredPrompt(shouldSave) {
-      localStorage.setItem(SAVED_CRED_ASKED_KEY, '1');
-      if (shouldSave && pendingSaveCred) {
-        saveLocalCreds(pendingSaveCred.u, pendingSaveCred.p);
-        showToast('💾 Đã lưu tài khoản trên máy cá nhân.');
-      }
-      pendingSaveCred = null;
-      closeModal('saveCredPromptModal');
-    }
-
     function restoreSavedSession() {
       const s = safeJsonParse(sessionStorage.getItem(K.session), null);
+      localStorage.removeItem(SAVED_CRED_KEY);
+      localStorage.removeItem(SAVED_CRED_ASKED_KEY);
       if (s && s.role) { currentUser = s; document.getElementById('loginOverlay').style.display = 'none'; afterLoginSetup(); }
-      else { currentUser = null; document.getElementById('loginOverlay').style.display = 'flex'; loadLocalCredsToLoginForm(); }
+      else { currentUser = null; document.getElementById('loginOverlay').style.display = 'flex'; }
     }
     async function handleLoginSubmit() {
       const u = (document.getElementById('loginUsername').value || '').trim().toLowerCase(), p = document.getElementById('loginPassword').value || '';
       const errEl = document.getElementById('loginErrorMsg'); errEl.style.display = 'none';
       if (!u || !p) { errEl.textContent = 'Nhập đầy đủ tài khoản và mật khẩu.'; errEl.style.display = 'block'; return; }
       const h = await sha256Hex(p);
-      if (u === BGH_ADMIN_USER && h === BGH_ADMIN_PASS_HASH) currentUser = { role: 'bgh', email: 'admin', gvName: 'Ban Giám hiệu' };
-      else {
-        const acc = userAccounts[u] || Object.values(userAccounts).find(a => String(a.email || '').trim().toLowerCase() === u);
-        if (!acc || acc.passwordHash !== h) { errEl.textContent = 'Sai tài khoản hoặc mật khẩu.'; errEl.style.display = 'block'; return; }
-        currentUser = { role: 'teacher', email: acc.email, gvName: acc.gvName, homeroomClass: acc.homeroomClass || '', subjects: acc.subjects || [], classes: acc.classes || [] };
+      if (u !== BGH_ADMIN_USER) {
+        errEl.textContent = 'Giáo viên vui lòng đăng nhập bằng Gmail đã được Ban Giám hiệu cấp quyền.';
+        errEl.style.display = 'block';
+        return;
       }
+      if (h !== BGH_ADMIN_PASS_HASH) {
+        errEl.textContent = 'Sai tài khoản hoặc mật khẩu Admin.';
+        errEl.style.display = 'block';
+        return;
+      }
+      currentUser = { role: 'bgh', email: 'admin', gvName: 'Ban Giám hiệu' };
       sessionStorage.setItem(K.session, JSON.stringify(currentUser));
       document.getElementById('loginPassword').value = '';
       document.getElementById('loginOverlay').style.display = 'none';
       afterLoginSetup();
-      maybeAskSaveCredsFirstTime(u, p);
     }
     function logoutAccount() {
       currentUser = null; sessionStorage.removeItem(K.session);
       document.getElementById('loginOverlay').style.display = 'flex';
-      loadLocalCredsToLoginForm();
+      document.getElementById('loginUsername').value = '';
+      document.getElementById('loginPassword').value = '';
       goHome();
     }
     function initGoogleSignIn() {
@@ -1193,34 +1123,6 @@
         });
         google.accounts.id.renderButton(wrap, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular', width: 340 });
       } else { setTimeout(initGoogleSignIn, 350); }
-    }
-
-    function openChangePasswordModal() {
-      if (!currentUser || isBgh()) { showToast('Chức năng dành cho tài khoản GV.'); return; }
-      document.getElementById('oldPassInp').value = '';
-      document.getElementById('newPassInp').value = '';
-      document.getElementById('confirmPassInp').value = '';
-      document.getElementById('changePassModal').classList.add('open');
-    }
-    async function submitTeacherChangePassword() {
-      if (!currentUser || isBgh()) return;
-      const k = String(currentUser.email || '').trim().toLowerCase(), acc = userAccounts[k];
-      if (!acc) { showToast('Không tìm thấy tài khoản.'); return; }
-      const oldP = document.getElementById('oldPassInp').value || '';
-      const newP = document.getElementById('newPassInp').value || '';
-      const confP = document.getElementById('confirmPassInp').value || '';
-      if ((await sha256Hex(oldP)) !== acc.passwordHash) { showToast('Mật khẩu hiện tại không đúng.'); return; }
-      if (newP.length < 6) { showToast('Mật khẩu mới tối thiểu 6 ký tự.'); return; }
-      if (newP !== confP) { showToast('Nhập lại mật khẩu không khớp.'); return; }
-      acc.passwordHash = await sha256Hex(newP);
-      acc.passwordSource = 'custom';
-      acc.passwordUpdatedAt = new Date().toISOString();
-      persist(K.accounts, userAccounts); saveYearSnapshot();
-      const savedCred = safeJsonParse(localStorage.getItem(SAVED_CRED_KEY), null);
-      if (savedCred?.u === k) saveLocalCreds(k, newP);
-      enqueueDriveSync({ action: 'saveMaster', data: buildMasterBundle() }, 'Đã đổi mật khẩu riêng');
-      closeModal('changePassModal');
-      showToast('🔑 Đã đổi mật khẩu riêng (không bị ghi đè khi đồng bộ SĐT).');
     }
 
     async function applyDefaultPhonePassword(acc, forceResetToPhone = false) {
@@ -1297,7 +1199,6 @@
       sanitizeGvcnFromGvbm(); syncCurrentUserAssignments();
       document.getElementById('btnOpenBghModal').style.display = isBgh() ? 'inline-flex' : 'none';
       document.getElementById('btnCloudSync').style.display = isBgh() ? 'inline-flex' : 'none';
-      document.getElementById('btnChangePassTop').style.display = isBgh() ? 'none' : 'inline-flex';
       document.getElementById('currentUserBadge').textContent = isBgh() ? '👑 BGH' : `👤 ${currentUser.gvName}`;
       const showC = isBgh() || !!currentUser.homeroomClass, showB = isBgh() || (!currentUser.homeroomClass && (currentUser.subjects?.length || currentUser.classes?.length));
       document.getElementById('tabHomeGvcn').style.display = showC ? 'inline-block' : 'none';
