@@ -853,7 +853,6 @@
     };
 
     const BGH_ADMIN_USER = 'admin';
-    const BGH_ADMIN_PASS_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
     const GOOGLE_CLIENT_ID = '220980406362-agq58ontcnouk4mfgog9333kghqpbrlb.apps.googleusercontent.com';
 
     function safeJsonParse(raw, fallback) {
@@ -1015,7 +1014,23 @@
     function saveYearSnapshot() { const map = safeJsonParse(localStorage.getItem(SY_STORAGE_KEY), {}); map[currentSchoolYear] = buildMasterBundle(); persist(SY_STORAGE_KEY, map); }
     function applyMasterBundle(p) {
       if (!p || typeof p !== 'object') return;
-      const hasPending = Array.isArray(syncQueue) && syncQueue.some(q => q.schoolYear === currentSchoolYear);
+      const activeOwner = currentUser?.role ? `${currentUser.role}:${String(currentUser.email || '').toLowerCase()}` : '';
+      const hasPending = Array.isArray(syncQueue) && syncQueue.some(q => q.schoolYear === currentSchoolYear && q.owner === activeOwner);
+      if (currentUser && !isBgh()) {
+        const allowed = new Set(Array.isArray(p.ALL_CLASSES) ? p.ALL_CLASSES : []);
+        storeData = hasPending
+          ? Object.fromEntries(Object.entries(storeData || {}).filter(([key]) => allowed.has(key.slice(0, key.lastIndexOf('_')))))
+          : {};
+        ALL_CLASSES = [...allowed]; gvList = p.gvList || []; bghLeaders = p.bghLeaders || [];
+        userAccounts = p.userAccounts || {}; bghConfig = p.bghConfig || { gvcn: {}, gvbm: [] };
+        sigStore = p.sigStore || {}; breakWeeks = p.breakWeeks || []; gvPhoneMap = {};
+        mergeStoreDataFromDrive(p.storeData || {});
+        persist(K.classes, ALL_CLASSES); persist(K.gvlist, gvList); persist(K.leaders, bghLeaders);
+        persist(K.accounts, userAccounts); persist(K.bghCfg, bghConfig); persist(K.store, storeData);
+        persist(K.sigs, sigStore); persist(K.breaks, breakWeeks); persist(PHONES_KEY, gvPhoneMap);
+        syncCurrentUserAssignments(); saveYearSnapshot(); refreshToolbarClassSelect(); initWeekDropdown();
+        return;
+      }
       if (hasPending) {
         if (p.storeData && typeof p.storeData === 'object') { mergeStoreDataFromDrive(p.storeData); persist(K.store, storeData); }
         saveYearSnapshot(); return;
@@ -1065,37 +1080,50 @@
     async function sha256Hex(text) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text))); return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''); }
     function isBgh() { return !!(currentUser && currentUser.role === 'bgh'); }
 
-    function restoreSavedSession() {
+    async function postAuthRequest(body) {
+      if (!gdriveConfig.gasUrl) throw new Error('Cần cấu hình URL Apps Script trước khi đăng nhập.');
+      const res = await fetch(gdriveConfig.gasUrl, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ schoolYear: currentSchoolYear }, body)) });
+      const result = await res.json();
+      if (!res.ok || !result?.ok) throw new Error(result?.message || `Máy chủ phản hồi HTTP ${res.status}.`);
+      return result;
+    }
+    function clearAuthSession(showLogin = true) {
+      currentUser = null; sessionStorage.removeItem(K.session);
+      if (showLogin) document.getElementById('loginOverlay').style.display = 'flex';
+    }
+    async function restoreSavedSession() {
       const s = safeJsonParse(sessionStorage.getItem(K.session), null);
       localStorage.removeItem(SAVED_CRED_KEY);
       localStorage.removeItem(SAVED_CRED_ASKED_KEY);
-      if (s && s.role) { currentUser = s; document.getElementById('loginOverlay').style.display = 'none'; afterLoginSetup(); }
-      else { currentUser = null; document.getElementById('loginOverlay').style.display = 'flex'; }
+      if (s && s.role && s.authToken && gdriveConfig.gasUrl) {
+        currentUser = s; document.getElementById('loginOverlay').style.display = 'none';
+        const loaded = await pullFromGoogleDrive(false);
+        if (loaded && currentUser) { afterLoginSetup(); await drainSyncQueue(); return; }
+      }
+      clearAuthSession();
     }
     async function handleLoginSubmit() {
       const u = (document.getElementById('loginUsername').value || '').trim().toLowerCase(), p = document.getElementById('loginPassword').value || '';
       const errEl = document.getElementById('loginErrorMsg'); errEl.style.display = 'none';
       if (!u || !p) { errEl.textContent = 'Nhập đầy đủ tài khoản và mật khẩu.'; errEl.style.display = 'block'; return; }
-      const h = await sha256Hex(p);
       if (u !== BGH_ADMIN_USER) {
         errEl.textContent = 'Giáo viên vui lòng đăng nhập bằng Gmail đã được Ban Giám hiệu cấp quyền.';
         errEl.style.display = 'block';
         return;
       }
-      if (h !== BGH_ADMIN_PASS_HASH) {
-        errEl.textContent = 'Sai tài khoản hoặc mật khẩu Admin.';
-        errEl.style.display = 'block';
-        return;
-      }
-      currentUser = { role: 'bgh', email: 'admin', gvName: 'Ban Giám hiệu' };
-      sessionStorage.setItem(K.session, JSON.stringify(currentUser));
-      document.getElementById('loginPassword').value = '';
-      document.getElementById('loginOverlay').style.display = 'none';
-      afterLoginSetup();
+      try {
+        const result = await postAuthRequest({ action: 'adminLogin', username: u, password: p });
+        currentUser = Object.assign({}, result.user, { authToken: result.authToken });
+        sessionStorage.setItem(K.session, JSON.stringify(currentUser));
+        document.getElementById('loginPassword').value = '';
+        document.getElementById('loginOverlay').style.display = 'none';
+        const loaded = await pullFromGoogleDrive(false);
+        if (!loaded || !currentUser) throw new Error('Không tải được dữ liệu có xác thực.');
+        afterLoginSetup(); await drainSyncQueue();
+      } catch (err) { clearAuthSession(); errEl.textContent = err.message; errEl.style.display = 'block'; }
     }
     function logoutAccount() {
-      currentUser = null; sessionStorage.removeItem(K.session);
-      document.getElementById('loginOverlay').style.display = 'flex';
+      clearAuthSession();
       document.getElementById('loginUsername').value = '';
       document.getElementById('loginPassword').value = '';
       goHome();
@@ -1106,19 +1134,17 @@
       if (window.google?.accounts?.id) {
         google.accounts.id.initialize({
           client_id: GOOGLE_CLIENT_ID,
-          callback: (res) => {
+          callback: async (res) => {
             try {
-              const b = res.credential.split('.')[1];
-              const pl = JSON.parse(decodeURIComponent(atob(b.replace(/-/g, '+').replace(/_/g, '/')).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
-              const em = String(pl?.email || '').trim().toLowerCase();
-              const acc = userAccounts[em] || Object.values(userAccounts).find(a => String(a.email || '').trim().toLowerCase() === em);
-              if (!acc) { showToast(`Gmail ${em} chưa được BGH cấp quyền.`); return; }
-              currentUser = { role: 'teacher', email: acc.email, gvName: acc.gvName, homeroomClass: acc.homeroomClass || '', subjects: acc.subjects || [], classes: acc.classes || [] };
+              const result = await postAuthRequest({ action: 'googleLogin', idToken: res.credential });
+              currentUser = Object.assign({}, result.user, { authToken: result.authToken });
               sessionStorage.setItem(K.session, JSON.stringify(currentUser));
               document.getElementById('loginOverlay').style.display = 'none';
-              afterLoginSetup();
+              const loaded = await pullFromGoogleDrive(false);
+              if (!loaded || !currentUser) throw new Error('Không tải được dữ liệu có xác thực.');
+              afterLoginSetup(); await drainSyncQueue();
               showToast(`Đăng nhập Google: ${currentUser.gvName}`);
-            } catch (err) { showToast('Không đọc được phiên đăng nhập Google.'); }
+            } catch (err) { clearAuthSession(); showToast(err.message || 'Đăng nhập Google thất bại.'); }
           }
         });
         google.accounts.id.renderButton(wrap, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular', width: 340 });
@@ -1432,14 +1458,16 @@
 
     function enqueueDriveSync(payload, successLabel) {
       const opId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-      const item = { opId, schoolYear: currentSchoolYear, successLabel: successLabel || 'Đã đồng bộ', payload: Object.assign({ clientOpId: opId }, payload) };
+      const owner = currentUser?.role ? `${currentUser.role}:${String(currentUser.email || '').toLowerCase()}` : 'anonymous';
+      const item = { opId, owner, schoolYear: currentSchoolYear, successLabel: successLabel || 'Đã đồng bộ', payload: Object.assign({ clientOpId: opId }, payload) };
       if (item.payload.action === 'saveSlot') syncQueue = syncQueue.filter(q => !(q.schoolYear === item.schoolYear && q.payload?.action === 'saveSlot' && q.payload?.weekKey === item.payload.weekKey && q.payload?.slotKey === item.payload.slotKey));
       syncQueue.push(item); persist(OUTBOX_KEY, syncQueue); updateQueueBadge();
       return drainSyncQueue();
     }
     async function sendSingleSyncItem(item) {
       if (!gdriveConfig.gasUrl) return { ok: false, error: 'Chưa cấu hình địa chỉ máy chủ đồng bộ.' };
-      const bodyStr = JSON.stringify(Object.assign({ folderId: gdriveConfig.folderId || '', fileName: gdriveConfig.fileName || DEFAULT_GDRIVE_CONFIG.fileName, schoolYear: item.schoolYear || currentSchoolYear }, item.payload));
+      if (!currentUser?.authToken) return { ok: false, error: 'Cần đăng nhập lại trước khi đồng bộ.' };
+      const bodyStr = JSON.stringify(Object.assign({ folderId: gdriveConfig.folderId || '', fileName: gdriveConfig.fileName || DEFAULT_GDRIVE_CONFIG.fileName, schoolYear: item.schoolYear || currentSchoolYear, authToken: currentUser.authToken }, item.payload));
       for (let attempt = 1; attempt <= 6; attempt++) {
         try {
           const res = await fetch(gdriveConfig.gasUrl, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: bodyStr });
@@ -1447,6 +1475,8 @@
           let json;
           try { json = JSON.parse(raw); } catch (_) { json = null; }
           if (res.ok && json?.ok) return json;
+          if (json?.code === 'AUTH_REQUIRED') { clearAuthSession(); return { ok: false, error: json.message || 'Phiên đăng nhập hết hạn.' }; }
+          if (json?.code === 'FORBIDDEN') return { ok: false, error: json.message || 'Tài khoản không được phép thực hiện thao tác này.' };
           const retryable = json?.busy || res.status === 429 || res.status >= 500;
           if (retryable && attempt < 6) { await new Promise(r => setTimeout(r, Math.min(5000, 450 * attempt * attempt))); continue; }
           return { ok: false, error: json?.message || `Máy chủ trả HTTP ${res.status}${raw ? `: ${raw.slice(0, 180)}` : ''}` };
@@ -1457,13 +1487,16 @@
       }
     }
     async function drainSyncQueue() {
-      if (isDrainingQueue || !gdriveConfig.gasUrl) return;
+      if (isDrainingQueue || !gdriveConfig.gasUrl || !currentUser?.authToken) return;
       isDrainingQueue = true;
       try {
-        while (syncQueue.length) {
+        const owner = `${currentUser.role}:${String(currentUser.email || '').toLowerCase()}`;
+        while (true) {
+          const index = syncQueue.findIndex(item => item.owner === owner);
+          if (index < 0) break;
           setStatus('syncing', `Đang đồng bộ (${syncQueue.length} chờ)...`);
-          const res = await sendSingleSyncItem(syncQueue[0]);
-          if (res?.ok) { syncQueue.shift(); persist(OUTBOX_KEY, syncQueue); setStatus('online', 'Đã đồng bộ ' + new Date().toLocaleTimeString('vi-VN')); }
+          const res = await sendSingleSyncItem(syncQueue[index]);
+          if (res?.ok) { syncQueue.splice(index, 1); persist(OUTBOX_KEY, syncQueue); setStatus('online', 'Đã đồng bộ ' + new Date().toLocaleTimeString('vi-VN')); }
           else { setStatus('error', `Chưa đồng bộ (${syncQueue.length} chờ): ${res?.error || 'lỗi kết nối'}`); break; }
         }
       } finally { isDrainingQueue = false; updateQueueBadge(); }
@@ -1491,12 +1524,19 @@
       } catch (e) { el.textContent = '❌ Không kết nối được: ' + e.message; }
     }
     async function pullFromGoogleDrive(showAlert) {
-      if (!gdriveConfig.gasUrl || isPullingDrive || (!showAlert && Date.now() < suppressPullUntil)) return;
+      if (!gdriveConfig.gasUrl || !currentUser?.authToken || isPullingDrive || (!showAlert && Date.now() < suppressPullUntil)) return false;
       isPullingDrive = true;
       try {
-        const j = await (await fetch(`${gdriveConfig.gasUrl}?action=load&schoolYear=${encodeURIComponent(currentSchoolYear)}&_t=${Date.now()}`)).json();
-        if (j?.ok && j.data) { applyMasterBundle(j.data); if (!syncQueue.length) setStatus('online', 'Đã tải từ Drive ' + new Date().toLocaleTimeString('vi-VN')); if (showAlert) showToast('✅ Đã tải từ Drive.'); }
-      } finally { isPullingDrive = false; }
+        const res = await fetch(gdriveConfig.gasUrl, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'load', authToken: currentUser.authToken, schoolYear: currentSchoolYear }) });
+        const j = await res.json();
+        if (j?.code === 'AUTH_REQUIRED') { clearAuthSession(); showToast(j.message || 'Phiên đăng nhập hết hạn.'); return false; }
+        if (!res.ok || !j?.ok || !j.data) { if (showAlert) showToast(j?.message || 'Không tải được dữ liệu từ máy chủ.'); return false; }
+        applyMasterBundle(j.data); syncCurrentUserAssignments();
+        if (!syncQueue.length) setStatus('online', 'Đã tải từ máy chủ ' + new Date().toLocaleTimeString('vi-VN'));
+        if (showAlert) showToast('✅ Đã tải dữ liệu từ máy chủ.');
+        return true;
+      } catch (err) { if (showAlert) showToast('Không tải được dữ liệu: ' + err.message); return false; }
+      finally { isPullingDrive = false; }
     }
     async function pushToGoogleDrive(showAlert) {
       await enqueueDriveSync({ action: 'saveMaster', data: buildMasterBundle() }, 'Đã đồng bộ');
@@ -1809,15 +1849,15 @@
     }
 
     function updateHeroClock() { mlHeroClock.textContent = new Date().toLocaleString('vi-VN', { weekday: 'long', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }); }
-    window.addEventListener('online', () => { drainSyncQueue().then(() => pullFromGoogleDrive(false)); });
+    window.addEventListener('online', () => { if (currentUser?.authToken) drainSyncQueue().then(() => pullFromGoogleDrive(false)); });
     window.addEventListener('DOMContentLoaded', async () => {
       initSchoolYearSelector(); initWeekDropdown(); initGoogleSignIn(); updateHeroClock(); loadMyLamWeather(); initMyLamMap(false);
-      if (gdriveConfig.gasUrl) { setStatus('online', 'Đã cấu hình Drive'); await drainSyncQueue(); await pullFromGoogleDrive(false); }
-      else setStatus('local', 'Lưu cục bộ');
-      restoreSavedSession(); updateSideRailsVisibility();
+      if (gdriveConfig.gasUrl) setStatus('online', 'Đã cấu hình máy chủ');
+      else setStatus('local', 'Cần cấu hình máy chủ để đăng nhập');
+      await restoreSavedSession(); updateSideRailsVisibility();
     });
     window.addEventListener('resize', updateSideRailsVisibility);
-    setInterval(() => { updateHeroClock(); if (currentUser) { saveYearSnapshot(); if (gdriveConfig.gasUrl && navigator.onLine) { if (syncQueue.length) drainSyncQueue(); else if (!document.getElementById('slotModal')?.classList.contains('open')) pullFromGoogleDrive(false); } } }, 12000);
+    setInterval(() => { updateHeroClock(); if (currentUser?.authToken) { saveYearSnapshot(); if (gdriveConfig.gasUrl && navigator.onLine) { if (syncQueue.length) drainSyncQueue(); else if (!document.getElementById('slotModal')?.classList.contains('open')) pullFromGoogleDrive(false); } } }, 12000);
   </script>
 </body>
 </html>
